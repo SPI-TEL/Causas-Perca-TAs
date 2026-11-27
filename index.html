@@ -259,13 +259,12 @@
         <canvas id="chart-evolucao-mes-atual"></canvas>
       </div>
 
-      <!-- Rodapé do gráfico com dica de clique + resumo hover do dia (estilo imagem) -->
+      <!-- Rodapé do gráfico com dica de clique + resumo hover do dia -->
       <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2 border-t border-slate-100">
         <p class="text-xs text-slate-500">
           <i class="fa-solid fa-hand-pointer text-blue-600 mr-1"></i> Clique em um dia para abrir o gráfico de SLA por DDD.
         </p>
         <div id="hover-dia-resumo" class="hidden bg-slate-100 border border-slate-200/90 rounded-lg px-3 py-1 text-xs text-slate-700 font-medium">
-          <!-- Preenchido ao passar o mouse sobre um dia -->
         </div>
       </div>
     </section>
@@ -499,7 +498,7 @@
 
   </main>
 
-  <!-- MODAL SLA POR DDD DO DIA CLICADO (IGUAL IMAGEM 3 DO PORTAL DE HISTÓRICO SLA) -->
+  <!-- MODAL SLA POR DDD DO DIA CLICADO -->
   <div id="modal-sla-ddd-dia" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4" onclick="if(event.target === this) closeModalSLADDD()">
     <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden p-6">
       
@@ -522,7 +521,7 @@
         </button>
       </div>
 
-      <!-- Legenda de Cores (igual à imagem) -->
+      <!-- Legenda de Cores -->
       <div class="flex items-center justify-between px-4 py-4 text-xs font-semibold text-slate-600">
         <span class="flex items-center gap-2">
           <span class="w-3.5 h-3.5 rounded-full bg-[#ef4444] inline-block"></span> &lt;80%
@@ -698,8 +697,8 @@
     let filteredData = [];
     let mesesExistentes = [];
     let avaliacaoMesRows = [];
-    let avaliacaoMesFiltradaAtual = []; // Guarda os registros filtrados para o modal de DDD por dia
-    let dayMapCache = {}; // Mapa diário atual para hover e clique
+    let avaliacaoMesFiltradaAtual = [];
+    let dayMapCache = {};
     let taAtualEmEdicao = null;
 
     // Instâncias dos Gráficos
@@ -1006,7 +1005,6 @@
       const colPlanta = sampleKeys.find(k => /planta|rede|empresa/i.test(k));
       const colDDD = sampleKeys.find(k => /ddd/i.test(k));
       const colCoord = sampleKeys.find(k => /coordenador|cador/i.test(k));
-      const colMes = sampleKeys.find(k => /mes|m[eê]s/i.test(k));
 
       const dayMap = {};
       avaliacaoMesFiltradaAtual = [];
@@ -1020,34 +1018,34 @@
 
         const dObj = parseDataFlexivel(rawDate);
 
-        if (mesFilterVal !== 'ALL') {
-          let rowMesNome = '';
-          if (colMes && r[colMes]) {
-            rowMesNome = r[colMes].toString().trim();
-          } else if (dObj) {
-            rowMesNome = NOME_MESES[dObj.getMonth()];
-          }
-          if (rowMesNome && rowMesNome.toLowerCase() !== mesFilterVal.toLowerCase()) {
+        // 1. Filtro por Mês de Referência (extraído diretamente da data)
+        if (mesFilterVal !== 'ALL' && dObj) {
+          const rowMesNome = NOME_MESES[dObj.getMonth()];
+          if (rowMesNome.toLowerCase() !== mesFilterVal.toLowerCase()) {
             return;
           }
         }
 
+        // 2. Filtro por Tipo de Rede
         if (tipoRedeFilterVal !== 'ALL' && colPlanta && r[colPlanta]) {
           const pVal = r[colPlanta].toString().toLowerCase();
           if (tipoRedeFilterVal === 'Fixa' && !pVal.includes('fix')) return;
           if (tipoRedeFilterVal === 'Móvel' && !(pVal.includes('móv') || pVal.includes('mov'))) return;
         }
 
+        // 3. Filtro por DDD (aceita ex: "19" tanto para "19" quanto "19-CAS")
         if (dddFilterVal !== 'ALL' && colDDD && r[colDDD]) {
           const dddRow = r[colDDD].toString().trim();
-          if (!dddRow.includes(dddFilterVal)) return;
+          if (dddRow !== dddFilterVal && !dddRow.startsWith(dddFilterVal + '-')) return;
         }
 
+        // 4. Filtro por Coordenador (aplica apenas se a coluna existir na aba Avaliação Mês)
         if (coordFilterVal !== 'ALL' && colCoord && r[colCoord]) {
           const cRow = r[colCoord].toString().trim();
           if (cRow.toLowerCase() !== coordFilterVal.toLowerCase()) return;
         }
 
+        // 5. Filtro de busca livre
         if (searchFilterVal !== '') {
           const rowStr = Object.values(r).join(' ').toLowerCase();
           if (!rowStr.includes(searchFilterVal)) return;
@@ -1272,7 +1270,7 @@
     }
 
     // =========================================================================
-    // MODAL SLA POR DDD DO DIA CLICADO (IGUAL IMAGEM 3)
+    // MODAL SLA POR DDD DO DIA CLICADO
     // =========================================================================
     function openModalSLADDD(diaLabel, dataCompletaFallback) {
       if (!avaliacaoMesFiltradaAtual || avaliacaoMesFiltradaAtual.length === 0) return;
@@ -1360,7 +1358,6 @@
         barLabels.push(ddd);
         barValues.push(perc);
 
-        // Cores exatamente iguais à imagem 3: <80% Vermelho | 80-84.9% Amarelo/Ouro | >=85% Azul Royal
         if (perc < 80) barColors.push('#ef4444');
         else if (perc < 85) barColors.push('#eab308');
         else barColors.push('#2563eb');
