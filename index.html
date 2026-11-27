@@ -234,7 +234,7 @@
       </div>
     </section>
 
-    <!-- GRÁFICO (ABAIXO DOS FILTROS): EVOLUÇÃO SLA DO MÊS ATUAL (RESPONSIVO AOS FILTROS) -->
+    <!-- GRÁFICO (ABAIXO DOS FILTROS): EVOLUÇÃO SLA DO MÊS ATUAL (CLICÁVEL POR DIA PARA ABRIR MODAL DDD) -->
     <section class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div class="flex items-center gap-2.5">
@@ -255,10 +255,19 @@
         </div>
       </div>
 
-      <div class="h-72 relative w-full">
+      <div class="h-72 relative w-full cursor-pointer">
         <canvas id="chart-evolucao-mes-atual"></canvas>
       </div>
-      <p class="text-[11px] text-slate-400 mt-2">Acompanhamento diário consolidado (Preto ≥ 85% • Laranja 80%–84,9% • Vermelho &lt; 80%).</p>
+
+      <!-- Rodapé do gráfico com dica de clique + resumo hover do dia (estilo imagem) -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2 border-t border-slate-100">
+        <p class="text-xs text-slate-500">
+          <i class="fa-solid fa-hand-pointer text-blue-600 mr-1"></i> Clique em um dia para abrir o gráfico de SLA por DDD.
+        </p>
+        <div id="hover-dia-resumo" class="hidden bg-slate-100 border border-slate-200/90 rounded-lg px-3 py-1 text-xs text-slate-700 font-medium">
+          <!-- Preenchido ao passar o mouse sobre um dia -->
+        </div>
+      </div>
     </section>
 
     <!-- SECTION: DESTAQUE TOP 10 PRINCIPAIS CAUSAS DA PERDA -->
@@ -279,7 +288,6 @@
 
     <!-- CHARTS ROW: EVOLUÇÃO SEMANAL (1/3) + EVOLUÇÃO DE ENCERRAMENTO DIÁRIO & PERDAS SLA (2/3) -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- 1/3 (4 de 12 colunas): Evolução Semanal sem botão de opção -->
       <div class="lg:col-span-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-1">
@@ -295,7 +303,6 @@
         <span class="text-[10px] text-slate-400 text-center block mt-2">Acompanhamento semanal contínuo</span>
       </div>
 
-      <!-- 2/3 (8 de 12 colunas): Evolução de Encerramento Diário & Perdas SLA -->
       <div class="lg:col-span-8 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-1">
@@ -492,6 +499,50 @@
 
   </main>
 
+  <!-- MODAL SLA POR DDD DO DIA CLICADO (IGUAL IMAGEM 3 DO PORTAL DE HISTÓRICO SLA) -->
+  <div id="modal-sla-ddd-dia" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4" onclick="if(event.target === this) closeModalSLADDD()">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden p-6">
+      
+      <!-- Cabeçalho do Modal -->
+      <div class="flex items-start justify-between pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="bg-[#0f172a] text-white p-2.5 rounded-xl shadow-xs flex items-center justify-center">
+            <i class="fa-solid fa-chart-simple text-lg text-sky-400"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900" id="modal-ddd-dia-titulo">SLA por DDD — Dia --/--/----</h3>
+            <p class="text-xs font-medium text-slate-600 mt-0.5" id="modal-ddd-dia-resumo">
+              Total: <strong>0</strong> | <span class="text-emerald-600 font-bold">Dentro: 0</span> | <span class="text-rose-600 font-bold">Fora: 0</span> | Geral: <strong>0,0%</strong>
+            </p>
+          </div>
+        </div>
+
+        <button onclick="closeModalSLADDD()" class="text-slate-400 hover:text-slate-700 text-xl p-1 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Legenda de Cores (igual à imagem) -->
+      <div class="flex items-center justify-between px-4 py-4 text-xs font-semibold text-slate-600">
+        <span class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 rounded-full bg-[#ef4444] inline-block"></span> &lt;80%
+        </span>
+        <span class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 rounded-full bg-[#eab308] inline-block"></span> 80% - 84,9%
+        </span>
+        <span class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 rounded-full bg-[#2563eb] inline-block"></span> ≥85%
+        </span>
+      </div>
+
+      <!-- Gráfico de Barras por DDD -->
+      <div class="h-72 relative w-full pt-2">
+        <canvas id="chart-modal-ddd-dia"></canvas>
+      </div>
+
+    </div>
+  </div>
+
   <!-- MODAL DE TRATATIVA / AÇÃO DA TA -->
   <div id="modal-acao-ta" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
@@ -647,10 +698,13 @@
     let filteredData = [];
     let mesesExistentes = [];
     let avaliacaoMesRows = [];
+    let avaliacaoMesFiltradaAtual = []; // Guarda os registros filtrados para o modal de DDD por dia
+    let dayMapCache = {}; // Mapa diário atual para hover e clique
     let taAtualEmEdicao = null;
 
     // Instâncias dos Gráficos
     let chartEvolucaoMesAtualInst = null;
+    let chartModalDDDDiaInst = null;
     let chartCausasDestaqueInst = null;
     let chartSemanalInst = null;
     let chartDDDInst = null;
@@ -677,7 +731,7 @@
       "Vandalismo / Furto"
     ];
 
-    // Helper de cor oficial para SLA: < 80 Vermelho | 80..84.9 Laranja | >= 85 Preto
+    // Helper de cor para gráfico principal: < 80 Vermelho | 80..84.9 Laranja | >= 85 Preto
     function getSLAColor(val) {
       if (val === null || val === undefined || isNaN(val)) return 'transparent';
       if (val < 80) return '#ef4444';   // Vermelho
@@ -906,7 +960,7 @@
     }
 
     // =========================================================================
-    // 2. CARREGAMENTO DA ABA AVALIAÇÃO MÊS (gid=610696855) -> GRÁFICO + D-1
+    // 2. CARREGAMENTO DA ABA AVALIAÇÃO MÊS (gid=610696855) -> GRÁFICO + MODAL DDD + D-1
     // =========================================================================
     async function fetchAvaliacaoMesData(forceRefresh = false) {
       const cacheBuster = forceRefresh ? `&_t=${Date.now()}` : '';
@@ -934,7 +988,7 @@
       }
     }
 
-    // Gráfico Evolução SLA do Mês Atual — AGORA REAGE AOS FILTROS DO PORTAL
+    // Gráfico Evolução SLA do Mês Atual (com clique por dia para abrir o modal de DDD)
     function renderChartEvolucaoMesAtual() {
       if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) return;
 
@@ -955,7 +1009,10 @@
       const colMes = sampleKeys.find(k => /mes|m[eê]s/i.test(k));
 
       const dayMap = {};
+      avaliacaoMesFiltradaAtual = [];
       let refMesAno = '';
+      let refMesNum = (new Date().getMonth() + 1).toString().padStart(2, '0');
+      let refAnoNum = new Date().getFullYear();
 
       avaliacaoMesRows.forEach(r => {
         const rawDate = (r[colData] || '').toString().trim();
@@ -963,7 +1020,6 @@
 
         const dObj = parseDataFlexivel(rawDate);
 
-        // Filtro por Mês de Referência
         if (mesFilterVal !== 'ALL') {
           let rowMesNome = '';
           if (colMes && r[colMes]) {
@@ -976,39 +1032,50 @@
           }
         }
 
-        // Filtro por Tipo de Rede
         if (tipoRedeFilterVal !== 'ALL' && colPlanta && r[colPlanta]) {
           const pVal = r[colPlanta].toString().toLowerCase();
           if (tipoRedeFilterVal === 'Fixa' && !pVal.includes('fix')) return;
           if (tipoRedeFilterVal === 'Móvel' && !(pVal.includes('móv') || pVal.includes('mov'))) return;
         }
 
-        // Filtro por DDD
         if (dddFilterVal !== 'ALL' && colDDD && r[colDDD]) {
           const dddRow = r[colDDD].toString().trim();
           if (!dddRow.includes(dddFilterVal)) return;
         }
 
-        // Filtro por Coordenador
         if (coordFilterVal !== 'ALL' && colCoord && r[colCoord]) {
           const cRow = r[colCoord].toString().trim();
           if (cRow.toLowerCase() !== coordFilterVal.toLowerCase()) return;
         }
 
-        // Filtro de busca livre
         if (searchFilterVal !== '') {
           const rowStr = Object.values(r).join(' ').toLowerCase();
           if (!rowStr.includes(searchFilterVal)) return;
         }
 
+        avaliacaoMesFiltradaAtual.push(r);
+
         let diaLabel = rawDate.split('/')[0].padStart(2, '0');
+        let dataCompletaBR = rawDate.split(' ')[0];
+
         if (dObj) {
           diaLabel = dObj.getDate().toString().padStart(2, '0');
-          refMesAno = `${MESES_CURTOS[dObj.getMonth()]}/${dObj.getFullYear()}`;
+          refMesNum = (dObj.getMonth() + 1).toString().padStart(2, '0');
+          refAnoNum = dObj.getFullYear();
+          refMesAno = `${MESES_CURTOS[dObj.getMonth()]}/${refAnoNum}`;
+          dataCompletaBR = `${diaLabel}/${refMesNum}/${refAnoNum}`;
         }
 
         if (!dayMap[diaLabel]) {
-          dayMap[diaLabel] = { eventos: 0, dentro: 0, slaSoma: 0, slaCount: 0 };
+          dayMap[diaLabel] = {
+            diaLabel,
+            dataCompletaBR,
+            eventos: 0,
+            dentro: 0,
+            fora: 0,
+            slaSoma: 0,
+            slaCount: 0
+          };
         }
 
         if (colStatus) {
@@ -1016,6 +1083,8 @@
           const st = (r[colStatus] || '').toLowerCase();
           if (st.includes('dentro') || st.includes('ok') || st.includes('prazo')) {
             dayMap[diaLabel].dentro += 1;
+          } else {
+            dayMap[diaLabel].fora += 1;
           }
         } else {
           const evVal = parseFloat((r[colEventos] || '0').toString().replace(/[^\d.,]/g, '').replace(',', '.')) || 0;
@@ -1024,9 +1093,14 @@
           if (!isNaN(slaVal)) {
             dayMap[diaLabel].slaSoma += slaVal;
             dayMap[diaLabel].slaCount += 1;
+            const dEst = Math.round(evVal * (slaVal / 100));
+            dayMap[diaLabel].dentro += dEst;
+            dayMap[diaLabel].fora += Math.max(0, Math.round(evVal) - dEst);
           }
         }
       });
+
+      dayMapCache = dayMap;
 
       const diasOrdenados = Object.keys(dayMap).sort((a, b) => parseInt(a) - parseInt(b));
       const maxDia = Math.max(30, ...diasOrdenados.map(d => parseInt(d) || 0));
@@ -1044,6 +1118,7 @@
           let slaPerc = item.slaCount > 0
             ? parseFloat((item.slaSoma / item.slaCount).toFixed(1))
             : (item.eventos > 0 ? parseFloat(((item.dentro / item.eventos) * 100).toFixed(1)) : null);
+          item.slaPerc = slaPerc;
           dataSLA.push(slaPerc);
           pointColors.push(getSLAColor(slaPerc));
         } else {
@@ -1075,7 +1150,7 @@
               borderWidth: 2.5,
               tension: 0.15,
               pointRadius: 5,
-              pointHoverRadius: 7,
+              pointHoverRadius: 8,
               pointBackgroundColor: pointColors,
               pointBorderColor: '#ffffff',
               pointBorderWidth: 1.5,
@@ -1118,6 +1193,7 @@
               data: dataEventos,
               yAxisID: 'yEventos',
               backgroundColor: '#2563eb',
+              hoverBackgroundColor: '#1d4ed8',
               borderRadius: { topLeft: 4, topRight: 4 },
               barPercentage: 0.55,
               datalabels: {
@@ -1136,6 +1212,29 @@
           responsive: true,
           maintainAspectRatio: false,
           layout: { padding: { top: 22 } },
+          onHover: (event, elements) => {
+            const canvas = event.native ? event.native.target : null;
+            if (canvas) canvas.style.cursor = elements.length > 0 ? 'pointer' : 'default';
+
+            if (elements.length > 0) {
+              const idx = elements[0].index;
+              const diaKey = labels[idx];
+              const info = dayMapCache[diaKey];
+              const box = document.getElementById('hover-dia-resumo');
+              if (info && info.eventos > 0) {
+                const slaTxt = info.slaPerc !== null ? `${info.slaPerc.toFixed(1).replace('.', ',')}%` : '--';
+                box.innerHTML = `Dia <strong class="text-indigo-700">${diaKey}/${refMesNum}</strong>: Total: <strong>${info.eventos}</strong> | <span class="text-emerald-600 font-bold">Dentro: ${info.dentro}</span> | <span class="text-rose-600 font-bold">Fora: ${info.fora}</span> | SLA: <strong>${slaTxt}</strong>`;
+                box.classList.remove('hidden');
+              }
+            }
+          },
+          onClick: (event, elements) => {
+            if (elements.length > 0) {
+              const idx = elements[0].index;
+              const diaKey = labels[idx];
+              openModalSLADDD(diaKey, `${diaKey}/${refMesNum}/${refAnoNum}`);
+            }
+          },
           plugins: {
             legend: { display: false },
             tooltip: {
@@ -1170,6 +1269,181 @@
           }
         }
       });
+    }
+
+    // =========================================================================
+    // MODAL SLA POR DDD DO DIA CLICADO (IGUAL IMAGEM 3)
+    // =========================================================================
+    function openModalSLADDD(diaLabel, dataCompletaFallback) {
+      if (!avaliacaoMesFiltradaAtual || avaliacaoMesFiltradaAtual.length === 0) return;
+
+      const sampleKeys = Object.keys(avaliacaoMesFiltradaAtual[0]);
+      const colData = sampleKeys.find(k => /data|dia|dt/i.test(k)) || sampleKeys[0];
+      const colDDD = sampleKeys.find(k => /ddd/i.test(k));
+      const colStatus = sampleKeys.find(k => /status/i.test(k));
+      const colEventos = sampleKeys.find(k => /event|total|qtd|vol|entrante|ta/i.test(k)) || sampleKeys[1];
+      const colSLA = sampleKeys.find(k => /sla|%|ating|perc|indicador/i.test(k)) || sampleKeys[2];
+
+      const dddStats = {};
+      let totalDia = 0;
+      let dentroDia = 0;
+      let foraDia = 0;
+      let dataTitulo = dataCompletaFallback;
+
+      avaliacaoMesFiltradaAtual.forEach(r => {
+        const rawDate = (r[colData] || '').toString().trim();
+        if (!rawDate) return;
+
+        const dObj = parseDataFlexivel(rawDate);
+        let dStr = rawDate.split('/')[0].padStart(2, '0');
+        if (dObj) {
+          dStr = dObj.getDate().toString().padStart(2, '0');
+          if (dStr === diaLabel) {
+            dataTitulo = `${dStr}/${(dObj.getMonth() + 1).toString().padStart(2, '0')}/${dObj.getFullYear()}`;
+          }
+        }
+
+        if (dStr !== diaLabel) return;
+
+        let dddKey = colDDD && r[colDDD] ? r[colDDD].toString().trim() : '#N/A';
+        if (dddKey === '' || dddKey.toLowerCase() === 'null' || dddKey.toLowerCase() === 'na') dddKey = '#N/A';
+
+        if (!dddStats[dddKey]) {
+          dddStats[dddKey] = { total: 0, dentro: 0, fora: 0, slaSoma: 0, slaCount: 0 };
+        }
+
+        if (colStatus) {
+          dddStats[dddKey].total += 1;
+          totalDia += 1;
+          const st = (r[colStatus] || '').toLowerCase();
+          if (st.includes('dentro') || st.includes('ok') || st.includes('prazo')) {
+            dddStats[dddKey].dentro += 1;
+            dentroDia += 1;
+          } else {
+            dddStats[dddKey].fora += 1;
+            foraDia += 1;
+          }
+        } else {
+          const ev = parseFloat((r[colEventos] || '1').toString().replace(',', '.')) || 1;
+          const sla = parseFloat((r[colSLA] || '0').toString().replace('%', '').replace(',', '.'));
+          dddStats[dddKey].total += ev;
+          totalDia += ev;
+          if (!isNaN(sla)) {
+            dddStats[dddKey].slaSoma += sla;
+            dddStats[dddKey].slaCount += 1;
+            const dEst = Math.round(ev * (sla / 100));
+            dddStats[dddKey].dentro += dEst;
+            dentroDia += dEst;
+            foraDia += Math.max(0, Math.round(ev) - dEst);
+          }
+        }
+      });
+
+      if (totalDia === 0) return;
+
+      const dddsOrdenados = Object.keys(dddStats).sort((a, b) => {
+        if (a === '#N/A') return -1;
+        if (b === '#N/A') return 1;
+        return a.localeCompare(b, undefined, { numeric: true });
+      });
+
+      const barLabels = [];
+      const barValues = [];
+      const barColors = [];
+
+      dddsOrdenados.forEach(ddd => {
+        const st = dddStats[ddd];
+        const perc = st.slaCount > 0
+          ? parseFloat((st.slaSoma / st.slaCount).toFixed(1))
+          : (st.total > 0 ? parseFloat(((st.dentro / st.total) * 100).toFixed(1)) : 0);
+
+        barLabels.push(ddd);
+        barValues.push(perc);
+
+        // Cores exatamente iguais à imagem 3: <80% Vermelho | 80-84.9% Amarelo/Ouro | >=85% Azul Royal
+        if (perc < 80) barColors.push('#ef4444');
+        else if (perc < 85) barColors.push('#eab308');
+        else barColors.push('#2563eb');
+      });
+
+      const geralPerc = totalDia > 0 ? ((dentroDia / totalDia) * 100).toFixed(1).replace('.', ',') : '0,0';
+
+      document.getElementById('modal-ddd-dia-titulo').innerText = `SLA por DDD — Dia ${dataTitulo}`;
+      document.getElementById('modal-ddd-dia-resumo').innerHTML = `
+        Total: <strong class="text-slate-900">${Math.round(totalDia)}</strong> | 
+        <span class="text-emerald-600 font-bold">Dentro: ${Math.round(dentroDia)}</span> | 
+        <span class="text-rose-600 font-bold">Fora: ${Math.round(foraDia)}</span> | 
+        Geral: <strong class="text-slate-900">${geralPerc}%</strong>
+      `;
+
+      document.getElementById('modal-sla-ddd-dia').classList.remove('hidden');
+
+      const ctxModal = document.getElementById('chart-modal-ddd-dia').getContext('2d');
+      if (chartModalDDDDiaInst) chartModalDDDDiaInst.destroy();
+
+      chartModalDDDDiaInst = new Chart(ctxModal, {
+        type: 'bar',
+        data: {
+          labels: barLabels,
+          datasets: [{
+            label: 'SLA (%)',
+            data: barValues,
+            backgroundColor: barColors,
+            borderRadius: { topLeft: 6, topRight: 6 },
+            barPercentage: 0.62
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 24 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const dddName = barLabels[ctx.dataIndex];
+                  const st = dddStats[dddName];
+                  return ` SLA: ${ctx.parsed.y.toFixed(1).replace('.', ',')}% (Dentro: ${Math.round(st.dentro)} / Total: ${Math.round(st.total)})`;
+                }
+              }
+            },
+            datalabels: {
+              anchor: 'end',
+              align: 'top',
+              offset: 2,
+              color: '#1e293b',
+              font: { weight: 'bold', size: 12 },
+              formatter: (v) => `${v.toFixed(1).replace('.', ',')}%`
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: '#334155',
+                font: { weight: 'bold', size: 11 },
+                maxRotation: 35,
+                minRotation: 25
+              }
+            },
+            y: {
+              min: 0,
+              max: 100,
+              ticks: {
+                stepSize: 20,
+                color: '#64748b',
+                callback: (v) => v + '%'
+              },
+              grid: { color: '#e2e8f0' }
+            }
+          }
+        }
+      });
+    }
+
+    function closeModalSLADDD() {
+      document.getElementById('modal-sla-ddd-dia').classList.add('hidden');
     }
 
     // =========================================================================
@@ -1257,9 +1531,7 @@
         return matchMes && matchRede && matchCoord && matchDDD && matchStatus && matchAmostragem && matchTempo && matchSearch;
       });
 
-      // Atualiza também o gráfico de Evolução SLA (aba Avaliação Mês) conforme os filtros
       renderChartEvolucaoMesAtual();
-
       updateKPIs();
       renderCharts();
       renderTopSites();
@@ -1314,7 +1586,6 @@
     function renderCharts() {
       const totalTAsAtual = filteredData.length || 1;
 
-      // Top 10 Causas
       const causaCounts = {};
       filteredData.forEach(d => {
         let key = d.causa || 'Não Informado';
@@ -1374,7 +1645,6 @@
         }
       });
 
-      // Evolução Semanal (1/3)
       const semanasUnicas = [...new Set(filteredData.map(d => d.semana))].filter(Boolean);
       const semCounts = {};
       semanasUnicas.forEach(s => semCounts[s] = 0);
@@ -1409,7 +1679,6 @@
         }
       });
 
-      // Evolução de Encerramento Diário & Perdas SLA (2/3)
       const dataCounts = {};
       filteredData.forEach(d => {
         let diaSo = d.data.split(' ')[0];
@@ -1454,7 +1723,6 @@
         }
       });
 
-      // DDD
       const dddCounts = {};
       filteredData.forEach(d => dddCounts[d.ddd] = (dddCounts[d.ddd] || 0) + 1);
       const sortedDDDList = Object.entries(dddCounts).sort((a,b) => b[1] - a[1]);
@@ -1475,7 +1743,6 @@
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, datalabels: { display: false } } }
       });
 
-      // Top 10 Alarmes
       const alarmeCounts = {};
       filteredData.forEach(d => { if (d.tipoAlarme) alarmeCounts[d.tipoAlarme] = (alarmeCounts[d.tipoAlarme] || 0) + 1; });
       const sortedAlarmes = Object.entries(alarmeCounts).sort((a,b) => b[1] - a[1]).slice(0, 10);
@@ -1505,7 +1772,6 @@
         }
       });
 
-      // Tipo de Rede
       const movelCount = filteredData.filter(d => d.tipoRede === 'Móvel').length;
       const fixaCount = filteredData.filter(d => d.tipoRede === 'Fixa').length;
 
@@ -1531,7 +1797,6 @@
         }
       });
 
-      // Períodos Empilhados
       const buildDynamicStacked100 = (elemId, keyField) => {
         const turnos = ['00h-06h', '06h-12h', '12h-18h', '18h-00h'];
         const redes = ['Fixa', 'Móvel'];
@@ -1790,7 +2055,7 @@
     }
 
     // =========================================================================
-    // 5. MODAL ANÁLISE EVOLUÇÃO D-1 (CORES SLA: <80 VERMELHO | 80..84.9 LARANJA | >=85 PRETO)
+    // 5. MODAL ANÁLISE EVOLUÇÃO D-1
     // =========================================================================
     function populateD1Indicadores() {
       if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) return;
