@@ -234,7 +234,7 @@
       </div>
     </section>
 
-    <!-- GRÁFICO (ABAIXO DOS FILTROS): EVOLUÇÃO SLA P1 DO MÊS ATUAL (SOMENTE P1 MÓVEL E P1 FIXA | >=85% VERDE) -->
+    <!-- GRÁFICO (ABAIXO DOS FILTROS): EVOLUÇÃO SLA P1 DO MÊS ATUAL (AGRUPADO POR DATA_ENCERRAMENTO) -->
     <section class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div class="flex items-center gap-2.5">
@@ -746,7 +746,7 @@
 
     // Regra de filtro P1: aceita somente P1 da Móvel e P1 da Fixa
     function isIndicadorP1Valido(indicadorStr) {
-      if (!indicadorStr) return true; // Se não houver coluna INDICADOR, mantém
+      if (!indicadorStr) return true;
       const ind = indicadorStr.toString().toUpperCase().trim();
       return ind.includes('P1');
     }
@@ -994,7 +994,7 @@
       }
     }
 
-    // Gráfico Evolução SLA P1 do Mês Atual (Somente P1 Móvel e P1 Fixa | >=85% Verde)
+    // Gráfico Evolução SLA P1 do Mês Atual (Agrupado por DATA_ENCERRAMENTO para bater 100% com o Histórico SLA)
     function renderChartEvolucaoMesAtual() {
       if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) return;
 
@@ -1005,7 +1005,10 @@
       const searchFilterVal = document.getElementById('search-input').value.toLowerCase().trim();
 
       const sampleKeys = Object.keys(avaliacaoMesRows[0]);
-      const colData = sampleKeys.find(k => /data|dia|dt/i.test(k)) || sampleKeys[0];
+      // Prioriza DATA_ENCERRAMENTO para bater exatamente com "Fechamentos / Evolução SLA"
+      const colData = sampleKeys.find(k => /data_encerramento|dt_encerramento|data_enc|encerramento/i.test(k))
+                   || sampleKeys.find(k => /data|dia|dt/i.test(k))
+                   || sampleKeys[0];
       const colEventos = sampleKeys.find(k => /event|total|qtd|vol|entrante|ta/i.test(k)) || sampleKeys[1];
       const colSLA = sampleKeys.find(k => /sla|%|ating|perc/i.test(k) && !/indicador/i.test(k)) || sampleKeys[2];
       const colStatus = sampleKeys.find(k => /status/i.test(k));
@@ -1021,7 +1024,7 @@
       let refAnoNum = new Date().getFullYear();
 
       avaliacaoMesRows.forEach(r => {
-        // 0. REGRA OBRIGATÓRIA: Somente P1 da Móvel e P1 da Fixa
+        // 0. Somente P1 da Móvel e P1 da Fixa
         if (colIndicador && r[colIndicador]) {
           if (!isIndicadorP1Valido(r[colIndicador])) return;
         }
@@ -1234,7 +1237,7 @@
               const box = document.getElementById('hover-dia-resumo');
               if (info && info.eventos > 0) {
                 const slaTxt = info.slaPerc !== null ? `${info.slaPerc.toFixed(1).replace('.', ',')}%` : '--';
-                box.innerHTML = `Dia <strong class="text-indigo-700">${diaKey}/${refMesNum}</strong> (P1): Total: <strong>${info.eventos}</strong> | <span class="text-emerald-600 font-bold">Dentro: ${info.dentro}</span> | <span class="text-rose-600 font-bold">Fora: ${info.fora}</span> | SLA: <strong>${slaTxt}</strong>`;
+                box.innerHTML = `Dia <strong class="text-indigo-700">${diaKey}/${refMesNum}</strong>: Total: <strong>${info.eventos}</strong> | <span class="text-emerald-600 font-bold">Dentro: ${info.dentro}</span> | <span class="text-rose-600 font-bold">Fora: ${info.fora}</span> | SLA: <strong>${slaTxt}</strong>`;
                 box.classList.remove('hidden');
               }
             }
@@ -1283,13 +1286,15 @@
     }
 
     // =========================================================================
-    // MODAL SLA P1 POR DDD DO DIA CLICADO
+    // MODAL SLA P1 POR DDD DO DIA CLICADO (AGRUPADO POR DATA_ENCERRAMENTO)
     // =========================================================================
     function openModalSLADDD(diaLabel, dataCompletaFallback) {
       if (!avaliacaoMesFiltradaAtual || avaliacaoMesFiltradaAtual.length === 0) return;
 
       const sampleKeys = Object.keys(avaliacaoMesFiltradaAtual[0]);
-      const colData = sampleKeys.find(k => /data|dia|dt/i.test(k)) || sampleKeys[0];
+      const colData = sampleKeys.find(k => /data_encerramento|dt_encerramento|data_enc|encerramento/i.test(k))
+                   || sampleKeys.find(k => /data|dia|dt/i.test(k))
+                   || sampleKeys[0];
       const colDDD = sampleKeys.find(k => /ddd/i.test(k));
       const colStatus = sampleKeys.find(k => /status/i.test(k));
       const colEventos = sampleKeys.find(k => /event|total|qtd|vol|entrante|ta/i.test(k)) || sampleKeys[1];
@@ -2174,7 +2179,7 @@
         const plantaR = colPlanta ? (r[colPlanta] || '').toString().trim() : '';
         const indicadorR = colIndicador ? (r[colIndicador] || '').toString().trim() : '';
 
-        // REGRA OBRIGATÓRIA: Apenas P1 da Móvel e P1 da Fixa
+        // Apenas P1 da Móvel e P1 da Fixa
         if (colIndicador && indicadorR && !isIndicadorP1Valido(indicadorR)) return;
 
         if (plantaSelected !== 'ALL' && plantaR) {
