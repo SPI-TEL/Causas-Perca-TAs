@@ -234,7 +234,7 @@
       </div>
     </section>
 
-    <!-- GRÁFICO (ABAIXO DOS FILTROS): EVOLUÇÃO SLA DO MÊS ATUAL (ABA AVALIAÇÃO MÊS) -->
+    <!-- GRÁFICO (ABAIXO DOS FILTROS): EVOLUÇÃO SLA DO MÊS ATUAL (RESPONSIVO AOS FILTROS) -->
     <section class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div class="flex items-center gap-2.5">
@@ -243,22 +243,22 @@
           </div>
           <div>
             <h3 class="text-sm font-extrabold text-slate-800" id="titulo-evolucao-mes-atual">Evolução SLA (Mês Atual)</h3>
-            <p class="text-[11px] text-slate-400">Dados sincronizados da aba <strong>Avaliação Mês</strong> • Volume diário de eventos vs. % SLA atingido</p>
+            <p class="text-[11px] text-slate-400">Dados sincronizados da aba <strong>Avaliação Mês</strong> • Responde aos filtros aplicados acima</p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600">
           <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Eventos</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-500 inline-block"></span> SLA (%)</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Meta 85%</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Alerta 80%</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-900 inline-block"></span> SLA ≥ 85%</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Alerta 80%–84,9%</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span> Crítico &lt; 80%</span>
         </div>
       </div>
 
       <div class="h-72 relative w-full">
         <canvas id="chart-evolucao-mes-atual"></canvas>
       </div>
-      <p class="text-[11px] text-slate-400 mt-2">Acompanhamento diário consolidado (Verde ≥ 85% • Laranja 80%–84,9% • Vermelho &lt; 80%).</p>
+      <p class="text-[11px] text-slate-400 mt-2">Acompanhamento diário consolidado (Preto ≥ 85% • Laranja 80%–84,9% • Vermelho &lt; 80%).</p>
     </section>
 
     <!-- SECTION: DESTAQUE TOP 10 PRINCIPAIS CAUSAS DA PERDA -->
@@ -277,60 +277,39 @@
       </div>
     </section>
 
-    <!-- CHARTS ROW 1: EVOLUÇÃO SEMANAL E EVOLUÇÃO HISTÓRICA (5 MESES / 5 SEMANAS) -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-            <i class="fa-solid fa-chart-line text-sky-600"></i> Evolução Semanal (Últimas 4 Semanas + Atual)
-          </h3>
+    <!-- CHARTS ROW: EVOLUÇÃO SEMANAL (1/3) + EVOLUÇÃO DE ENCERRAMENTO DIÁRIO & PERDAS SLA (2/3) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- 1/3 (4 de 12 colunas): Evolução Semanal sem botão de opção -->
+      <div class="lg:col-span-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-chart-line text-sky-600"></i> Evolução Semanal (Últimas 4 Semanas + Atual)
+            </h3>
+          </div>
+          <p class="text-[10px] text-slate-400 mb-3">Padrão nacional ISO 8601 (Semanas do período filtrado)</p>
         </div>
-        <p class="text-[10px] text-slate-400 mb-2">Padrão nacional ISO 8601 (Semanas do período filtrado)</p>
         <div class="h-56 relative">
           <canvas id="chart-semanal"></canvas>
         </div>
         <span class="text-[10px] text-slate-400 text-center block mt-2">Acompanhamento semanal contínuo</span>
       </div>
 
-      <!-- GRÁFICO DOS ÚLTIMOS 5 MESES COM BOTÃO DE OPÇÃO SEMANAS -->
-      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-2">
-          <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5" id="titulo-chart-historico">
-              <i class="fa-solid fa-chart-column text-indigo-600"></i> Evolução Histórica (Últimos 5 Meses)
+      <!-- 2/3 (8 de 12 colunas): Evolução de Encerramento Diário & Perdas SLA -->
+      <div class="lg:col-span-8 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-wave-square text-sky-600"></i> Evolução de Encerramento Diário & Perdas SLA
             </h3>
-            <p class="text-[10px] text-slate-400 mt-0.5" id="subtitulo-chart-historico">Comparativo acumulado dos últimos 5 meses</p>
+            <span class="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">Picos críticos de perdas SLA</span>
           </div>
-          
-          <!-- BOTÃO DE OPÇÃO MESES / SEMANAS -->
-          <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 no-print">
-            <button id="btn-hist-meses" onclick="setModoHistorico('MESES')" class="px-2.5 py-1 text-[10px] font-bold rounded-md bg-indigo-600 text-white shadow-sm transition">
-              MESES
-            </button>
-            <button id="btn-hist-semanas" onclick="setModoHistorico('SEMANAS')" class="px-2.5 py-1 text-[10px] font-bold rounded-md text-slate-600 hover:text-slate-900 transition">
-              SEMANAS
-            </button>
-          </div>
+          <p class="text-[10px] text-slate-400 mb-3">Linha contínua por data de abertura do evento (picos de desvios destacados em vermelho)</p>
         </div>
-
         <div class="h-56 relative">
-          <canvas id="chart-mensal"></canvas>
+          <canvas id="chart-encerramento-diario"></canvas>
         </div>
-        <span class="text-[10px] text-slate-400 text-center block mt-2" id="rodape-chart-historico">Últimos 5 meses consolidados da base</span>
-      </div>
-    </section>
-
-    <!-- SECTION: EVOLUÇÃO DE ENCERRAMENTO DIÁRIO & PERDAS SLA -->
-    <section class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-      <div class="flex items-center justify-between mb-2">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-          <i class="fa-solid fa-wave-square text-sky-600"></i> Evolução de Encerramento Diário & Perdas SLA
-        </h3>
-        <span class="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">Picos críticos de perdas SLA</span>
-      </div>
-      <p class="text-[10px] text-slate-400 mb-2">Linha contínua por data de abertura do evento (picos de desvios destacados em vermelho)</p>
-      <div class="h-48 relative">
-        <canvas id="chart-encerramento-diario"></canvas>
+        <span class="text-[10px] text-slate-400 text-center block mt-2">Volume diário de TAs fora do prazo SLA</span>
       </div>
     </section>
 
@@ -470,7 +449,7 @@
       </div>
     </section>
 
-    <!-- TABELA DETALHADA BASE (COLUNA AÇÃO EM PRIMEIRO) -->
+    <!-- TABELA DETALHADA BASE (SEM A COLUNA AMOSTRAGEM) -->
     <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden p-5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-100">
         <div>
@@ -504,7 +483,6 @@
               <th class="p-3">Coordenador</th>
               <th class="p-3 text-center">Tempo Perda</th>
               <th class="p-3">Segmento</th>
-              <th class="p-3 text-center">Amostragem</th>
             </tr>
           </thead>
           <tbody id="table-body" class="divide-y divide-slate-100 font-normal text-slate-700"></tbody>
@@ -518,7 +496,6 @@
   <div id="modal-acao-ta" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       
-      <!-- Header do Modal -->
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h3 class="text-base font-extrabold text-slate-800">
@@ -531,10 +508,7 @@
         </button>
       </div>
 
-      <!-- Corpo do Formulário -->
       <div class="p-6 space-y-4 text-xs">
-        
-        <!-- Info rápida da TA -->
         <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
           <div>
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Tipo de Rede / Alarme</span>
@@ -546,7 +520,6 @@
           </div>
         </div>
 
-        <!-- Campo 1: Segmento (Listagem) -->
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Segmento (Causa Raiz):</label>
           <select id="input-acao-segmento" class="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
@@ -554,23 +527,19 @@
           </select>
         </div>
 
-        <!-- Campo 2: Justificativa da Perda -->
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Justificativa da Perda (Coluna D):</label>
           <textarea id="input-acao-justificativa" rows="3" placeholder="Descreva o motivo detalhado do estouro do SLA..." class="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
         </div>
 
-        <!-- Campo 3: Ação Corretiva / Preventiva (Coluna F - Ação) -->
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Ação Corretiva / Preventiva (Coluna F - Ação):</label>
           <textarea id="input-acao-corretiva" rows="3" placeholder="Insira a ação corretiva ou preventiva tomada para evitar recorrência..." class="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
         </div>
 
-        <!-- Feedback de Salvamento -->
         <div id="modal-acao-feedback" class="hidden p-2.5 rounded-lg text-xs font-semibold"></div>
       </div>
 
-      <!-- Rodapé do Modal -->
       <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
         <button onclick="closeModalAcao()" class="px-4 py-2 bg-slate-500 hover:bg-slate-600 text-white rounded-lg text-xs font-bold transition">
           Fechar
@@ -654,7 +623,7 @@
       </div>
 
       <div class="bg-slate-100 p-3 px-5 flex items-center justify-between border-t border-slate-200 text-xs text-slate-400">
-        <span id="d1-lbl-info-rodape">*Fonte: Aba Avaliação Mês (Google Sheets)*</span>
+        <span id="d1-lbl-info-rodape">*Fonte: Aba Avaliação Mês (Google Sheets) • Preto ≥ 85% | Laranja 80%–84,9% | Vermelho &lt; 80%*</span>
         <button onclick="fetchAvaliacaoMesData(true)" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-bold text-xs flex items-center gap-1.5 transition">
           <i class="fa-solid fa-rotate text-xs"></i> Recalcular
         </button>
@@ -670,7 +639,7 @@
     const URL_ABA_ANALITICO = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQKGyoNQrVUBIbfOwpUMsmvPgvPOgSPF-7BaORqi-8JmNoTHVkWXuBk20vBpc29MaNIFXz56_McLbi9/pub?gid=939877204&single=true&output=csv';
     const URL_ABA_AVALIACAO_MES = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQKGyoNQrVUBIbfOwpUMsmvPgvPOgSPF-7BaORqi-8JmNoTHVkWXuBk20vBpc29MaNIFXz56_McLbi9/pub?gid=610696855&single=true&output=csv';
 
-    // URL DO SEU GOOGLE APPS SCRIPT PARA GRAVAÇÃO DIRETA NA PLANILHA
+    // URL DO GOOGLE APPS SCRIPT PARA GRAVAÇÃO DIRETA NA PLANILHA
     const GOOGLE_APPS_SCRIPT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx7NRYKsbjjsIgNP_8GECdNkdKWcN57D5Sj_MpHQVPGlYxAwjBH6V-2NZRQnpokAlPs/exec';
 
     let rawData = [];
@@ -678,15 +647,12 @@
     let filteredData = [];
     let mesesExistentes = [];
     let avaliacaoMesRows = [];
-
-    let modoHistorico = 'MESES';
     let taAtualEmEdicao = null;
 
     // Instâncias dos Gráficos
     let chartEvolucaoMesAtualInst = null;
     let chartCausasDestaqueInst = null;
     let chartSemanalInst = null;
-    let chartMensalInst = null;
     let chartDDDInst = null;
     let chartAlarmeInst = null;
     let chartTipoRedeInst = null;
@@ -710,6 +676,20 @@
       "Sobressalente",
       "Vandalismo / Furto"
     ];
+
+    // Helper de cor oficial para SLA: < 80 Vermelho | 80..84.9 Laranja | >= 85 Preto
+    function getSLAColor(val) {
+      if (val === null || val === undefined || isNaN(val)) return 'transparent';
+      if (val < 80) return '#ef4444';   // Vermelho
+      if (val < 85) return '#f59e0b';   // Laranja (80 a 84,9)
+      return '#0f172a';                 // Preto (>= 85)
+    }
+
+    function getSLATextClass(val) {
+      if (val < 80) return 'text-red-600 font-extrabold';
+      if (val < 85) return 'text-amber-600 font-extrabold';
+      return 'text-slate-950 font-extrabold';
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
       fetchAllSheetsData(true);
@@ -881,7 +861,6 @@
           mesIndex = 10;
         }
 
-        // Caso a planilha publicada ainda tenha cache de 2-3 min, mantém exibição imediata do que foi salvo
         const savedLocal = localStorage.getItem(`ta_acao_${evento}`);
         let localOverrides = {};
         if (savedLocal) {
@@ -955,14 +934,25 @@
       }
     }
 
+    // Gráfico Evolução SLA do Mês Atual — AGORA REAGE AOS FILTROS DO PORTAL
     function renderChartEvolucaoMesAtual() {
       if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) return;
+
+      const mesFilterVal = document.getElementById('filter-mes').value;
+      const tipoRedeFilterVal = document.getElementById('filter-tipo-rede').value;
+      const coordFilterVal = document.getElementById('filter-coordenador').value;
+      const dddFilterVal = document.getElementById('filter-ddd').value;
+      const searchFilterVal = document.getElementById('search-input').value.toLowerCase().trim();
 
       const sampleKeys = Object.keys(avaliacaoMesRows[0]);
       const colData = sampleKeys.find(k => /data|dia|dt/i.test(k)) || sampleKeys[0];
       const colEventos = sampleKeys.find(k => /event|total|qtd|vol|entrante|ta/i.test(k)) || sampleKeys[1];
       const colSLA = sampleKeys.find(k => /sla|%|ating|perc|indicador/i.test(k)) || sampleKeys[2];
       const colStatus = sampleKeys.find(k => /status/i.test(k));
+      const colPlanta = sampleKeys.find(k => /planta|rede|empresa/i.test(k));
+      const colDDD = sampleKeys.find(k => /ddd/i.test(k));
+      const colCoord = sampleKeys.find(k => /coordenador|cador/i.test(k));
+      const colMes = sampleKeys.find(k => /mes|m[eê]s/i.test(k));
 
       const dayMap = {};
       let refMesAno = '';
@@ -972,6 +962,45 @@
         if (!rawDate) return;
 
         const dObj = parseDataFlexivel(rawDate);
+
+        // Filtro por Mês de Referência
+        if (mesFilterVal !== 'ALL') {
+          let rowMesNome = '';
+          if (colMes && r[colMes]) {
+            rowMesNome = r[colMes].toString().trim();
+          } else if (dObj) {
+            rowMesNome = NOME_MESES[dObj.getMonth()];
+          }
+          if (rowMesNome && rowMesNome.toLowerCase() !== mesFilterVal.toLowerCase()) {
+            return;
+          }
+        }
+
+        // Filtro por Tipo de Rede
+        if (tipoRedeFilterVal !== 'ALL' && colPlanta && r[colPlanta]) {
+          const pVal = r[colPlanta].toString().toLowerCase();
+          if (tipoRedeFilterVal === 'Fixa' && !pVal.includes('fix')) return;
+          if (tipoRedeFilterVal === 'Móvel' && !(pVal.includes('móv') || pVal.includes('mov'))) return;
+        }
+
+        // Filtro por DDD
+        if (dddFilterVal !== 'ALL' && colDDD && r[colDDD]) {
+          const dddRow = r[colDDD].toString().trim();
+          if (!dddRow.includes(dddFilterVal)) return;
+        }
+
+        // Filtro por Coordenador
+        if (coordFilterVal !== 'ALL' && colCoord && r[colCoord]) {
+          const cRow = r[colCoord].toString().trim();
+          if (cRow.toLowerCase() !== coordFilterVal.toLowerCase()) return;
+        }
+
+        // Filtro de busca livre
+        if (searchFilterVal !== '') {
+          const rowStr = Object.values(r).join(' ').toLowerCase();
+          if (!rowStr.includes(searchFilterVal)) return;
+        }
+
         let diaLabel = rawDate.split('/')[0].padStart(2, '0');
         if (dObj) {
           diaLabel = dObj.getDate().toString().padStart(2, '0');
@@ -979,7 +1008,7 @@
         }
 
         if (!dayMap[diaLabel]) {
-          dayMap[diaLabel] = { eventos: 0, dentro: 0, slaDireto: null };
+          dayMap[diaLabel] = { eventos: 0, dentro: 0, slaSoma: 0, slaCount: 0 };
         }
 
         if (colStatus) {
@@ -992,7 +1021,10 @@
           const evVal = parseFloat((r[colEventos] || '0').toString().replace(/[^\d.,]/g, '').replace(',', '.')) || 0;
           const slaVal = parseFloat((r[colSLA] || '0').toString().replace('%', '').replace(',', '.'));
           dayMap[diaLabel].eventos += evVal;
-          if (!isNaN(slaVal)) dayMap[diaLabel].slaDireto = slaVal;
+          if (!isNaN(slaVal)) {
+            dayMap[diaLabel].slaSoma += slaVal;
+            dayMap[diaLabel].slaCount += 1;
+          }
         }
       });
 
@@ -1009,15 +1041,11 @@
         if (dayMap[dStr]) {
           const item = dayMap[dStr];
           dataEventos.push(item.eventos);
-          let slaPerc = item.slaDireto !== null
-            ? item.slaDireto
+          let slaPerc = item.slaCount > 0
+            ? parseFloat((item.slaSoma / item.slaCount).toFixed(1))
             : (item.eventos > 0 ? parseFloat(((item.dentro / item.eventos) * 100).toFixed(1)) : null);
           dataSLA.push(slaPerc);
-
-          if (slaPerc === null) pointColors.push('transparent');
-          else if (slaPerc >= 85) pointColors.push('#10b981');
-          else if (slaPerc >= 80) pointColors.push('#f59e0b');
-          else pointColors.push('#ef4444');
+          pointColors.push(getSLAColor(slaPerc));
         } else {
           dataEventos.push(0);
           dataSLA.push(null);
@@ -1025,9 +1053,10 @@
         }
       }
 
-      if (refMesAno) {
-        document.getElementById('titulo-evolucao-mes-atual').innerText = `Evolução SLA (${refMesAno})`;
-      }
+      const tituloMes = mesFilterVal !== 'ALL' ? mesFilterVal : (refMesAno || 'Mês Atual');
+      const redeTag = tipoRedeFilterVal !== 'ALL' ? ` • ${tipoRedeFilterVal}` : '';
+      const dddTag = dddFilterVal !== 'ALL' ? ` • DDD ${dddFilterVal}` : '';
+      document.getElementById('titulo-evolucao-mes-atual').innerText = `Evolução SLA (${tituloMes}${redeTag}${dddTag})`;
 
       const maxEventos = Math.max(...dataEventos, 100);
       const ctx = document.getElementById('chart-evolucao-mes-atual').getContext('2d');
@@ -1057,7 +1086,7 @@
                 anchor: 'end',
                 offset: 3,
                 font: { weight: 'bold', size: 10 },
-                color: (ctx) => pointColors[ctx.dataIndex] || '#334155',
+                color: (ctx) => pointColors[ctx.dataIndex] || '#0f172a',
                 formatter: (v) => v !== null ? `${v.toFixed(1).replace('.', ',')}%` : ''
               }
             },
@@ -1066,7 +1095,7 @@
               label: 'Meta 85%',
               data: labels.map(() => 85),
               yAxisID: 'ySLA',
-              borderColor: '#10b981',
+              borderColor: '#0f172a',
               borderWidth: 1.5,
               borderDash: [5, 5],
               pointRadius: 0,
@@ -1144,92 +1173,8 @@
     }
 
     // =========================================================================
-    // 3. FILTROS E GRÁFICO HISTÓRICO (5 MESES OU 5 SEMANAS)
+    // 3. FILTROS E GRÁFICOS DO ANALÍTICO
     // =========================================================================
-    function setModoHistorico(modo) {
-      modoHistorico = modo;
-      const btnMeses = document.getElementById('btn-hist-meses');
-      const btnSemanas = document.getElementById('btn-hist-semanas');
-
-      if (modo === 'MESES') {
-        btnMeses.className = "px-2.5 py-1 text-[10px] font-bold rounded-md bg-indigo-600 text-white shadow-sm transition";
-        btnSemanas.className = "px-2.5 py-1 text-[10px] font-bold rounded-md text-slate-600 hover:text-slate-900 transition";
-        document.getElementById('titulo-chart-historico').innerHTML = `<i class="fa-solid fa-chart-column text-indigo-600"></i> Evolução Histórica (Últimos 5 Meses)`;
-        document.getElementById('subtitulo-chart-historico').innerText = "Comparativo acumulado dos últimos 5 meses";
-        document.getElementById('rodape-chart-historico').innerText = "Últimos 5 meses consolidados da base";
-      } else {
-        btnSemanas.className = "px-2.5 py-1 text-[10px] font-bold rounded-md bg-indigo-600 text-white shadow-sm transition";
-        btnMeses.className = "px-2.5 py-1 text-[10px] font-bold rounded-md text-slate-600 hover:text-slate-900 transition";
-        document.getElementById('titulo-chart-historico').innerHTML = `<i class="fa-solid fa-chart-column text-indigo-600"></i> Evolução Histórica (Últimas 5 Semanas)`;
-        document.getElementById('subtitulo-chart-historico').innerText = "Comparativo das 5 últimas semanas (W44, W45, W46, W47...)";
-        document.getElementById('rodape-chart-historico').innerText = "Últimas 5 semanas ISO 8601";
-      }
-      renderChartHistorico();
-    }
-
-    function renderChartHistorico() {
-      const mesCtx = document.getElementById('chart-mensal').getContext('2d');
-      if (chartMensalInst) chartMensalInst.destroy();
-
-      let labels = [];
-      let values = [];
-      let barColor = '#6366f1';
-
-      if (modoHistorico === 'MESES') {
-        const mesAtualIdx = new Date().getMonth();
-        const ultimos5Idx = [];
-        for (let i = 4; i >= 0; i--) {
-          ultimos5Idx.push((mesAtualIdx - i + 12) % 12);
-        }
-        labels = ultimos5Idx.map(idx => NOME_MESES[idx]);
-        values = labels.map(nomeMes => parsedData.filter(d => d.mes === nomeMes).length);
-        barColor = '#6366f1';
-      } else {
-        const semanasUnicas = [...new Set(parsedData.map(d => d.semanaNum))]
-          .filter(n => !isNaN(n))
-          .sort((a, b) => a - b);
-        const ultimas5Sem = semanasUnicas.slice(-5);
-
-        labels = ultimas5Sem.length > 0 ? ultimas5Sem.map(w => `W${w}`) : ['W44', 'W45', 'W46', 'W47', 'W48'];
-        values = ultimas5Sem.length > 0
-          ? ultimas5Sem.map(w => parsedData.filter(d => d.semanaNum === w).length)
-          : [0, 0, 0, 0, 0];
-        barColor = '#0284c7';
-      }
-
-      chartMensalInst = new Chart(mesCtx, {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [{
-            label: 'Qtd TAs',
-            data: values,
-            backgroundColor: barColor,
-            borderRadius: 6
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { top: 18 } },
-          plugins: {
-            legend: { display: false },
-            datalabels: {
-              anchor: 'end',
-              align: 'top',
-              color: '#334155',
-              font: { weight: 'bold', size: 11 },
-              formatter: (v) => v > 0 ? v : ''
-            }
-          },
-          scales: {
-            y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
-            x: { grid: { display: false } }
-          }
-        }
-      });
-    }
-
     function extractMesesExistentes() {
       mesesExistentes = [...new Set(parsedData.map(d => d.mes))].filter(Boolean);
     }
@@ -1312,6 +1257,9 @@
         return matchMes && matchRede && matchCoord && matchDDD && matchStatus && matchAmostragem && matchTempo && matchSearch;
       });
 
+      // Atualiza também o gráfico de Evolução SLA (aba Avaliação Mês) conforme os filtros
+      renderChartEvolucaoMesAtual();
+
       updateKPIs();
       renderCharts();
       renderTopSites();
@@ -1366,6 +1314,7 @@
     function renderCharts() {
       const totalTAsAtual = filteredData.length || 1;
 
+      // Top 10 Causas
       const causaCounts = {};
       filteredData.forEach(d => {
         let key = d.causa || 'Não Informado';
@@ -1425,6 +1374,7 @@
         }
       });
 
+      // Evolução Semanal (1/3)
       const semanasUnicas = [...new Set(filteredData.map(d => d.semana))].filter(Boolean);
       const semCounts = {};
       semanasUnicas.forEach(s => semCounts[s] = 0);
@@ -1438,11 +1388,28 @@
           labels: Object.keys(semCounts).length > 0 ? Object.keys(semCounts) : ['Sem dados'],
           datasets: [{ label: 'Qtd TAs', data: Object.values(semCounts), backgroundColor: '#0284c7', borderRadius: 4 }]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, datalabels: { display: false } } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 16 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: {
+              anchor: 'end',
+              align: 'top',
+              color: '#334155',
+              font: { weight: 'bold', size: 10 },
+              formatter: (v) => v > 0 ? v : ''
+            }
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false } }
+          }
+        }
       });
 
-      renderChartHistorico();
-
+      // Evolução de Encerramento Diário & Perdas SLA (2/3)
       const dataCounts = {};
       filteredData.forEach(d => {
         let diaSo = d.data.split(' ')[0];
@@ -1455,11 +1422,39 @@
         type: 'line',
         data: {
           labels: Object.keys(dataCounts),
-          datasets: [{ label: 'Perdas SLA', data: Object.values(dataCounts), borderColor: '#e11d48', pointBackgroundColor: '#e11d48', tension: 0.3 }]
+          datasets: [{
+            label: 'Perdas SLA',
+            data: Object.values(dataCounts),
+            borderColor: '#e11d48',
+            backgroundColor: 'rgba(225, 29, 72, 0.08)',
+            fill: true,
+            pointBackgroundColor: '#e11d48',
+            pointRadius: 4,
+            tension: 0.3
+          }]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { datalabels: { display: false } } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 18 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: {
+              anchor: 'end',
+              align: 'top',
+              color: '#be123c',
+              font: { weight: 'bold', size: 10 },
+              formatter: (v) => v > 0 ? v : ''
+            }
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false } }
+          }
+        }
       });
 
+      // DDD
       const dddCounts = {};
       filteredData.forEach(d => dddCounts[d.ddd] = (dddCounts[d.ddd] || 0) + 1);
       const sortedDDDList = Object.entries(dddCounts).sort((a,b) => b[1] - a[1]);
@@ -1480,6 +1475,7 @@
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, datalabels: { display: false } } }
       });
 
+      // Top 10 Alarmes
       const alarmeCounts = {};
       filteredData.forEach(d => { if (d.tipoAlarme) alarmeCounts[d.tipoAlarme] = (alarmeCounts[d.tipoAlarme] || 0) + 1; });
       const sortedAlarmes = Object.entries(alarmeCounts).sort((a,b) => b[1] - a[1]).slice(0, 10);
@@ -1509,6 +1505,7 @@
         }
       });
 
+      // Tipo de Rede
       const movelCount = filteredData.filter(d => d.tipoRede === 'Móvel').length;
       const fixaCount = filteredData.filter(d => d.tipoRede === 'Fixa').length;
 
@@ -1534,6 +1531,7 @@
         }
       });
 
+      // Períodos Empilhados
       const buildDynamicStacked100 = (elemId, keyField) => {
         const turnos = ['00h-06h', '06h-12h', '12h-18h', '18h-00h'];
         const redes = ['Fixa', 'Móvel'];
@@ -1639,7 +1637,7 @@
     }
 
     // =========================================================================
-    // 4. BASE DETALHADA (BOTÃO AÇÃO EM PRIMEIRO) + MODAL DE TRATATIVA
+    // 4. BASE DETALHADA (SEM A COLUNA AMOSTRAGEM) + MODAL DE TRATATIVA
     // =========================================================================
     function renderTable() {
       const tbody = document.getElementById('table-body');
@@ -1648,7 +1646,7 @@
       document.getElementById('rows-count').innerText = `Exibindo ${filteredData.length} registros`;
 
       if (filteredData.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="14" class="p-8 text-center text-slate-400">Nenhum registo encontrado para os filtros selecionados.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="13" class="p-8 text-center text-slate-400">Nenhum registo encontrado para os filtros selecionados.</td></tr>`;
         return;
       }
 
@@ -1678,7 +1676,6 @@
           <td class="p-3 font-medium text-slate-700">${row.coordenador}</td>
           <td class="p-3 text-center font-extrabold text-rose-600 whitespace-nowrap">${row.tempoMin} min</td>
           <td class="p-3 font-semibold text-slate-700">${row.causa}</td>
-          <td class="p-3 text-center font-medium text-slate-600">${row.amostragem}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -1737,7 +1734,6 @@
       btn.disabled = true;
       btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Gravando na planilha...`;
 
-      // Atualiza imediatamente em memória e no navegador (localStorage)
       taAtualEmEdicao.causa = segmento;
       taAtualEmEdicao.justificativa = justificativa;
       taAtualEmEdicao.acaoCorretiva = acao;
@@ -1749,7 +1745,6 @@
         acao
       }));
 
-      // Envia diretamente para o Google Apps Script (text/plain evita preflight CORS no Google Apps Script)
       try {
         await fetch(GOOGLE_APPS_SCRIPT_WEBHOOK_URL, {
           method: 'POST',
@@ -1780,9 +1775,9 @@
     }
 
     function exportCSV() {
-      let csv = "TA;Data;PeriodoAbertura;Encerramento;DDD;Municipio;TipoAlarme;Site;TipoRede;Coordenador;Segmento;Justificativa;Acao;TempoMin;Amostragem;Status\n";
+      let csv = "TA;Data;PeriodoAbertura;Encerramento;DDD;Municipio;TipoAlarme;Site;TipoRede;Coordenador;Segmento;Justificativa;Acao;TempoMin;Status\n";
       filteredData.forEach(r => {
-        csv += `${r.id};${r.data};"${r.periodoAbertura}";"${r.encerramento}";"${r.ddd}";"${r.municipio}";"${r.tipoAlarme}";"${r.site}";"${r.tipoRede}";"${r.coordenador}";"${r.causa}";"${(r.justificativa || '').replace(/"/g, '""')}";"${(r.acaoCorretiva || '').replace(/"/g, '""')}";${r.tempoMin};"${r.amostragem}";"${r.status}"\n`;
+        csv += `${r.id};${r.data};"${r.periodoAbertura}";"${r.encerramento}";"${r.ddd}";"${r.municipio}";"${r.tipoAlarme}";"${r.site}";"${r.tipoRede}";"${r.coordenador}";"${r.causa}";"${(r.justificativa || '').replace(/"/g, '""')}";"${(r.acaoCorretiva || '').replace(/"/g, '""')}";${r.tempoMin};"${r.status}"\n`;
       });
       const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -1795,7 +1790,7 @@
     }
 
     // =========================================================================
-    // 5. MODAL ANÁLISE EVOLUÇÃO D-1 (LENDO DA ABA AVALIAÇÃO MÊS)
+    // 5. MODAL ANÁLISE EVOLUÇÃO D-1 (CORES SLA: <80 VERMELHO | 80..84.9 LARANJA | >=85 PRETO)
     // =========================================================================
     function populateD1Indicadores() {
       if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) return;
@@ -1966,9 +1961,9 @@
             <td class="py-3 px-3 text-center font-semibold text-slate-700">${mediaEsperada}</td>
             <td class="py-3 px-3 text-center font-extrabold text-slate-900">${Math.round(item.entranteRecente)}</td>
             <td class="py-3 px-3 text-center ${deltaVol >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-bold">${deltaVol >= 0 ? '+' : ''}${deltaVol.toFixed(1)}%</td>
-            <td class="py-3 px-3 text-center font-bold text-slate-800">${slaRecente.toFixed(1)}%</td>
-            <td class="py-3 px-3 text-center text-slate-600">${acumAnt.toFixed(1)}%</td>
-            <td class="py-3 px-3 text-center font-bold text-slate-900">${acumAtu.toFixed(1)}%</td>
+            <td class="py-3 px-3 text-center ${getSLATextClass(slaRecente)}">${slaRecente.toFixed(1)}%</td>
+            <td class="py-3 px-3 text-center ${getSLATextClass(acumAnt)}">${acumAnt.toFixed(1)}%</td>
+            <td class="py-3 px-3 text-center ${getSLATextClass(acumAtu)}">${acumAtu.toFixed(1)}%</td>
             <td class="py-3 px-3 text-center ${deltaAcum >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-bold">${deltaAcum >= 0 ? '+' : ''}${deltaAcum.toFixed(1)} p.p. ${deltaAcum >= 0 ? '↗' : '↘'}</td>
           `;
           tbody.appendChild(tr);
