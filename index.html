@@ -234,7 +234,7 @@
       </div>
     </section>
 
-    <!-- GRÁFICO (ABAIXO DOS FILTROS): EVOLUÇÃO SLA P1 DO MÊS ATUAL (AGRUPADO POR DATA_ENCERRAMENTO) -->
+    <!-- GRÁFICO (ABAIXO DOS FILTROS): EVOLUÇÃO SLA P1 DO MÊS ATUAL -->
     <section class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div class="flex items-center gap-2.5">
@@ -455,14 +455,14 @@
       </div>
     </section>
 
-    <!-- TABELA DETALHADA BASE (SEM A COLUNA AMOSTRAGEM) -->
+    <!-- TABELA DETALHADA BASE (NOVA ORDEM SOLICITADA) -->
     <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden p-5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-100">
         <div>
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
             <i class="fa-solid fa-table-list text-sky-600"></i> Base Detalhada de TAs Fora do Prazo (Aba Analítico)
           </h2>
-          <p class="text-[11px] text-slate-400">Clique em <strong>Ação</strong> para inserir Segmento, Justificativa da Perda e Ação Corretiva/Preventiva direto na planilha</p>
+          <p class="text-[11px] text-slate-400">Clique em <strong>Ação</strong> para informar os tempos (Acionamento, Deslocamento, Recuperação), Segmento, Justificativa e Ação Corretiva/Preventiva</p>
         </div>
         <div class="flex items-center gap-2 no-print">
           <span class="text-xs text-slate-500 font-medium" id="rows-count">Exibindo 0 registros</span>
@@ -477,16 +477,12 @@
           <thead class="bg-slate-900 text-white uppercase text-[10px] tracking-wider font-semibold sticky top-0 z-10">
             <tr>
               <th class="p-3 text-center no-print">Ação</th>
-              <th class="p-3">TA / Evento</th>
-              <th class="p-3">Abertura</th>
-              <th class="p-3">Período Abertura</th>
-              <th class="p-3">Encerramento</th>
+              <th class="p-3">TA/Evento</th>
+              <th class="p-3">Data Fechamento</th>
+              <th class="p-3">Site</th>
               <th class="p-3">DDD</th>
               <th class="p-3">Município</th>
-              <th class="p-3">Tipo Alarme</th>
-              <th class="p-3">Site/Localidade</th>
               <th class="p-3">Rede</th>
-              <th class="p-3">Coordenador</th>
               <th class="p-3 text-center">Tempo Perda</th>
               <th class="p-3">Segmento</th>
             </tr>
@@ -502,7 +498,6 @@
   <div id="modal-sla-ddd-dia" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4" onclick="if(event.target === this) closeModalSLADDD()">
     <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden p-6">
       
-      <!-- Cabeçalho do Modal -->
       <div class="flex items-start justify-between pb-4 border-b border-slate-100">
         <div class="flex items-center gap-3">
           <div class="bg-[#0f172a] text-white p-2.5 rounded-xl shadow-xs flex items-center justify-center">
@@ -521,7 +516,6 @@
         </button>
       </div>
 
-      <!-- Legenda de Cores -->
       <div class="flex items-center justify-between px-4 py-4 text-xs font-semibold text-slate-600">
         <span class="flex items-center gap-2">
           <span class="w-3.5 h-3.5 rounded-full bg-[#ef4444] inline-block"></span> &lt;80%
@@ -534,7 +528,6 @@
         </span>
       </div>
 
-      <!-- Gráfico de Barras por DDD -->
       <div class="h-72 relative w-full pt-2">
         <canvas id="chart-modal-ddd-dia"></canvas>
       </div>
@@ -542,9 +535,9 @@
     </div>
   </div>
 
-  <!-- MODAL DE TRATATIVA / AÇÃO DA TA -->
+  <!-- MODAL DE TRATATIVA / AÇÃO DA TA (COM AS 3 PERGUNTAS DE TEMPO + NOVOS SEGMENTOS) -->
   <div id="modal-acao-ta" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[94vh] flex flex-col">
       
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
@@ -558,7 +551,8 @@
         </button>
       </div>
 
-      <div class="p-6 space-y-4 text-xs">
+      <div class="p-6 space-y-4 text-xs overflow-y-auto flex-1">
+        <!-- Resumo da TA -->
         <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
           <div>
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Tipo de Rede / Alarme</span>
@@ -570,21 +564,59 @@
           </div>
         </div>
 
+        <!-- 3 PERGUNTAS DE TEMPO (COLUNAS G, H, I) PARA FACILITAR O SEGMENTO -->
+        <div class="bg-sky-50/70 border border-sky-200/80 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-sky-900 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-stopwatch text-sky-600"></i> Diagnóstico de Tempos (Colunas G, H e I)
+            </span>
+            <span class="text-[11px] font-bold text-sky-700" id="lbl-soma-tempos">Total: 0 min</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">1. Tempo Acionamento (min):</label>
+              <input type="number" min="0" id="input-tempo-acionamento" oninput="avaliarSugestaoSegmento()" placeholder="Ex: 15" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">2. Tempo Deslocamento (min):</label>
+              <input type="number" min="0" id="input-tempo-deslocamento" oninput="avaliarSugestaoSegmento()" placeholder="Ex: 60" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">3. Tempo Recuperação (min):</label>
+              <input type="number" min="0" id="input-tempo-recuperacao" oninput="avaliarSugestaoSegmento()" placeholder="Ex: 120" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Sugestão automática de Segmento baseada nos tempos -->
+          <div id="box-sugestao-segmento" class="hidden flex items-center justify-between bg-white border border-sky-200 rounded-lg px-3 py-1.5 text-[11px]">
+            <span class="text-slate-600">Sugestão pelo maior tempo: <strong class="text-sky-800" id="txt-sugestao-segmento">--</strong></span>
+            <button type="button" onclick="aplicarSugestaoSegmento()" class="text-blue-600 hover:text-blue-800 font-extrabold underline">
+              Aplicar
+            </button>
+          </div>
+        </div>
+
+        <!-- Campo Segmento (Coluna E) -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Segmento (Causa Raiz):</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Segmento (Causa Raiz - Coluna E):</label>
           <select id="input-acao-segmento" class="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
             <option value="">Selecione um Segmento...</option>
           </select>
         </div>
 
+        <!-- Campo Justificativa da Perda (Coluna D) -->
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Justificativa da Perda (Coluna D):</label>
-          <textarea id="input-acao-justificativa" rows="3" placeholder="Descreva o motivo detalhado do estouro do SLA..." class="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+          <textarea id="input-acao-justificativa" rows="2" placeholder="Descreva o motivo detalhado do estouro do SLA..." class="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
         </div>
 
+        <!-- Campo Ação Corretiva / Preventiva (Coluna F) -->
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Ação Corretiva / Preventiva (Coluna F - Ação):</label>
-          <textarea id="input-acao-corretiva" rows="3" placeholder="Insira a ação corretiva ou preventiva tomada para evitar recorrência..." class="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+          <textarea id="input-acao-corretiva" rows="2" placeholder="Insira a ação corretiva ou preventiva tomada para evitar recorrência..." class="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
         </div>
 
         <div id="modal-acao-feedback" class="hidden p-2.5 rounded-lg text-xs font-semibold"></div>
@@ -700,6 +732,7 @@
     let avaliacaoMesFiltradaAtual = [];
     let dayMapCache = {};
     let taAtualEmEdicao = null;
+    let sugestaoSegmentoAtual = '';
 
     // Instâncias dos Gráficos
     let chartEvolucaoMesAtualInst = null;
@@ -717,25 +750,24 @@
     const NOME_MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
     const MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
-    const SEGMENTOS_PADRAO = [
-      "Aguardando Melhorias Climáticas",
-      "Conjunta N2",
-      "Demora acionamento GA",
-      "Demora no Diagnóstico Técnico",
+    // LISTA OFICIAL DE SEGMENTOS SOLICITADA
+    const SEGMENTOS_OFICIAIS = [
       "Falha Gestão TA",
-      "Falha Sistêmica",
-      "Falta de AC",
       "Problema de Acesso",
-      "Sobressalente",
-      "Vandalismo / Furto"
+      "Falha Sistêmica",
+      "Falta de Mão de Obra",
+      "Falta de GMG",
+      "Demora no Diagnóstico Técnico",
+      "Conjunta (Rede/N2)",
+      "Furto/Vandalismo",
+      "Sobressalente (Recorrente)"
     ];
 
-    // Helper de cor oficial para SLA: < 80 Vermelho | 80..84.9 Laranja | >= 85 Verde
     function getSLAColor(val) {
       if (val === null || val === undefined || isNaN(val)) return 'transparent';
-      if (val < 80) return '#ef4444';   // Vermelho
-      if (val < 85) return '#f59e0b';   // Laranja (80 a 84,9)
-      return '#10b981';                 // Verde (>= 85)
+      if (val < 80) return '#ef4444';
+      if (val < 85) return '#f59e0b';
+      return '#10b981';
     }
 
     function getSLATextClass(val) {
@@ -744,7 +776,6 @@
       return 'text-emerald-600 font-extrabold';
     }
 
-    // Regra de filtro P1: aceita somente P1 da Móvel e P1 da Fixa
     function isIndicadorP1Valido(indicadorStr) {
       if (!indicadorStr) return true;
       const ind = indicadorStr.toString().toUpperCase().trim();
@@ -853,16 +884,21 @@
         };
 
         const evento = getValByKey(['EVENTO', 'TA', 'TICKET', 'ID']) || `EV-${3689000000 + index}`;
-        const coordenador = getValByKey(['COORDENADOR', 'CADOR'], 47) || 'Não informado';
+        // Índices ajustados após inserção das 3 colunas (G, H, I -> +3 colunas a partir da J)
+        const coordenador = getValByKey(['COORDENADOR', 'CADOR'], 50) || 'Não informado';
         const dddRaw = getValByKey(['DDD']) || 'Não Informado';
         const municipio = getValByKey(['MUNICÍPIO', 'MUNICIPIO', 'CIDADE']) || 'Não Informado';
-        const tipoAlarme = getValByKey(['TIPO_ALARME', 'TIPO ALARME', 'ALARME'], 15) || 'Não Informado';
+        const tipoAlarme = getValByKey(['TIPO_ALARME', 'TIPO ALARME', 'ALARME'], 18) || 'Não Informado';
 
+        // Colunas C=2 (Análise), D=3 (Justificativa), E=4 (Segmento), F=5 (Ação), G=6 (Tempo Acionamento), H=7 (Tempo Deslocamento), I=8 (Tempo Recuperação)
         const analiseValC = getValByKey(['ANÁLISE', 'ANALISE', 'VALIDAÇÃO', 'VALIDACAO', 'STATUS'], 2);
         const justificativaD = getValByKey(['JUSTIFICATIVA'], 3);
         let segmentoE = getValByKey(['SEGMENTO', 'CAUSA DA PERDA', 'CAUSA'], 4);
         if (!segmentoE || segmentoE.trim() === '') segmentoE = 'Não Informado';
         const acaoF = getValByKey(['AÇÃO', 'ACAO'], 5);
+        const tempoAcionamentoG = getValByKey(['TEMPO ACIONAMENTO'], 6);
+        const tempoDeslocamentoH = getValByKey(['TEMPO DESLOCAMENTO'], 7);
+        const tempoRecuperacaoI = getValByKey(['TEMPO RECUPERAÇÃO', 'TEMPO RECUPERACAO'], 8);
 
         const explicitRede = getValByKey(['PLANTA', 'TIPO DE REDE', 'REDE']);
         let tipoRede = 'Móvel';
@@ -874,15 +910,15 @@
         const tempoMin = parseMinutes(getValByKey(['TEMPO PERDA SLA', 'TEMPO PERCA SLA', 'TEMPO PERDA', 'TEMPO'], 1));
         const amostragem = getValByKey(['AMOSTRAGEM', 'AMOSTRA']) || '-';
 
-        const periodoAbertura = parseTurnoString(getValByKey(['PERÍODO DE ABERTURA', 'PERIODO ABERTURA', 'PERIODO_ABERTURA'], 54));
-        const encerramento = parseTurnoString(getValByKey(['PERIODO ENCERRAMENTO', 'PERÍODO ENCERRAMENTO', 'PERIODO_ENCERRAMENTO'], 55));
-        const turnoMaiorPerda = parseTurnoString(getValByKey(['PERÍODO DE PERDA', 'PERIODO DE PERDA', 'HORARIO_MAIOR_PERDA'], 62));
+        const periodoAbertura = parseTurnoString(getValByKey(['PERÍODO DE ABERTURA', 'PERIODO ABERTURA', 'PERIODO_ABERTURA'], 57));
+        const encerramento = parseTurnoString(getValByKey(['PERIODO ENCERRAMENTO', 'PERÍODO ENCERRAMENTO', 'PERIODO_ENCERRAMENTO'], 58));
+        const turnoMaiorPerda = parseTurnoString(getValByKey(['PERÍODO DE PERDA', 'PERIODO DE PERDA', 'HORARIO_MAIOR_PERDA'], 65));
 
         const cleanC = analiseValC.toLowerCase();
         const isJustificado = cleanC.includes('validad') || cleanC.includes('justificad') || cleanC.includes('ok') || cleanC.includes('sim') || (segmentoE !== 'Não Informado' && justificativaD !== '');
 
         const dataAberturaStr = getValByKey(['DATA_CRIACAO', 'DATA_CRIA', 'DATA_ABERTURA', 'ANÁLISE DE PERÍOD', 'ABERTURA'], 0) || '01/11/2026';
-        const dataEncerramentoStr = getValByKey(['DATA_ENCERRAMENTO', 'DT_ENCERRAMENTO', 'DATA_ENC'], 17) || dataAberturaStr;
+        const dataEncerramentoStr = getValByKey(['DATA_ENCERRAMENTO', 'DT_ENCERRAMENTO', 'DATA_ENC', 'DATA FECHAMENTO'], 20) || dataAberturaStr;
 
         let semanaNum = 44;
         let dataObjRef = null;
@@ -901,7 +937,7 @@
         }
         const semanaCalculada = `W${semanaNum}`;
 
-        let mesExtenso = getValByKey(['MES_ENCERRAMENTO', 'MES ENCERRAMENTO', 'MÊS ENCERRAMENTO'], 51);
+        let mesExtenso = getValByKey(['MES_ENCERRAMENTO', 'MES ENCERRAMENTO', 'MÊS ENCERRAMENTO'], 54);
         let mesIndex = -1;
         if (mesExtenso) {
           mesIndex = NOME_MESES.findIndex(m => m.toLowerCase() === mesExtenso.toLowerCase());
@@ -930,12 +966,16 @@
         const finalSegmento = (segmentoE !== 'Não Informado') ? segmentoE : (localOverrides.segmento || segmentoE);
         const finalJustificativa = justificativaD || localOverrides.justificativa || '';
         const finalAcao = acaoF || localOverrides.acao || '';
+        const finalTempoAcion = tempoAcionamentoG || localOverrides.tempoAcionamento || '';
+        const finalTempoDesloc = tempoDeslocamentoH || localOverrides.tempoDeslocamento || '';
+        const finalTempoRecup = tempoRecuperacaoI || localOverrides.tempoRecuperacao || '';
         const finalStatus = (isJustificado || localOverrides.segmento) ? 'Justificado' : 'Pendente';
 
         return {
           rowIndex: index + 2,
           id: evento,
           data: dataAberturaStr.split(' ')[0],
+          dataFechamento: dataEncerramentoStr.split(' ')[0],
           dataObj: dataObjRef,
           periodoAbertura,
           encerramento,
@@ -952,6 +992,9 @@
           causa: finalSegmento,
           justificativa: finalJustificativa,
           acaoCorretiva: finalAcao,
+          tempoAcionamento: finalTempoAcion,
+          tempoDeslocamento: finalTempoDesloc,
+          tempoRecuperacao: finalTempoRecup,
           tipoRede,
           tempoMin,
           amostragem,
@@ -994,7 +1037,6 @@
       }
     }
 
-    // Gráfico Evolução SLA P1 do Mês Atual (Agrupado por DATA_ENCERRAMENTO para bater 100% com o Histórico SLA)
     function renderChartEvolucaoMesAtual() {
       if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) return;
 
@@ -1005,7 +1047,6 @@
       const searchFilterVal = document.getElementById('search-input').value.toLowerCase().trim();
 
       const sampleKeys = Object.keys(avaliacaoMesRows[0]);
-      // Prioriza DATA_ENCERRAMENTO para bater exatamente com "Fechamentos / Evolução SLA"
       const colData = sampleKeys.find(k => /data_encerramento|dt_encerramento|data_enc|encerramento/i.test(k))
                    || sampleKeys.find(k => /data|dia|dt/i.test(k))
                    || sampleKeys[0];
@@ -1024,7 +1065,6 @@
       let refAnoNum = new Date().getFullYear();
 
       avaliacaoMesRows.forEach(r => {
-        // 0. Somente P1 da Móvel e P1 da Fixa
         if (colIndicador && r[colIndicador]) {
           if (!isIndicadorP1Valido(r[colIndicador])) return;
         }
@@ -1034,7 +1074,6 @@
 
         const dObj = parseDataFlexivel(rawDate);
 
-        // 1. Filtro por Mês de Referência
         if (mesFilterVal !== 'ALL' && dObj) {
           const rowMesNome = NOME_MESES[dObj.getMonth()];
           if (rowMesNome.toLowerCase() !== mesFilterVal.toLowerCase()) {
@@ -1042,26 +1081,22 @@
           }
         }
 
-        // 2. Filtro por Tipo de Rede
         if (tipoRedeFilterVal !== 'ALL' && colPlanta && r[colPlanta]) {
           const pVal = r[colPlanta].toString().toLowerCase();
           if (tipoRedeFilterVal === 'Fixa' && !pVal.includes('fix')) return;
           if (tipoRedeFilterVal === 'Móvel' && !(pVal.includes('móv') || pVal.includes('mov'))) return;
         }
 
-        // 3. Filtro por DDD
         if (dddFilterVal !== 'ALL' && colDDD && r[colDDD]) {
           const dddRow = r[colDDD].toString().trim();
           if (dddRow !== dddFilterVal && !dddRow.startsWith(dddFilterVal + '-')) return;
         }
 
-        // 4. Filtro por Coordenador
         if (coordFilterVal !== 'ALL' && colCoord && r[colCoord]) {
           const cRow = r[colCoord].toString().trim();
           if (cRow.toLowerCase() !== coordFilterVal.toLowerCase()) return;
         }
 
-        // 5. Filtro de busca livre
         if (searchFilterVal !== '') {
           const rowStr = Object.values(r).join(' ').toLowerCase();
           if (!rowStr.includes(searchFilterVal)) return;
@@ -1286,7 +1321,7 @@
     }
 
     // =========================================================================
-    // MODAL SLA P1 POR DDD DO DIA CLICADO (AGRUPADO POR DATA_ENCERRAMENTO)
+    // MODAL SLA P1 POR DDD DO DIA CLICADO
     // =========================================================================
     function openModalSLADDD(diaLabel, dataCompletaFallback) {
       if (!avaliacaoMesFiltradaAtual || avaliacaoMesFiltradaAtual.length === 0) return;
@@ -1376,7 +1411,6 @@
         barLabels.push(ddd);
         barValues.push(perc);
 
-        // <80% Vermelho | 80-84.9% Amarelo | >=85% Verde
         if (perc < 80) barColors.push('#ef4444');
         else if (perc < 85) barColors.push('#eab308');
         else barColors.push('#10b981');
@@ -1506,11 +1540,8 @@
 
     function populateSegmentosSelect() {
       const selSeg = document.getElementById('input-acao-segmento');
-      const segsPlanilha = [...new Set(parsedData.map(d => d.causa))].filter(s => s && s !== 'Não Informado');
-      const todosSegmentos = [...new Set([...SEGMENTOS_PADRAO, ...segsPlanilha])].sort();
-
-      selSeg.innerHTML = '<option value="">Selecione o Segmento...</option>';
-      todosSegmentos.forEach(seg => {
+      selSeg.innerHTML = '<option value="">Selecione um Segmento...</option>';
+      SEGMENTOS_OFICIAIS.forEach(seg => {
         selSeg.innerHTML += `<option value="${seg}">${seg}</option>`;
       });
     }
@@ -1918,7 +1949,7 @@
     }
 
     // =========================================================================
-    // 4. BASE DETALHADA (SEM A COLUNA AMOSTRAGEM) + MODAL DE TRATATIVA
+    // 4. BASE DETALHADA (ORDEM: AÇÃO, TA/EVENTO, DATA FECHAMENTO, SITE, DDD, MUNICÍPIO, REDE, TEMPO PERDA, SEGMENTO)
     // =========================================================================
     function renderTable() {
       const tbody = document.getElementById('table-body');
@@ -1927,12 +1958,12 @@
       document.getElementById('rows-count').innerText = `Exibindo ${filteredData.length} registros`;
 
       if (filteredData.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="13" class="p-8 text-center text-slate-400">Nenhum registo encontrado para os filtros selecionados.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-400">Nenhum registo encontrado para os filtros selecionados.</td></tr>`;
         return;
       }
 
       filteredData.slice(0, 150).forEach(row => {
-        const hasAcao = row.acaoCorretiva && row.acaoCorretiva.trim() !== '';
+        const hasAcao = (row.acaoCorretiva && row.acaoCorretiva.trim() !== '') || (row.causa && row.causa !== 'Não Informado');
         const btnStyle = hasAcao
           ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
           : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100';
@@ -1946,15 +1977,11 @@
             </button>
           </td>
           <td class="p-3 font-extrabold text-slate-900 whitespace-nowrap">${row.id}</td>
-          <td class="p-3 font-bold text-slate-800 whitespace-nowrap">${row.data}</td>
-          <td class="p-3 font-medium text-slate-700 whitespace-nowrap">${row.periodoAbertura}</td>
-          <td class="p-3 font-medium text-slate-700 whitespace-nowrap">${row.encerramento}</td>
+          <td class="p-3 font-bold text-slate-800 whitespace-nowrap">${row.dataFechamento}</td>
+          <td class="p-3 font-bold text-sky-700 whitespace-nowrap">${row.site}</td>
           <td class="p-3 font-semibold text-slate-800">${row.ddd}</td>
           <td class="p-3 font-semibold text-slate-800">${row.municipio}</td>
-          <td class="p-3 font-semibold text-indigo-700">${row.tipoAlarme}</td>
-          <td class="p-3 font-bold text-sky-700">${row.site}</td>
           <td class="p-3 font-medium text-slate-700">${row.tipoRede}</td>
-          <td class="p-3 font-medium text-slate-700">${row.coordenador}</td>
           <td class="p-3 text-center font-extrabold text-rose-600 whitespace-nowrap">${row.tempoMin} min</td>
           <td class="p-3 font-semibold text-slate-700">${row.causa}</td>
         `;
@@ -1970,7 +1997,12 @@
       document.getElementById('modal-ta-id').innerText = registro.id;
       document.getElementById('modal-ta-subtitle').innerText = `${registro.site} | ${registro.municipio} (DDD ${registro.ddd})`;
       document.getElementById('modal-ta-rede-alarme').innerText = `${registro.tipoRede} • ${registro.tipoAlarme}`;
-      document.getElementById('modal-ta-tempo').innerText = `${registro.tempoMin} min (${registro.data})`;
+      document.getElementById('modal-ta-tempo').innerText = `${registro.tempoMin} min (Fechamento: ${registro.dataFechamento})`;
+
+      // Preenche os 3 tempos (Colunas G, H, I)
+      document.getElementById('input-tempo-acionamento').value = registro.tempoAcionamento || '';
+      document.getElementById('input-tempo-deslocamento').value = registro.tempoDeslocamento || '';
+      document.getElementById('input-tempo-recuperacao').value = registro.tempoRecuperacao || '';
 
       const selSeg = document.getElementById('input-acao-segmento');
       if (registro.causa && registro.causa !== 'Não Informado') {
@@ -1985,10 +2017,44 @@
       document.getElementById('input-acao-justificativa').value = registro.justificativa || '';
       document.getElementById('input-acao-corretiva').value = registro.acaoCorretiva || '';
 
+      avaliarSugestaoSegmento();
+
       const fb = document.getElementById('modal-acao-feedback');
       fb.classList.add('hidden');
 
       document.getElementById('modal-acao-ta').classList.remove('hidden');
+    }
+
+    function avaliarSugestaoSegmento() {
+      const tAcion = parseFloat(document.getElementById('input-tempo-acionamento').value) || 0;
+      const tDesloc = parseFloat(document.getElementById('input-tempo-deslocamento').value) || 0;
+      const tRecup = parseFloat(document.getElementById('input-tempo-recuperacao').value) || 0;
+
+      const soma = tAcion + tDesloc + tRecup;
+      document.getElementById('lbl-soma-tempos').innerText = `Total: ${soma} min`;
+
+      const boxSug = document.getElementById('box-sugestao-segmento');
+      if (soma <= 0) {
+        boxSug.classList.add('hidden');
+        sugestaoSegmentoAtual = '';
+        return;
+      }
+
+      if (tAcion >= tDesloc && tAcion >= tRecup) {
+        sugestaoSegmentoAtual = 'Falha Gestão TA';
+      } else if (tDesloc >= tAcion && tDesloc >= tRecup) {
+        sugestaoSegmentoAtual = 'Problema de Acesso';
+      } else {
+        sugestaoSegmentoAtual = 'Demora no Diagnóstico Técnico';
+      }
+
+      document.getElementById('txt-sugestao-segmento').innerText = sugestaoSegmentoAtual;
+      boxSug.classList.remove('hidden');
+    }
+
+    function aplicarSugestaoSegmento() {
+      if (!sugestaoSegmentoAtual) return;
+      document.getElementById('input-acao-segmento').value = sugestaoSegmentoAtual;
     }
 
     function closeModalAcao() {
@@ -1999,6 +2065,9 @@
     async function salvarAcaoTA() {
       if (!taAtualEmEdicao) return;
 
+      const tempoAcionamento = document.getElementById('input-tempo-acionamento').value.trim();
+      const tempoDeslocamento = document.getElementById('input-tempo-deslocamento').value.trim();
+      const tempoRecuperacao = document.getElementById('input-tempo-recuperacao').value.trim();
       const segmento = document.getElementById('input-acao-segmento').value.trim();
       const justificativa = document.getElementById('input-acao-justificativa').value.trim();
       const acao = document.getElementById('input-acao-corretiva').value.trim();
@@ -2015,12 +2084,18 @@
       btn.disabled = true;
       btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Gravando na planilha...`;
 
+      taAtualEmEdicao.tempoAcionamento = tempoAcionamento;
+      taAtualEmEdicao.tempoDeslocamento = tempoDeslocamento;
+      taAtualEmEdicao.tempoRecuperacao = tempoRecuperacao;
       taAtualEmEdicao.causa = segmento;
       taAtualEmEdicao.justificativa = justificativa;
       taAtualEmEdicao.acaoCorretiva = acao;
       taAtualEmEdicao.status = 'Justificado';
 
       localStorage.setItem(`ta_acao_${taAtualEmEdicao.id}`, JSON.stringify({
+        tempoAcionamento,
+        tempoDeslocamento,
+        tempoRecuperacao,
         segmento,
         justificativa,
         acao
@@ -2037,7 +2112,10 @@
             analise: 'Validado',
             justificativa: justificativa,
             segmento: segmento,
-            acao: acao
+            acao: acao,
+            tempoAcionamento: tempoAcionamento,
+            tempoDeslocamento: tempoDeslocamento,
+            tempoRecuperacao: tempoRecuperacao
           })
         });
         fb.className = "p-2.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
@@ -2056,9 +2134,9 @@
     }
 
     function exportCSV() {
-      let csv = "TA;Data;PeriodoAbertura;Encerramento;DDD;Municipio;TipoAlarme;Site;TipoRede;Coordenador;Segmento;Justificativa;Acao;TempoMin;Status\n";
+      let csv = "TA;DataFechamento;Site;DDD;Municipio;TipoRede;TempoPerdaMin;Segmento;Justificativa;Acao;TempoAcionamento;TempoDeslocamento;TempoRecuperacao;Status\n";
       filteredData.forEach(r => {
-        csv += `${r.id};${r.data};"${r.periodoAbertura}";"${r.encerramento}";"${r.ddd}";"${r.municipio}";"${r.tipoAlarme}";"${r.site}";"${r.tipoRede}";"${r.coordenador}";"${r.causa}";"${(r.justificativa || '').replace(/"/g, '""')}";"${(r.acaoCorretiva || '').replace(/"/g, '""')}";${r.tempoMin};"${r.status}"\n`;
+        csv += `${r.id};${r.dataFechamento};"${r.site}";"${r.ddd}";"${r.municipio}";"${r.tipoRede}";${r.tempoMin};"${r.causa}";"${(r.justificativa || '').replace(/"/g, '""')}";"${(r.acaoCorretiva || '').replace(/"/g, '""')}";"${r.tempoAcionamento}";"${r.tempoDeslocamento}";"${r.tempoRecuperacao}";"${r.status}"\n`;
       });
       const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -2179,7 +2257,6 @@
         const plantaR = colPlanta ? (r[colPlanta] || '').toString().trim() : '';
         const indicadorR = colIndicador ? (r[colIndicador] || '').toString().trim() : '';
 
-        // Apenas P1 da Móvel e P1 da Fixa
         if (colIndicador && indicadorR && !isIndicadorP1Valido(indicadorR)) return;
 
         if (plantaSelected !== 'ALL' && plantaR) {
