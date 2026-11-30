@@ -166,71 +166,69 @@
       </div>
     </section>
 
-    <!-- PAINEL DE FILTROS -->
-    <section class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-4 no-print">
-      <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[280px]">
-        <div>
-          <label class="block text-[11px] font-bold text-sky-800 uppercase tracking-wider mb-1">Mês de Referência</label>
-          <select id="filter-mes" onchange="applyFilters()" class="text-xs bg-sky-50 border border-sky-300 rounded-lg p-2 font-bold text-sky-900 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-            <option value="ALL">Todos os Meses</option>
-          </select>
+    <!-- PAINEL DE FILTROS (1 LINHA APENAS, MULTI-SELEÇÃO EM TODOS OS FILTROS, SEM COORDENADOR E SEM AMOSTRAGEM) -->
+    <section class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm no-print">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+        
+        <!-- Multi-Select 1: Mês de Referência -->
+        <div class="relative multi-filter-wrapper" id="ms-wrapper-mes">
+          <label class="block text-[10px] font-bold text-sky-800 uppercase tracking-wider mb-1">Mês de Referência</label>
+          <button type="button" onclick="toggleMultiDropdown('mes')" class="w-full text-left text-xs bg-sky-50 border border-sky-300 rounded-lg px-2.5 py-2 font-bold text-sky-900 flex items-center justify-between gap-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            <span class="truncate" id="ms-label-mes">Todos os Meses</span>
+            <i class="fa-solid fa-chevron-down text-[10px] text-sky-700 shrink-0"></i>
+          </button>
+          <div id="ms-dropdown-mes" class="hidden absolute left-0 mt-1 w-full min-w-[180px] bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2 max-h-60 overflow-y-auto space-y-1"></div>
         </div>
 
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Tipo de Rede</label>
-          <select id="filter-tipo-rede" onchange="applyFilters()" class="text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium text-slate-700 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-            <option value="ALL">Todas as Redes</option>
-            <option value="Fixa">Rede Fixa</option>
-            <option value="Móvel">Rede Móvel</option>
-          </select>
+        <!-- Multi-Select 2: Tipo de Rede -->
+        <div class="relative multi-filter-wrapper" id="ms-wrapper-rede">
+          <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Tipo de Rede</label>
+          <button type="button" onclick="toggleMultiDropdown('rede')" class="w-full text-left text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 font-medium text-slate-700 flex items-center justify-between gap-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            <span class="truncate" id="ms-label-rede">Todas as Redes</span>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 shrink-0"></i>
+          </button>
+          <div id="ms-dropdown-rede" class="hidden absolute left-0 mt-1 w-full min-w-[170px] bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2 max-h-60 overflow-y-auto space-y-1"></div>
         </div>
 
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Filtrar Coordenador</label>
-          <select id="filter-coordenador" onchange="applyFilters()" class="text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium text-slate-700 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-            <option value="ALL">Todos os Coordenadores</option>
-          </select>
+        <!-- Multi-Select 3: Filtrar DDD -->
+        <div class="relative multi-filter-wrapper" id="ms-wrapper-ddd">
+          <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Filtrar DDD</label>
+          <button type="button" onclick="toggleMultiDropdown('ddd')" class="w-full text-left text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 font-medium text-slate-700 flex items-center justify-between gap-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            <span class="truncate" id="ms-label-ddd">Todos os DDDs</span>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 shrink-0"></i>
+          </button>
+          <div id="ms-dropdown-ddd" class="hidden absolute left-0 mt-1 w-full min-w-[170px] bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2 max-h-60 overflow-y-auto space-y-1"></div>
         </div>
 
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Filtrar DDD</label>
-          <select id="filter-ddd" onchange="applyFilters()" class="text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium text-slate-700 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-            <option value="ALL">Todos os DDDs</option>
-          </select>
+        <!-- Multi-Select 4: Estado Análise -->
+        <div class="relative multi-filter-wrapper" id="ms-wrapper-status">
+          <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Estado Análise</label>
+          <button type="button" onclick="toggleMultiDropdown('status')" class="w-full text-left text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 font-medium text-slate-700 flex items-center justify-between gap-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            <span class="truncate" id="ms-label-status">Todos os Estados</span>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 shrink-0"></i>
+          </button>
+          <div id="ms-dropdown-status" class="hidden absolute left-0 mt-1 w-full min-w-[190px] bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2 max-h-60 overflow-y-auto space-y-1"></div>
         </div>
 
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Estado Análise</label>
-          <select id="filter-status" onchange="applyFilters()" class="text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium text-slate-700 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-            <option value="ALL">Todos os Estados</option>
-            <option value="Justificado">Analisados / Validados</option>
-            <option value="Pendente">Pendentes</option>
-          </select>
+        <!-- Multi-Select 5: Tempo Perda SLA -->
+        <div class="relative multi-filter-wrapper" id="ms-wrapper-tempo">
+          <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Tempo Perda SLA</label>
+          <button type="button" onclick="toggleMultiDropdown('tempo')" class="w-full text-left text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 font-medium text-slate-700 flex items-center justify-between gap-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            <span class="truncate" id="ms-label-tempo">Todos os Tempos</span>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 shrink-0"></i>
+          </button>
+          <div id="ms-dropdown-tempo" class="hidden absolute left-0 mt-1 w-full min-w-[180px] bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2 max-h-60 overflow-y-auto space-y-1"></div>
         </div>
 
+        <!-- Busca Livre -->
         <div>
-          <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Tempo Perda SLA</label>
-          <select id="filter-tempo" onchange="applyFilters()" class="text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium text-slate-700 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-            <option value="ALL">Todos os Tempos</option>
-            <option value="LT30">&lt; 30 Minutos</option>
-            <option value="GTE30">&gt;= 30 Minutos</option>
-          </select>
+          <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Busca Site / TA / Causa / Alarme</label>
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            <input type="text" id="search-input" onkeyup="applyFilters()" placeholder="Ex: CPS-001, TA-1002..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-700 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+          </div>
         </div>
 
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Amostragem</label>
-          <select id="filter-amostragem" onchange="applyFilters()" class="text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium text-slate-700 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-            <option value="ALL">Todas as Amostragens</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="w-full lg:w-64">
-        <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Busca Site / TA / Causa / Alarme</label>
-        <div class="relative">
-          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-          <input type="text" id="search-input" onkeyup="applyFilters()" placeholder="Ex: CPS-001, TA-1002, Energia..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-700 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-        </div>
       </div>
     </section>
 
@@ -740,6 +738,36 @@
     let taAtualEmEdicao = null;
     let sugestaoSegmentoAtual = '';
 
+    // Estado dos filtros de múltipla seleção (array vazio = Todos selecionados)
+    const multiFilterState = {
+      mes: { options: [], selected: new Set(), defaultAllLabel: 'Todos os Meses' },
+      rede: {
+        options: [
+          { value: 'Fixa', label: 'Rede Fixa' },
+          { value: 'Móvel', label: 'Rede Móvel' }
+        ],
+        selected: new Set(),
+        defaultAllLabel: 'Todas as Redes'
+      },
+      ddd: { options: [], selected: new Set(), defaultAllLabel: 'Todos os DDDs' },
+      status: {
+        options: [
+          { value: 'Justificado', label: 'Analisados / Validados' },
+          { value: 'Pendente', label: 'Pendentes' }
+        ],
+        selected: new Set(),
+        defaultAllLabel: 'Todos os Estados'
+      },
+      tempo: {
+        options: [
+          { value: 'LT30', label: '< 30 Minutos' },
+          { value: 'GTE30', label: '>= 30 Minutos' }
+        ],
+        selected: new Set(),
+        defaultAllLabel: 'Todos os Tempos'
+      }
+    };
+
     // Instâncias dos Gráficos
     let chartEvolucaoMesAtualInst = null;
     let chartModalDDDDiaInst = null;
@@ -756,7 +784,6 @@
     const NOME_MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
     const MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
-    // LISTA OFICIAL DE SEGMENTOS SOLICITADA
     const SEGMENTOS_OFICIAIS = [
       "Falha Gestão TA",
       "Problema de Acesso",
@@ -788,7 +815,94 @@
       return ind.includes('P1');
     }
 
+    // Fecha dropdowns de múltipla seleção ao clicar fora
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.multi-filter-wrapper')) {
+        document.querySelectorAll('[id^="ms-dropdown-"]').forEach(el => el.classList.add('hidden'));
+      }
+    });
+
+    function toggleMultiDropdown(key) {
+      const target = document.getElementById(`ms-dropdown-${key}`);
+      const isHidden = target.classList.contains('hidden');
+      document.querySelectorAll('[id^="ms-dropdown-"]').forEach(el => el.classList.add('hidden'));
+      if (isHidden) target.classList.remove('hidden');
+    }
+
+    function renderMultiDropdown(key) {
+      const state = multiFilterState[key];
+      const container = document.getElementById(`ms-dropdown-${key}`);
+      if (!container) return;
+
+      const isAllSelected = state.selected.size === 0 || state.selected.size === state.options.length;
+
+      let html = `
+        <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer border-b border-slate-100 text-xs font-bold text-slate-800">
+          <input type="checkbox" ${isAllSelected ? 'checked' : ''} onchange="onMultiSelectAll('${key}', this.checked)" class="rounded text-sky-600 focus:ring-sky-500">
+          <span>${state.defaultAllLabel}</span>
+        </label>
+      `;
+
+      state.options.forEach(opt => {
+        const checked = state.selected.has(opt.value);
+        html += `
+          <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-xs text-slate-700">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="onMultiToggleOption('${key}', '${opt.value.replace(/'/g, "\\'")}', this.checked)" class="rounded text-sky-600 focus:ring-sky-500">
+            <span class="truncate">${opt.label}</span>
+          </label>
+        `;
+      });
+
+      container.innerHTML = html;
+      updateMultiLabel(key);
+    }
+
+    function onMultiSelectAll(key, isChecked) {
+      const state = multiFilterState[key];
+      state.selected.clear();
+      renderMultiDropdown(key);
+      applyFilters();
+    }
+
+    function onMultiToggleOption(key, val, isChecked) {
+      const state = multiFilterState[key];
+      if (isChecked) {
+        state.selected.add(val);
+        if (state.selected.size === state.options.length) {
+          state.selected.clear(); // Equivalente a "Todos"
+        }
+      } else {
+        state.selected.delete(val);
+      }
+      renderMultiDropdown(key);
+      applyFilters();
+    }
+
+    function updateMultiLabel(key) {
+      const state = multiFilterState[key];
+      const lblEl = document.getElementById(`ms-label-${key}`);
+      if (!lblEl) return;
+
+      if (state.selected.size === 0 || state.selected.size === state.options.length) {
+        lblEl.innerText = state.defaultAllLabel;
+      } else if (state.selected.size === 1) {
+        const onlyVal = [...state.selected][0];
+        const found = state.options.find(o => o.value === onlyVal);
+        lblEl.innerText = found ? found.label : onlyVal;
+      } else {
+        const labelsList = [...state.selected].map(v => {
+          const f = state.options.find(o => o.value === v);
+          return f ? f.label : v;
+        });
+        lblEl.innerText = `${state.selected.size} selecionados (${labelsList.join(', ')})`;
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      // Renderiza dropdowns estáticos inicialmente
+      renderMultiDropdown('rede');
+      renderMultiDropdown('status');
+      renderMultiDropdown('tempo');
       fetchAllSheetsData(true);
     });
 
@@ -912,7 +1026,6 @@
 
         const site = getValByKey(['SITE', 'ESTAÇÃO', 'ESTACAO']) || 'SITE';
         const tempoMin = parseMinutes(getValByKey(['TEMPO PERDA SLA', 'TEMPO PERCA SLA', 'TEMPO PERDA', 'TEMPO'], 1));
-        const amostragem = getValByKey(['AMOSTRAGEM', 'AMOSTRA']) || '-';
 
         const periodoAbertura = parseTurnoString(getValByKey(['PERÍODO DE ABERTURA', 'PERIODO ABERTURA', 'PERIODO_ABERTURA'], 57));
         const encerramento = parseTurnoString(getValByKey(['PERIODO ENCERRAMENTO', 'PERÍODO ENCERRAMENTO', 'PERIODO_ENCERRAMENTO'], 58));
@@ -1001,7 +1114,6 @@
           tempoRecuperacao: finalTempoRecup,
           tipoRede,
           tempoMin,
-          amostragem,
           status: finalStatus
         };
       });
@@ -1044,10 +1156,9 @@
     function renderChartEvolucaoMesAtual() {
       if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) return;
 
-      const mesFilterVal = document.getElementById('filter-mes').value;
-      const tipoRedeFilterVal = document.getElementById('filter-tipo-rede').value;
-      const coordFilterVal = document.getElementById('filter-coordenador').value;
-      const dddFilterVal = document.getElementById('filter-ddd').value;
+      const selectedMeses = multiFilterState.mes.selected;
+      const selectedRedes = multiFilterState.rede.selected;
+      const selectedDDDs = multiFilterState.ddd.selected;
       const searchFilterVal = document.getElementById('search-input').value.toLowerCase().trim();
 
       const sampleKeys = Object.keys(avaliacaoMesRows[0]);
@@ -1059,7 +1170,6 @@
       const colStatus = sampleKeys.find(k => /status/i.test(k));
       const colPlanta = sampleKeys.find(k => /planta|rede|empresa/i.test(k));
       const colDDD = sampleKeys.find(k => /ddd/i.test(k));
-      const colCoord = sampleKeys.find(k => /coordenador|cador/i.test(k));
       const colIndicador = sampleKeys.find(k => /indicador/i.test(k));
 
       const dayMap = {};
@@ -1078,29 +1188,30 @@
 
         const dObj = parseDataFlexivel(rawDate);
 
-        if (mesFilterVal !== 'ALL' && dObj) {
-          const rowMesNome = NOME_MESES[dObj.getMonth()];
-          if (rowMesNome.toLowerCase() !== mesFilterVal.toLowerCase()) {
-            return;
-          }
+        // Multi-Filtro por Mês
+        if (selectedMeses.size > 0 && dObj) {
+          const rowMesNome = NOME_MESES[dObj.getMonth()].toLowerCase();
+          const matchM = [...selectedMeses].some(m => m.toLowerCase() === rowMesNome);
+          if (!matchM) return;
         }
 
-        if (tipoRedeFilterVal !== 'ALL' && colPlanta && r[colPlanta]) {
+        // Multi-Filtro por Tipo de Rede
+        if (selectedRedes.size > 0 && colPlanta && r[colPlanta]) {
           const pVal = r[colPlanta].toString().toLowerCase();
-          if (tipoRedeFilterVal === 'Fixa' && !pVal.includes('fix')) return;
-          if (tipoRedeFilterVal === 'Móvel' && !(pVal.includes('móv') || pVal.includes('mov'))) return;
+          const isFixa = pVal.includes('fix');
+          const isMovel = pVal.includes('móv') || pVal.includes('mov');
+          const matchR = (selectedRedes.has('Fixa') && isFixa) || (selectedRedes.has('Móvel') && isMovel);
+          if (!matchR) return;
         }
 
-        if (dddFilterVal !== 'ALL' && colDDD && r[colDDD]) {
+        // Multi-Filtro por DDD
+        if (selectedDDDs.size > 0 && colDDD && r[colDDD]) {
           const dddRow = r[colDDD].toString().trim();
-          if (dddRow !== dddFilterVal && !dddRow.startsWith(dddFilterVal + '-')) return;
+          const matchD = [...selectedDDDs].some(d => dddRow === d || dddRow.startsWith(d + '-'));
+          if (!matchD) return;
         }
 
-        if (coordFilterVal !== 'ALL' && colCoord && r[colCoord]) {
-          const cRow = r[colCoord].toString().trim();
-          if (cRow.toLowerCase() !== coordFilterVal.toLowerCase()) return;
-        }
-
+        // Busca livre
         if (searchFilterVal !== '') {
           const rowStr = Object.values(r).join(' ').toLowerCase();
           if (!rowStr.includes(searchFilterVal)) return;
@@ -1181,9 +1292,9 @@
         }
       }
 
-      const tituloMes = mesFilterVal !== 'ALL' ? mesFilterVal : (refMesAno || 'Mês Atual');
-      const redeTag = tipoRedeFilterVal !== 'ALL' ? ` • ${tipoRedeFilterVal}` : ' • Móvel & Fixa';
-      const dddTag = dddFilterVal !== 'ALL' ? ` • DDD ${dddFilterVal}` : '';
+      const tituloMes = selectedMeses.size > 0 ? [...selectedMeses].join(', ') : (refMesAno || 'Mês Atual');
+      const redeTag = selectedRedes.size > 0 ? ` • ${[...selectedRedes].join(' & ')}` : ' • Móvel & Fixa';
+      const dddTag = selectedDDDs.size > 0 ? ` • DDD ${[...selectedDDDs].join(', ')}` : '';
       document.getElementById('titulo-evolucao-mes-atual').innerText = `Evolução SLA P1 (${tituloMes}${redeTag}${dddTag})`;
 
       const maxEventos = Math.max(...dataEventos, 100);
@@ -1501,45 +1612,34 @@
     }
 
     // =========================================================================
-    // 3. FILTROS E GRÁFICOS DO ANALÍTICO
+    // 3. FILTROS MULTI-SELEÇÃO E GRÁFICOS DO ANALÍTICO
     // =========================================================================
     function extractMesesExistentes() {
       mesesExistentes = [...new Set(parsedData.map(d => d.mes))].filter(Boolean);
     }
 
     function populateFilters() {
-      const selMes = document.getElementById('filter-mes');
-      const selCoord = document.getElementById('filter-coordenador');
-      const selDDD = document.getElementById('filter-ddd');
-      const selAmostragem = document.getElementById('filter-amostragem');
-
-      selMes.innerHTML = '<option value="ALL">Todos os Meses</option>';
-      mesesExistentes.forEach(m => {
-        selMes.innerHTML += `<option value="${m}">${m}</option>`;
-      });
-
+      // Popula Mês
+      multiFilterState.mes.options = mesesExistentes.map(m => ({ value: m, label: m }));
       const mesAtualHoje = NOME_MESES[new Date().getMonth()];
+      multiFilterState.mes.selected.clear();
       if (mesesExistentes.includes(mesAtualHoje)) {
-        selMes.value = mesAtualHoje;
+        multiFilterState.mes.selected.add(mesAtualHoje);
       } else if (mesesExistentes.length > 0) {
-        selMes.value = mesesExistentes[mesesExistentes.length - 1];
-      } else {
-        selMes.value = "ALL";
+        multiFilterState.mes.selected.add(mesesExistentes[mesesExistentes.length - 1]);
       }
+      renderMultiDropdown('mes');
 
-      const coords = [...new Set(parsedData.map(d => d.coordenador))].filter(Boolean).sort();
-      selCoord.innerHTML = '<option value="ALL">Todos os Coordenadores</option>';
-      coords.forEach(c => selCoord.innerHTML += `<option value="${c}">${c}</option>`);
-
+      // Popula DDD
       const ddds = [...new Set(parsedData.map(d => d.ddd))].filter(Boolean).sort();
-      selDDD.innerHTML = '<option value="ALL">Todos os DDDs</option>';
-      ddds.forEach(d => selDDD.innerHTML += `<option value="${d}">${d}</option>`);
+      multiFilterState.ddd.options = ddds.map(d => ({ value: d, label: d }));
+      multiFilterState.ddd.selected.clear();
+      renderMultiDropdown('ddd');
 
-      if (selAmostragem) {
-        const amostras = [...new Set(parsedData.map(d => d.amostragem))].filter(a => a && a !== '-').sort();
-        selAmostragem.innerHTML = '<option value="ALL">Todas as Amostragens</option>';
-        amostras.forEach(a => selAmostragem.innerHTML += `<option value="${a}">${a}</option>`);
-      }
+      // Garante renderização dos demais multi-selects
+      renderMultiDropdown('rede');
+      renderMultiDropdown('status');
+      renderMultiDropdown('tempo');
     }
 
     function populateSegmentosSelect() {
@@ -1551,35 +1651,35 @@
     }
 
     function applyFilters() {
-      const mesVal = document.getElementById('filter-mes').value;
-      const tipoRedeVal = document.getElementById('filter-tipo-rede').value;
-      const coordVal = document.getElementById('filter-coordenador').value;
-      const dddVal = document.getElementById('filter-ddd').value;
-      const statusVal = document.getElementById('filter-status').value;
-      const tempoVal = document.getElementById('filter-tempo').value;
-      const amostragemVal = document.getElementById('filter-amostragem').value;
+      const selMeses = multiFilterState.mes.selected;
+      const selRedes = multiFilterState.rede.selected;
+      const selDDDs = multiFilterState.ddd.selected;
+      const selStatus = multiFilterState.status.selected;
+      const selTempos = multiFilterState.tempo.selected;
       const searchVal = document.getElementById('search-input').value.toLowerCase().trim();
 
       filteredData = parsedData.filter(item => {
-        const matchMes = mesVal === "ALL" || item.mes === mesVal;
-        const matchRede = tipoRedeVal === "ALL" || item.tipoRede === tipoRedeVal;
-        const matchCoord = coordVal === "ALL" || item.coordenador === coordVal;
-        const matchDDD = dddVal === "ALL" || item.ddd === dddVal;
-        const matchStatus = statusVal === "ALL" || item.status === statusVal;
-        const matchAmostragem = amostragemVal === "ALL" || item.amostragem === amostragemVal;
+        const matchMes = selMeses.size === 0 || selMeses.has(item.mes);
+        const matchRede = selRedes.size === 0 || selRedes.has(item.tipoRede);
+        const matchDDD = selDDDs.size === 0 || selDDDs.has(item.ddd);
+        const matchStatus = selStatus.size === 0 || selStatus.has(item.status);
         
         let matchTempo = true;
-        if (tempoVal === 'LT30') matchTempo = item.tempoMin < 30;
-        else if (tempoVal === 'GTE30') matchTempo = item.tempoMin >= 30;
+        if (selTempos.size > 0) {
+          const isLT30 = item.tempoMin < 30;
+          const isGTE30 = item.tempoMin >= 30;
+          matchTempo = (selTempos.has('LT30') && isLT30) || (selTempos.has('GTE30') && isGTE30);
+        }
 
         const matchSearch = searchVal === "" ||
           item.id.toLowerCase().includes(searchVal) ||
           item.site.toLowerCase().includes(searchVal) ||
           item.causa.toLowerCase().includes(searchVal) ||
           item.tipoAlarme.toLowerCase().includes(searchVal) ||
+          item.municipio.toLowerCase().includes(searchVal) ||
           item.coordenador.toLowerCase().includes(searchVal);
 
-        return matchMes && matchRede && matchCoord && matchDDD && matchStatus && matchAmostragem && matchTempo && matchSearch;
+        return matchMes && matchRede && matchDDD && matchStatus && matchTempo && matchSearch;
       });
 
       renderChartEvolucaoMesAtual();
@@ -1592,13 +1692,16 @@
 
     function resetFilters() {
       const mesAtualHoje = NOME_MESES[new Date().getMonth()];
-      document.getElementById('filter-mes').value = mesesExistentes.includes(mesAtualHoje) ? mesAtualHoje : "ALL";
-      document.getElementById('filter-tipo-rede').value = "ALL";
-      document.getElementById('filter-coordenador').value = "ALL";
-      document.getElementById('filter-ddd').value = "ALL";
-      document.getElementById('filter-status').value = "ALL";
-      document.getElementById('filter-tempo').value = "ALL";
-      document.getElementById('filter-amostragem').value = "ALL";
+      multiFilterState.mes.selected.clear();
+      if (mesesExistentes.includes(mesAtualHoje)) {
+        multiFilterState.mes.selected.add(mesAtualHoje);
+      }
+      multiFilterState.rede.selected.clear();
+      multiFilterState.ddd.selected.clear();
+      multiFilterState.status.selected.clear();
+      multiFilterState.tempo.selected.clear();
+
+      ['mes', 'rede', 'ddd', 'status', 'tempo'].forEach(k => renderMultiDropdown(k));
       document.getElementById('search-input').value = "";
       applyFilters();
     }
