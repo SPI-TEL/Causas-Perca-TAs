@@ -525,7 +525,7 @@
             </select>
           </div>
 
-          <!-- Multi-Select Filtrar DDD (19-CAS e 19-PAA separados) -->
+          <!-- Multi-Select Filtrar DDD -->
           <div class="relative multi-filter-wrapper min-w-[190px]" id="ms-wrapper-slames-ddd">
             <label class="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">Filtrar DDD</label>
             <button type="button" onclick="toggleMultiDropdown('slames-ddd')" class="w-full text-left text-xs bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 font-bold text-slate-800 flex items-center justify-between gap-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
@@ -549,7 +549,7 @@
         </div>
       </section>
 
-      <!-- 1. CARDS TOTALIZANDO O SLA DO MÊS ATUAL (CARD ESCURO SOMENTE DO P1) -->
+      <!-- 1. CARDS TOTALIZANDO O SLA DO MÊS ATUAL -->
       <section class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
         <div class="col-span-2 bg-[#0f172a] text-white p-4 rounded-2xl shadow-md flex flex-col justify-between border border-slate-800">
           <div class="flex items-center justify-between">
@@ -600,7 +600,7 @@
         </div>
       </section>
 
-      <!-- 2. CARD TABELA CONSOLIDADA POR DDD (SEPARANDO 19-CAS E 19-PAA) -->
+      <!-- 2. CARD TABELA CONSOLIDADA POR DDD -->
       <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="bg-[#083358] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-sm font-extrabold uppercase tracking-wider" id="slames-tabela-titulo">
@@ -627,18 +627,16 @@
               </tr>
             </thead>
             <tbody id="slames-tbody-ddd" class="divide-y divide-slate-200 font-bold text-slate-800">
-              <!-- Preenchido dinamicamente -->
             </tbody>
             <tfoot id="slames-tfoot-ddd" class="bg-slate-100 border-t-2 border-slate-300 font-extrabold text-slate-900">
-              <!-- Total consolidado -->
             </tfoot>
           </table>
         </div>
       </section>
 
-      <!-- 3. GRÁFICO EVOLUÇÃO SLA DIÁRIO DO MÊS (SOMENTE DO P1) -->
+      <!-- 3. GRÁFICO EVOLUÇÃO SLA DIÁRIO DO MÊS (REBAIXADO, SEM OBSERVAÇÃO, COM LINHA ACUMULATIVA + FLAG) -->
       <section class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div class="flex items-center gap-2.5">
             <div class="bg-blue-600 text-white p-2 rounded-lg shadow-sm">
               <i class="fa-solid fa-arrow-trend-up text-sm"></i>
@@ -651,18 +649,25 @@
 
           <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600">
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Eventos P1</span>
-            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-500 inline-block"></span> SLA P1</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-500 inline-block"></span> SLA Dia</span>
+            <span id="legend-slames-acum" class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-purple-600 inline-block"></span> SLA Acumulativo</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Meta 85%</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Alerta 80%</span>
           </div>
         </div>
 
-        <div class="h-72 relative w-full cursor-pointer">
+        <!-- Gráfico rebaixado com maior altura e margem superior para acomodar as duas linhas -->
+        <div class="h-80 relative w-full cursor-pointer mt-2">
           <canvas id="chart-slames-evolucao"></canvas>
         </div>
-        <p class="text-xs text-blue-700 font-medium mt-3">
-          Clique em um dia para abrir o gráfico de SLA P1 por DDD.
-        </p>
+
+        <!-- Rodapé limpo apenas com a flag no canto inferior direito -->
+        <div class="flex items-center justify-end mt-3 pt-2.5 border-t border-slate-100 no-print">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 transition">
+            <input type="checkbox" id="chk-visualizar-acumulativo" checked onchange="toggleLinhaAcumulativa()" class="rounded text-purple-600 focus:ring-purple-500 w-3.5 h-3.5">
+            <span>Visualizar acumulativo</span>
+          </label>
+        </div>
       </section>
 
       <!-- 4. GRID 2x2 DOS GRÁFICOS SLA P1, P2, P3 E P4 POR GRUPO DE DDD -->
@@ -1414,7 +1419,7 @@
     }
 
     // =========================================================================
-    // 2B. LÓGICA DA ABA "SLA MÊS ATUAL" (CARD ESCURO E GRÁFICO DIÁRIO SOMENTE DO P1)
+    // 2B. LÓGICA DA ABA "SLA MÊS ATUAL" (INCLUINDO LINHA ACUMULATIVA + FLAG)
     // =========================================================================
     function populateSlaMesFilters() {
       if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) return;
@@ -1473,6 +1478,18 @@
       return null;
     }
 
+    function toggleLinhaAcumulativa() {
+      const isChecked = document.getElementById('chk-visualizar-acumulativo').checked;
+      const legEl = document.getElementById('legend-slames-acum');
+      if (legEl) {
+        legEl.style.display = isChecked ? 'flex' : 'none';
+      }
+      if (chartSlamesEvolucaoInst && chartSlamesEvolucaoInst.data.datasets[1]) {
+        chartSlamesEvolucaoInst.data.datasets[1].hidden = !isChecked;
+        chartSlamesEvolucaoInst.update();
+      }
+    }
+
     function renderSLADashboardTab() {
       if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) return;
 
@@ -1507,7 +1524,6 @@
         CLUSTERS.forEach(c => clusterMap[p][c] = { total: 0, dentro: 0 });
       });
 
-      // Mapa diário exclusivo de P1 para o gráfico de evolução diária (Imagem 2)
       const dayMapP1 = {};
       let refMesAno = '';
       let refMesNum = (new Date().getMonth() + 1).toString().padStart(2, '0');
@@ -1537,7 +1553,6 @@
         const pri = classifyPriorityBucket(colIndicador ? r[colIndicador] : 'P1');
         const clusterName = classifyDDDCluster(dddValAO);
 
-        // Guarda apenas linhas P1 para o modal de clique no gráfico diário
         if (pri === 'P1') {
           avaliacaoMesTabRows.push(r);
         }
@@ -1585,7 +1600,6 @@
           clusterMap[pri][clusterName].dentro += dentro;
         }
 
-        // Gráfico diário alimentado SOMENTE por P1
         if (dObj && pri === 'P1') {
           const diaLabel = dObj.getDate().toString().padStart(2, '0');
           refMesNum = (dObj.getMonth() + 1).toString().padStart(2, '0');
@@ -1598,7 +1612,7 @@
         }
       });
 
-      // Card Escuro Consolidado SOMENTE DO P1 (Imagem 1)
+      // Card Escuro Consolidado SOMENTE DO P1
       const p1EvTotal = Math.round(totPri.P1.total);
       const p1DentroTotal = Math.round(totPri.P1.dentro);
       const slaP1ConsolidadoNum = p1EvTotal > 0 ? ((p1DentroTotal / p1EvTotal) * 100) : 0;
@@ -1712,31 +1726,48 @@
         </tr>
       `;
 
-      // Renderiza Gráfico Evolução SLA Diário SOMENTE DO P1 (Imagem 2)
+      // Cálculo do SLA Diário P1 + SLA Acumulativo até cada dia
       const diasOrdenados = Object.keys(dayMapP1).sort((a, b) => parseInt(a) - parseInt(b));
       const maxDia = Math.max(30, ...diasOrdenados.map(d => parseInt(d) || 0));
       const labelsDia = [];
       const dataEvDia = [];
       const dataSlaDia = [];
+      const dataSlaAcumDia = [];
       const colorsDia = [];
+
+      let somaAcumEventos = 0;
+      let somaAcumDentro = 0;
 
       for (let i = 1; i <= maxDia; i++) {
         const dStr = i.toString().padStart(2, '0');
         labelsDia.push(dStr);
         if (dayMapP1[dStr] && dayMapP1[dStr].eventos > 0) {
           const ev = Math.round(dayMapP1[dStr].eventos);
-          const sla = parseFloat(((dayMapP1[dStr].dentro / dayMapP1[dStr].eventos) * 100).toFixed(1));
+          const dentro = dayMapP1[dStr].dentro;
+          const sla = parseFloat(((dentro / dayMapP1[dStr].eventos) * 100).toFixed(1));
+
+          somaAcumEventos += dayMapP1[dStr].eventos;
+          somaAcumDentro += dentro;
+          const slaAcum = parseFloat(((somaAcumDentro / somaAcumEventos) * 100).toFixed(1));
+
           dataEvDia.push(ev);
           dataSlaDia.push(sla);
+          dataSlaAcumDia.push(slaAcum);
           colorsDia.push(getSLAColor(sla));
         } else {
           dataEvDia.push(0);
           dataSlaDia.push(null);
+          dataSlaAcumDia.push(null);
           colorsDia.push('transparent');
         }
       }
 
       document.getElementById('slames-titulo-evolucao').innerText = `Evolução SLA P1 (${mesVal !== 'ALL' ? mesVal : (refMesAno || 'Mês Atual')})`;
+
+      const chkAcum = document.getElementById('chk-visualizar-acumulativo');
+      const mostrarAcum = chkAcum ? chkAcum.checked : true;
+      const legEl = document.getElementById('legend-slames-acum');
+      if (legEl) legEl.style.display = mostrarAcum ? 'flex' : 'none';
 
       const maxEvDia = Math.max(...dataEvDia, 100);
       const ctxEvo = document.getElementById('chart-slames-evolucao').getContext('2d');
@@ -1748,7 +1779,7 @@
           datasets: [
             {
               type: 'line',
-              label: 'SLA P1',
+              label: 'SLA Dia',
               data: dataSlaDia,
               yAxisID: 'ySLA',
               borderColor: '#06b6d4',
@@ -1759,13 +1790,40 @@
               pointBackgroundColor: colorsDia,
               pointBorderColor: '#ffffff',
               pointBorderWidth: 1.5,
+              order: 2,
+              datalabels: {
+                display: (c) => c.dataset.data[c.dataIndex] !== null,
+                align: 'bottom',
+                anchor: 'start',
+                offset: 4,
+                font: { weight: 'bold', size: 10 },
+                color: (c) => colorsDia[c.dataIndex] || '#10b981',
+                formatter: (v) => v !== null ? `${v.toFixed(1).replace('.', ',')}%` : ''
+              }
+            },
+            {
+              type: 'line',
+              label: 'SLA Acumulativo',
+              data: dataSlaAcumDia,
+              yAxisID: 'ySLA',
+              borderColor: '#8b5cf6',
+              borderWidth: 2.5,
+              borderDash: [3, 2],
+              tension: 0.2,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              pointBackgroundColor: '#8b5cf6',
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 1.5,
+              hidden: !mostrarAcum,
+              order: 1,
               datalabels: {
                 display: (c) => c.dataset.data[c.dataIndex] !== null,
                 align: 'top',
                 anchor: 'end',
-                offset: 3,
-                font: { weight: 'bold', size: 10 },
-                color: (c) => colorsDia[c.dataIndex] || '#10b981',
+                offset: 12,
+                font: { weight: 'extrabold', size: 10 },
+                color: '#6d28d9',
                 formatter: (v) => v !== null ? `${v.toFixed(1).replace('.', ',')}%` : ''
               }
             },
@@ -1778,6 +1836,7 @@
               borderWidth: 1.5,
               borderDash: [5, 5],
               pointRadius: 0,
+              order: 3,
               datalabels: { display: false }
             },
             {
@@ -1789,6 +1848,7 @@
               borderWidth: 1.5,
               borderDash: [5, 5],
               pointRadius: 0,
+              order: 4,
               datalabels: { display: false }
             },
             {
@@ -1799,6 +1859,7 @@
               backgroundColor: '#2563eb',
               borderRadius: { topLeft: 4, topRight: 4 },
               barPercentage: 0.55,
+              order: 5,
               datalabels: {
                 display: (c) => c.dataset.data[c.dataIndex] > 0,
                 align: 'top',
@@ -1814,7 +1875,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 22 } },
+          layout: { padding: { top: 42 } },
           onClick: (event, elements) => {
             if (elements.length > 0) {
               const idx = elements[0].index;
@@ -1823,11 +1884,17 @@
               openModalSLADDD(diaKey, `${diaKey}/${refMesNum}/${refAnoNum}`);
             }
           },
-          plugins: { legend: { display: false } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              mode: 'index',
+              intersect: false
+            }
+          },
           scales: {
             x: { grid: { display: false }, title: { display: true, text: 'Dias do mês', font: { size: 11, weight: 'bold' }, color: '#475569' } },
             ySLA: { type: 'linear', position: 'left', min: 0, max: 105, ticks: { stepSize: 20, callback: (v) => v <= 100 ? v + '%' : '' }, title: { display: true, text: 'SLA P1', font: { size: 11, weight: 'bold' }, color: '#64748b' }, grid: { color: '#e2e8f0' } },
-            yEventos: { type: 'linear', position: 'right', display: false, min: 0, max: maxEvDia * 2.6 }
+            yEventos: { type: 'linear', position: 'right', display: false, min: 0, max: maxEvDia * 3.1 }
           }
         }
       });
