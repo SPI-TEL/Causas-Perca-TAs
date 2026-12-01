@@ -634,9 +634,9 @@
         </div>
       </section>
 
-      <!-- 3. GRÁFICO EVOLUÇÃO SLA DIÁRIO DO MÊS (REBAIXADO, SEM OBSERVAÇÃO, COM LINHA ACUMULATIVA + FLAG) -->
+      <!-- 3. GRÁFICO EVOLUÇÃO SLA DIÁRIO DO MÊS (DUAS LINHAS IGUAL FOTO 1 + FLAGS SLA DIÁRIO & ACUMULATIVO) -->
       <section class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div class="flex items-center gap-2.5">
             <div class="bg-blue-600 text-white p-2 rounded-lg shadow-sm">
               <i class="fa-solid fa-arrow-trend-up text-sm"></i>
@@ -649,22 +649,27 @@
 
           <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600">
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Eventos P1</span>
-            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-500 inline-block"></span> SLA Dia</span>
-            <span id="legend-slames-acum" class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-purple-600 inline-block"></span> SLA Acumulativo</span>
+            <span id="legend-slames-dia" class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-500 inline-block"></span> SLA Dia</span>
+            <span id="legend-slames-acum" class="hidden flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-600 inline-block"></span> SLA Acumulativo</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Meta 85%</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Alerta 80%</span>
           </div>
         </div>
 
-        <!-- Gráfico rebaixado com maior altura e margem superior para acomodar as duas linhas -->
-        <div class="h-80 relative w-full cursor-pointer mt-2">
+        <!-- Container do gráfico que expande quando o acumulativo é marcado -->
+        <div id="wrapper-chart-slames-evolucao" class="h-80 relative w-full cursor-pointer transition-all duration-300">
           <canvas id="chart-slames-evolucao"></canvas>
         </div>
 
-        <!-- Rodapé limpo apenas com a flag no canto inferior direito -->
-        <div class="flex items-center justify-end mt-3 pt-2.5 border-t border-slate-100 no-print">
+        <!-- Rodapé com Flags: SLA Diário e Visualizar acumulativo -->
+        <div class="flex flex-wrap items-center justify-end gap-3 mt-3 pt-2.5 border-t border-slate-100 no-print">
           <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 transition">
-            <input type="checkbox" id="chk-visualizar-acumulativo" checked onchange="toggleLinhaAcumulativa()" class="rounded text-purple-600 focus:ring-purple-500 w-3.5 h-3.5">
+            <input type="checkbox" id="chk-visualizar-sla-diario" checked onchange="renderSLADashboardTab()" class="rounded text-sky-600 focus:ring-sky-500 w-3.5 h-3.5">
+            <span>SLA Diário</span>
+          </label>
+
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 transition">
+            <input type="checkbox" id="chk-visualizar-acumulativo" onchange="renderSLADashboardTab()" class="rounded text-teal-600 focus:ring-teal-500 w-3.5 h-3.5">
             <span>Visualizar acumulativo</span>
           </label>
         </div>
@@ -1419,7 +1424,7 @@
     }
 
     // =========================================================================
-    // 2B. LÓGICA DA ABA "SLA MÊS ATUAL" (INCLUINDO LINHA ACUMULATIVA + FLAG)
+    // 2B. LÓGICA DA ABA "SLA MÊS ATUAL" (DUAS LINHAS IGUAL FOTO 1 + FLAGS)
     // =========================================================================
     function populateSlaMesFilters() {
       if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) return;
@@ -1476,18 +1481,6 @@
       if (s.includes('PAA')) return 'DDD 19 (PAA)';
       if (s.startsWith('19')) return 'DDD 19 (CAS)';
       return null;
-    }
-
-    function toggleLinhaAcumulativa() {
-      const isChecked = document.getElementById('chk-visualizar-acumulativo').checked;
-      const legEl = document.getElementById('legend-slames-acum');
-      if (legEl) {
-        legEl.style.display = isChecked ? 'flex' : 'none';
-      }
-      if (chartSlamesEvolucaoInst && chartSlamesEvolucaoInst.data.datasets[1]) {
-        chartSlamesEvolucaoInst.data.datasets[1].hidden = !isChecked;
-        chartSlamesEvolucaoInst.update();
-      }
     }
 
     function renderSLADashboardTab() {
@@ -1734,6 +1727,7 @@
       const dataSlaDia = [];
       const dataSlaAcumDia = [];
       const colorsDia = [];
+      const colorsAcum = [];
 
       let somaAcumEventos = 0;
       let somaAcumDentro = 0;
@@ -1754,128 +1748,177 @@
           dataSlaDia.push(sla);
           dataSlaAcumDia.push(slaAcum);
           colorsDia.push(getSLAColor(sla));
+          colorsAcum.push(getSLAColor(slaAcum));
         } else {
           dataEvDia.push(0);
           dataSlaDia.push(null);
           dataSlaAcumDia.push(null);
           colorsDia.push('transparent');
+          colorsAcum.push('transparent');
         }
       }
 
       document.getElementById('slames-titulo-evolucao').innerText = `Evolução SLA P1 (${mesVal !== 'ALL' ? mesVal : (refMesAno || 'Mês Atual')})`;
 
-      const chkAcum = document.getElementById('chk-visualizar-acumulativo');
-      const mostrarAcum = chkAcum ? chkAcum.checked : true;
-      const legEl = document.getElementById('legend-slames-acum');
-      if (legEl) legEl.style.display = mostrarAcum ? 'flex' : 'none';
+      // Estado dos dois flags: SLA Diário e Visualizar acumulativo
+      const mostrarDiario = document.getElementById('chk-visualizar-sla-diario').checked;
+      const mostrarAcum = document.getElementById('chk-visualizar-acumulativo').checked;
+
+      const legDia = document.getElementById('legend-slames-dia');
+      const legAcum = document.getElementById('legend-slames-acum');
+      if (legDia) legDia.style.display = mostrarDiario ? 'flex' : 'none';
+      if (legAcum) legAcum.style.display = mostrarAcum ? 'flex' : 'none';
+
+      // Quando acumulativo está marcado, aumenta a altura do container para exibir as duas linhas separadas (Foto 1)
+      const wrapperChart = document.getElementById('wrapper-chart-slames-evolucao');
+      if (wrapperChart) {
+        wrapperChart.className = mostrarAcum
+          ? 'h-[430px] relative w-full cursor-pointer transition-all duration-300'
+          : 'h-80 relative w-full cursor-pointer transition-all duration-300';
+      }
 
       const maxEvDia = Math.max(...dataEvDia, 100);
       const ctxEvo = document.getElementById('chart-slames-evolucao').getContext('2d');
       if (chartSlamesEvolucaoInst) chartSlamesEvolucaoInst.destroy();
 
+      // Eixo principal (ySLA) desce quando mostrarAcum = true (max: 165 em vez de 105)
+      // Eixo superior (yAcum) fica na faixa de cima (min: -120, max: 112) criando duas faixas visuais limpas como na Foto 1
+      const datasetsEvolucao = [
+        {
+          type: 'line',
+          label: 'SLA Dia',
+          data: dataSlaDia,
+          yAxisID: 'ySLA',
+          borderColor: '#06b6d4',
+          borderWidth: 2.5,
+          tension: 0.15,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          pointBackgroundColor: colorsDia,
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 1.5,
+          hidden: !mostrarDiario,
+          order: 2,
+          datalabels: {
+            display: (c) => mostrarDiario && c.dataset.data[c.dataIndex] !== null,
+            align: 'bottom',
+            anchor: 'start',
+            offset: 4,
+            font: { weight: 'bold', size: 10 },
+            color: (c) => colorsDia[c.dataIndex] || '#10b981',
+            formatter: (v) => v !== null ? `${v.toFixed(1).replace('.', ',')}%` : ''
+          }
+        },
+        {
+          type: 'line',
+          label: 'Meta 85%',
+          data: labelsDia.map(() => 85),
+          yAxisID: 'ySLA',
+          borderColor: '#10b981',
+          borderWidth: 1.5,
+          borderDash: [5, 5],
+          pointRadius: 0,
+          hidden: !mostrarDiario,
+          order: 3,
+          datalabels: { display: false }
+        },
+        {
+          type: 'line',
+          label: 'Alerta 80%',
+          data: labelsDia.map(() => 80),
+          yAxisID: 'ySLA',
+          borderColor: '#f59e0b',
+          borderWidth: 1.5,
+          borderDash: [5, 5],
+          pointRadius: 0,
+          hidden: !mostrarDiario,
+          order: 4,
+          datalabels: { display: false }
+        },
+        {
+          type: 'bar',
+          label: 'Eventos P1',
+          data: dataEvDia,
+          yAxisID: 'yEventos',
+          backgroundColor: '#2563eb',
+          borderRadius: { topLeft: 4, topRight: 4 },
+          barPercentage: 0.55,
+          order: 5,
+          datalabels: {
+            display: (c) => c.dataset.data[c.dataIndex] > 0,
+            align: 'top',
+            anchor: 'end',
+            offset: 1,
+            color: '#1d4ed8',
+            font: { weight: 'bold', size: 10 },
+            formatter: (v) => v > 0 ? v : ''
+          }
+        }
+      ];
+
+      // Adiciona as séries da faixa superior (SLA Acumulativo + Meta 85% + Alerta 80% superiores) quando o flag estiver marcado
+      if (mostrarAcum) {
+        datasetsEvolucao.push(
+          {
+            type: 'line',
+            label: 'SLA Acumulativo',
+            data: dataSlaAcumDia,
+            yAxisID: 'yAcum',
+            borderColor: '#06b6d4',
+            borderWidth: 2.5,
+            tension: 0.15,
+            pointRadius: 4.5,
+            pointHoverRadius: 6.5,
+            pointBackgroundColor: colorsAcum,
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 1.5,
+            order: 1,
+            datalabels: {
+              display: (c) => c.dataset.data[c.dataIndex] !== null,
+              align: 'bottom',
+              anchor: 'start',
+              offset: 4,
+              font: { weight: 'bold', size: 9.5 },
+              color: (c) => colorsAcum[c.dataIndex] || '#10b981',
+              formatter: (v) => v !== null ? `${v.toFixed(1).replace('.', ',')}%` : ''
+            }
+          },
+          {
+            type: 'line',
+            label: 'Meta 85% (Acum.)',
+            data: labelsDia.map(() => 85),
+            yAxisID: 'yAcum',
+            borderColor: '#10b981',
+            borderWidth: 1.3,
+            borderDash: [5, 5],
+            pointRadius: 0,
+            order: 1,
+            datalabels: { display: false }
+          },
+          {
+            type: 'line',
+            label: 'Alerta 80% (Acum.)',
+            data: labelsDia.map(() => 80),
+            yAxisID: 'yAcum',
+            borderColor: '#f59e0b',
+            borderWidth: 1.3,
+            borderDash: [5, 5],
+            pointRadius: 0,
+            order: 1,
+            datalabels: { display: false }
+          }
+        );
+      }
+
       chartSlamesEvolucaoInst = new Chart(ctxEvo, {
         data: {
           labels: labelsDia,
-          datasets: [
-            {
-              type: 'line',
-              label: 'SLA Dia',
-              data: dataSlaDia,
-              yAxisID: 'ySLA',
-              borderColor: '#06b6d4',
-              borderWidth: 2.5,
-              tension: 0.15,
-              pointRadius: 5,
-              pointHoverRadius: 7,
-              pointBackgroundColor: colorsDia,
-              pointBorderColor: '#ffffff',
-              pointBorderWidth: 1.5,
-              order: 2,
-              datalabels: {
-                display: (c) => c.dataset.data[c.dataIndex] !== null,
-                align: 'bottom',
-                anchor: 'start',
-                offset: 4,
-                font: { weight: 'bold', size: 10 },
-                color: (c) => colorsDia[c.dataIndex] || '#10b981',
-                formatter: (v) => v !== null ? `${v.toFixed(1).replace('.', ',')}%` : ''
-              }
-            },
-            {
-              type: 'line',
-              label: 'SLA Acumulativo',
-              data: dataSlaAcumDia,
-              yAxisID: 'ySLA',
-              borderColor: '#8b5cf6',
-              borderWidth: 2.5,
-              borderDash: [3, 2],
-              tension: 0.2,
-              pointRadius: 4,
-              pointHoverRadius: 6,
-              pointBackgroundColor: '#8b5cf6',
-              pointBorderColor: '#ffffff',
-              pointBorderWidth: 1.5,
-              hidden: !mostrarAcum,
-              order: 1,
-              datalabels: {
-                display: (c) => c.dataset.data[c.dataIndex] !== null,
-                align: 'top',
-                anchor: 'end',
-                offset: 12,
-                font: { weight: 'extrabold', size: 10 },
-                color: '#6d28d9',
-                formatter: (v) => v !== null ? `${v.toFixed(1).replace('.', ',')}%` : ''
-              }
-            },
-            {
-              type: 'line',
-              label: 'Meta 85%',
-              data: labelsDia.map(() => 85),
-              yAxisID: 'ySLA',
-              borderColor: '#10b981',
-              borderWidth: 1.5,
-              borderDash: [5, 5],
-              pointRadius: 0,
-              order: 3,
-              datalabels: { display: false }
-            },
-            {
-              type: 'line',
-              label: 'Alerta 80%',
-              data: labelsDia.map(() => 80),
-              yAxisID: 'ySLA',
-              borderColor: '#f59e0b',
-              borderWidth: 1.5,
-              borderDash: [5, 5],
-              pointRadius: 0,
-              order: 4,
-              datalabels: { display: false }
-            },
-            {
-              type: 'bar',
-              label: 'Eventos P1',
-              data: dataEvDia,
-              yAxisID: 'yEventos',
-              backgroundColor: '#2563eb',
-              borderRadius: { topLeft: 4, topRight: 4 },
-              barPercentage: 0.55,
-              order: 5,
-              datalabels: {
-                display: (c) => c.dataset.data[c.dataIndex] > 0,
-                align: 'top',
-                anchor: 'end',
-                offset: 1,
-                color: '#1d4ed8',
-                font: { weight: 'bold', size: 10 },
-                formatter: (v) => v > 0 ? v : ''
-              }
-            }
-          ]
+          datasets: datasetsEvolucao
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 42 } },
+          layout: { padding: { top: mostrarAcum ? 14 : 24 } },
           onClick: (event, elements) => {
             if (elements.length > 0) {
               const idx = elements[0].index;
@@ -1888,13 +1931,43 @@
             legend: { display: false },
             tooltip: {
               mode: 'index',
-              intersect: false
+              intersect: false,
+              filter: (item) => !item.dataset.label.includes('Meta') && !item.dataset.label.includes('Alerta')
             }
           },
           scales: {
-            x: { grid: { display: false }, title: { display: true, text: 'Dias do mês', font: { size: 11, weight: 'bold' }, color: '#475569' } },
-            ySLA: { type: 'linear', position: 'left', min: 0, max: 105, ticks: { stepSize: 20, callback: (v) => v <= 100 ? v + '%' : '' }, title: { display: true, text: 'SLA P1', font: { size: 11, weight: 'bold' }, color: '#64748b' }, grid: { color: '#e2e8f0' } },
-            yEventos: { type: 'linear', position: 'right', display: false, min: 0, max: maxEvDia * 3.1 }
+            x: {
+              grid: { display: false },
+              title: { display: true, text: 'Dias do mês', font: { size: 11, weight: 'bold' }, color: '#475569' }
+            },
+            ySLA: {
+              type: 'linear',
+              position: 'left',
+              min: 0,
+              max: mostrarAcum ? 165 : 105,
+              ticks: {
+                stepSize: 20,
+                callback: (v) => v <= 100 ? v + '%' : ''
+              },
+              title: { display: true, text: 'SLA P1', font: { size: 11, weight: 'bold' }, color: '#64748b' },
+              grid: {
+                color: (ctx) => ctx.tick && ctx.tick.value <= 100 ? '#e2e8f0' : 'transparent'
+              }
+            },
+            yAcum: {
+              type: 'linear',
+              position: 'right',
+              display: false,
+              min: -135,
+              max: 112
+            },
+            yEventos: {
+              type: 'linear',
+              position: 'right',
+              display: false,
+              min: 0,
+              max: mostrarAcum ? maxEvDia * 4.2 : maxEvDia * 2.6
+            }
           }
         }
       });
