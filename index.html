@@ -506,7 +506,7 @@
     <!-- ======================================================================= -->
     <div id="view-tab-sla-mes" class="hidden flex flex-col gap-4">
 
-      <!-- Filtro rápido da Aba SLA Mês Atual -->
+      <!-- Filtro rápido da Aba SLA Mês Atual (com Filtrar DDD incluindo 19-CAS e 19-PAA) -->
       <section class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-4 no-print">
         <div class="flex flex-wrap items-center gap-4">
           <div>
@@ -523,6 +523,16 @@
             <select id="slames-filter-mes" onchange="renderSLADashboardTab()" class="text-xs bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 font-bold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none min-w-[160px]">
               <option value="ALL">Mês Atual (Consolidado)</option>
             </select>
+          </div>
+
+          <!-- Multi-Select Filtrar DDD (19-CAS e 19-PAA separados) -->
+          <div class="relative multi-filter-wrapper min-w-[190px]" id="ms-wrapper-slames-ddd">
+            <label class="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">Filtrar DDD</label>
+            <button type="button" onclick="toggleMultiDropdown('slames-ddd')" class="w-full text-left text-xs bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 font-bold text-slate-800 flex items-center justify-between gap-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+              <span class="truncate" id="ms-label-slames-ddd">Todos os DDDs</span>
+              <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 shrink-0"></i>
+            </button>
+            <div id="ms-dropdown-slames-ddd" class="hidden absolute left-0 mt-1 w-full min-w-[190px] bg-white border border-slate-200 rounded-xl shadow-xl z-40 p-2 max-h-60 overflow-y-auto space-y-1"></div>
           </div>
         </div>
 
@@ -541,7 +551,6 @@
 
       <!-- 1. CARDS TOTALIZANDO O SLA DO MÊS ATUAL -->
       <section class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
-        <!-- SLA Geral -->
         <div class="col-span-2 bg-[#0f172a] text-white p-4 rounded-2xl shadow-md flex flex-col justify-between border border-slate-800">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">SLA Geral Consolidado</span>
@@ -554,42 +563,36 @@
           <p class="text-[10px] text-slate-400 mt-1" id="slames-kpi-planta-lbl">Visão consolidada Aba Avaliação Mês</p>
         </div>
 
-        <!-- Total Eventos -->
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
           <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Eventos</span>
           <span class="text-2xl font-extrabold text-slate-900 mt-1" id="slames-kpi-eventos">0</span>
           <span class="text-[10px] text-slate-400">Total encerrados</span>
         </div>
 
-        <!-- Dentro do Prazo -->
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
           <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Dentro</span>
           <span class="text-2xl font-extrabold text-emerald-600 mt-1" id="slames-kpi-dentro">0</span>
           <span class="text-[10px] text-slate-400">No prazo SLA</span>
         </div>
 
-        <!-- P1 4h -->
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
           <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">P1 (4 Horas)</span>
           <span class="text-xl font-extrabold mt-1" id="slames-kpi-p1">--%</span>
           <span class="text-[10px] text-slate-400" id="slames-kpi-p1-vol">0 eventos</span>
         </div>
 
-        <!-- P2 12h -->
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
           <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">P2 (12 Horas)</span>
           <span class="text-xl font-extrabold mt-1" id="slames-kpi-p2">--%</span>
           <span class="text-[10px] text-slate-400" id="slames-kpi-p2-vol">0 eventos</span>
         </div>
 
-        <!-- P3 24h -->
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
           <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">P3 (24 Horas)</span>
           <span class="text-xl font-extrabold mt-1" id="slames-kpi-p3">--%</span>
           <span class="text-[10px] text-slate-400" id="slames-kpi-p3-vol">0 eventos</span>
         </div>
 
-        <!-- P4 10d -->
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
           <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">P4 (10 Dias)</span>
           <span class="text-xl font-extrabold mt-1" id="slames-kpi-p4">--%</span>
@@ -597,7 +600,7 @@
         </div>
       </section>
 
-      <!-- 2. CARD TABELA CONSOLIDADA POR DDD (IMAGEM 3) -->
+      <!-- 2. CARD TABELA CONSOLIDADA POR DDD (SEPARANDO 19-CAS E 19-PAA) -->
       <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="bg-[#083358] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-sm font-extrabold uppercase tracking-wider" id="slames-tabela-titulo">
@@ -633,7 +636,7 @@
         </div>
       </section>
 
-      <!-- 3. GRÁFICO EVOLUÇÃO SLA DIÁRIO DO MÊS (IMAGEM 2) -->
+      <!-- 3. GRÁFICO EVOLUÇÃO SLA DIÁRIO DO MÊS -->
       <section class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div class="flex items-center gap-2.5">
@@ -662,10 +665,9 @@
         </p>
       </section>
 
-      <!-- 4. GRID 2x2 DOS GRÁFICOS SLA P1, P2, P3 E P4 POR GRUPO DE DDD (IMAGEM 1) -->
+      <!-- 4. GRID 2x2 DOS GRÁFICOS SLA P1, P2, P3 E P4 POR GRUPO DE DDD -->
       <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         
-        <!-- Card P1 4 Horas -->
         <div class="bg-white p-4 rounded-2xl border border-slate-300 shadow-sm">
           <h4 class="text-center text-sm font-extrabold text-slate-800 mb-2">SLA P1 4 Horas</h4>
           <div class="h-60 relative">
@@ -673,7 +675,6 @@
           </div>
         </div>
 
-        <!-- Card P2 12 Horas -->
         <div class="bg-white p-4 rounded-2xl border border-slate-300 shadow-sm">
           <h4 class="text-center text-sm font-extrabold text-slate-800 mb-2">SLA P2 12 Horas</h4>
           <div class="h-60 relative">
@@ -681,7 +682,6 @@
           </div>
         </div>
 
-        <!-- Card P3 24 Horas -->
         <div class="bg-white p-4 rounded-2xl border border-slate-300 shadow-sm">
           <h4 class="text-center text-sm font-extrabold text-slate-800 mb-2">SLA P3 24 Horas</h4>
           <div class="h-60 relative">
@@ -689,7 +689,6 @@
           </div>
         </div>
 
-        <!-- Card P4 10 Dias -->
         <div class="bg-white p-4 rounded-2xl border border-slate-300 shadow-sm">
           <h4 class="text-center text-sm font-extrabold text-slate-800 mb-2">SLA P4 10 Dias</h4>
           <div class="h-60 relative">
@@ -942,7 +941,7 @@
     let taAtualEmEdicao = null;
     let sugestaoSegmentoAtual = '';
 
-    // Estado dos filtros de múltipla seleção
+    // Estado dos filtros de múltipla seleção (inclui 'slames-ddd' lendo da coluna AO)
     const multiFilterState = {
       mes: { options: [], selected: new Set(), defaultAllLabel: 'Todos os Meses' },
       rede: {
@@ -969,7 +968,8 @@
         ],
         selected: new Set(),
         defaultAllLabel: 'Todos os Tempos'
-      }
+      },
+      'slames-ddd': { options: [], selected: new Set(), defaultAllLabel: 'Todos os DDDs' }
     };
 
     // Instâncias dos Gráficos
@@ -1007,7 +1007,22 @@
       "Sobressalente (Recorrente)"
     ];
 
-    // Alternância entre as abas do portal
+    // Helper para extrair o DDD da coluna AO (índice 40) na aba Avaliação Mês
+    function getDDDColunaAO(row, sampleKeys) {
+      // Índice 40 = Coluna AO (A=0 ... Z=25, AA=26 ... AO=40)
+      if (sampleKeys && sampleKeys[40] && row[sampleKeys[40]] !== undefined) {
+        const valAO = row[sampleKeys[40]].toString().trim();
+        if (valAO !== '') return valAO;
+      }
+      const keyDDDTraco = sampleKeys ? sampleKeys.find(k => /ddd-/i.test(k)) : null;
+      if (keyDDDTraco && row[keyDDDTraco]) return row[keyDDDTraco].toString().trim();
+
+      const keyDDD = sampleKeys ? sampleKeys.find(k => /^ddd$/i.test(k.trim())) : null;
+      if (keyDDD && row[keyDDD]) return row[keyDDD].toString().trim();
+
+      return '';
+    }
+
     function switchPortalTab(tabName) {
       const viewAnalitico = document.getElementById('view-tab-analitico');
       const viewSlaMes = document.getElementById('view-tab-sla-mes');
@@ -1092,7 +1107,8 @@
       const state = multiFilterState[key];
       state.selected.clear();
       renderMultiDropdown(key);
-      applyFilters();
+      if (key === 'slames-ddd') renderSLADashboardTab();
+      else applyFilters();
     }
 
     function onMultiToggleOption(key, val, isChecked) {
@@ -1106,7 +1122,8 @@
         state.selected.delete(val);
       }
       renderMultiDropdown(key);
-      applyFilters();
+      if (key === 'slames-ddd') renderSLADashboardTab();
+      else applyFilters();
     }
 
     function updateMultiLabel(key) {
@@ -1133,6 +1150,7 @@
       renderMultiDropdown('rede');
       renderMultiDropdown('status');
       renderMultiDropdown('tempo');
+      renderMultiDropdown('slames-ddd');
       fetchAllSheetsData(true);
     });
 
@@ -1398,7 +1416,7 @@
     }
 
     // =========================================================================
-    // 2B. LÓGICA DA NOVA ABA "SLA MÊS ATUAL" (CARDS + TABELA DDD + EVOLUÇÃO + P1..P4)
+    // 2B. LÓGICA DA ABA "SLA MÊS ATUAL" (FILTRO DDD DA COLUNA AO -> 19-CAS E 19-PAA)
     // =========================================================================
     function populateSlaMesFilters() {
       if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) return;
@@ -1408,9 +1426,14 @@
                    || sampleKeys[0];
 
       const mesesSet = new Set();
+      const dddsSet = new Set();
+
       avaliacaoMesRows.forEach(r => {
         const dObj = parseDataFlexivel((r[colData] || '').toString());
         if (dObj) mesesSet.add(NOME_MESES[dObj.getMonth()]);
+
+        const dddVal = getDDDColunaAO(r, sampleKeys);
+        if (dddVal) dddsSet.add(dddVal);
       });
 
       const selMes = document.getElementById('slames-filter-mes');
@@ -1425,6 +1448,12 @@
       } else if (mesesSet.size > 0) {
         selMes.value = [...mesesSet][[...mesesSet].length - 1];
       }
+
+      // Popula o filtro multi-seleção de DDD com valores da coluna AO (19-CAS, 19-PAA, etc.)
+      const dddsSorted = [...dddsSet].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      multiFilterState['slames-ddd'].options = dddsSorted.map(d => ({ value: d, label: d }));
+      multiFilterState['slames-ddd'].selected.clear();
+      renderMultiDropdown('slames-ddd');
     }
 
     function classifyPriorityBucket(indicadorStr) {
@@ -1452,19 +1481,18 @@
 
       const plantaVal = document.getElementById('slames-filter-planta').value;
       const mesVal = document.getElementById('slames-filter-mes').value;
+      const selectedSlaDDDs = multiFilterState['slames-ddd'].selected;
 
       const sampleKeys = Object.keys(avaliacaoMesRows[0]);
       const colData = sampleKeys.find(k => /data_encerramento|dt_encerramento|data_enc|encerramento/i.test(k))
                    || sampleKeys.find(k => /data|dia|dt/i.test(k))
                    || sampleKeys[0];
-      const colDDD = sampleKeys.find(k => /ddd-/i.test(k)) || sampleKeys.find(k => /ddd/i.test(k));
       const colPlanta = sampleKeys.find(k => /planta|rede|empresa/i.test(k));
       const colIndicador = sampleKeys.find(k => /indicador/i.test(k));
       const colStatus = sampleKeys.find(k => /status/i.test(k));
       const colEventos = sampleKeys.find(k => /event|total|qtd|vol|entrante|ta/i.test(k)) || sampleKeys[1];
       const colSLA = sampleKeys.find(k => /sla|%|ating|perc/i.test(k) && !/indicador/i.test(k)) || sampleKeys[2];
 
-      // Estruturas de consolidação
       const totPri = {
         P1: { total: 0, dentro: 0 },
         P2: { total: 0, dentro: 0 },
@@ -1472,23 +1500,9 @@
         P4: { total: 0, dentro: 0 }
       };
 
-      // Mapa por DDD individual (DDD 12, DDD 14, DDD 15, DDD 16, DDD 17, DDD 18, DDD 19)
+      // Mapa dinâmico por DDD (extraído da coluna AO, separando 19-CAS e 19-PAA)
       const dddTableMap = {};
-      const DDD_LINHAS_PADRAO = ['12', '14', '15', '16', '17', '18', '19'];
-      DDD_LINHAS_PADRAO.forEach(code => {
-        dddTableMap[code] = {
-          label: `DDD ${code}`,
-          P1: { total: 0, dentro: 0 },
-          P2: { total: 0, dentro: 0 },
-          P3: { total: 0, dentro: 0 },
-          P4: { total: 0, dentro: 0 },
-          eventos: 0,
-          dentro: 0,
-          fora: 0
-        };
-      });
 
-      // Mapa por Cluster de DDD para os 4 gráficos inferiores (Imagem 1)
       const CLUSTERS = ['DDD 12/15', 'DDD 14/18', 'DDD 16/17', 'DDD 19 (CAS)', 'DDD 19 (PAA)'];
       const clusterMap = {
         P1: {}, P2: {}, P3: {}, P4: {}
@@ -1497,7 +1511,6 @@
         CLUSTERS.forEach(c => clusterMap[p][c] = { total: 0, dentro: 0 });
       });
 
-      // Mapa diário para o gráfico Evolução SLA (Imagem 2)
       const dayMap = {};
       let refMesAno = '';
       let refMesNum = (new Date().getMonth() + 1).toString().padStart(2, '0');
@@ -1519,12 +1532,17 @@
           if (NOME_MESES[dObj.getMonth()].toLowerCase() !== mesVal.toLowerCase()) return;
         }
 
+        const dddValAO = getDDDColunaAO(r, sampleKeys) || 'Outros';
+
+        // Filtro por DDD da coluna AO (permite filtrar separadamente 19-CAS e 19-PAA)
+        if (selectedSlaDDDs.size > 0 && !selectedSlaDDDs.has(dddValAO)) {
+          return;
+        }
+
         avaliacaoMesTabRows.push(r);
 
         const pri = classifyPriorityBucket(colIndicador ? r[colIndicador] : 'P1');
-        const dddRaw = colDDD ? (r[colDDD] || '').toString().trim() : '';
-        const ddd2Digits = dddRaw.slice(0, 2);
-        const clusterName = classifyDDDCluster(dddRaw);
+        const clusterName = classifyDDDCluster(dddValAO);
 
         let ev = 1;
         let dentro = 0;
@@ -1540,26 +1558,35 @@
         }
         const fora = Math.max(0, ev - dentro);
 
-        // Soma nos totais por prioridade
         totPri[pri].total += ev;
         totPri[pri].dentro += dentro;
 
-        // Soma na tabela por DDD (12, 14, 15, 16, 17, 18, 19)
-        if (dddTableMap[ddd2Digits]) {
-          dddTableMap[ddd2Digits][pri].total += ev;
-          dddTableMap[ddd2Digits][pri].dentro += dentro;
-          dddTableMap[ddd2Digits].eventos += ev;
-          dddTableMap[ddd2Digits].dentro += dentro;
-          dddTableMap[ddd2Digits].fora += fora;
+        if (!dddTableMap[dddValAO]) {
+          const labelFormatado = /^\d+$/.test(dddValAO) ? `DDD ${dddValAO}` : dddValAO;
+          dddTableMap[dddValAO] = {
+            key: dddValAO,
+            label: labelFormatado,
+            P1: { total: 0, dentro: 0 },
+            P2: { total: 0, dentro: 0 },
+            P3: { total: 0, dentro: 0 },
+            P4: { total: 0, dentro: 0 },
+            eventos: 0,
+            dentro: 0,
+            fora: 0
+          };
         }
 
-        // Soma nos clusters P1..P4
+        dddTableMap[dddValAO][pri].total += ev;
+        dddTableMap[dddValAO][pri].dentro += dentro;
+        dddTableMap[dddValAO].eventos += ev;
+        dddTableMap[dddValAO].dentro += dentro;
+        dddTableMap[dddValAO].fora += fora;
+
         if (clusterName && clusterMap[pri][clusterName]) {
           clusterMap[pri][clusterName].total += ev;
           clusterMap[pri][clusterName].dentro += dentro;
         }
 
-        // Soma por dia do mês
         if (dObj) {
           const diaLabel = dObj.getDate().toString().padStart(2, '0');
           refMesNum = (dObj.getMonth() + 1).toString().padStart(2, '0');
@@ -1605,21 +1632,23 @@
         document.getElementById(`slames-kpi-p${num}-vol`).innerText = `${Math.round(totPri[p].total)} eventos`;
       });
 
-      // Renderiza Tabela Consolidada por DDD (Imagem 3)
+      // Renderiza Tabela Consolidada por DDD (com 19-CAS e 19-PAA separados)
       const plantaLabelTitle = plantaVal === 'ALL' ? 'MÓVEL & FIXA' : plantaVal.toUpperCase();
       document.getElementById('slames-tabela-titulo').innerText = `${plantaLabelTitle} — SLA P1, P2, P3 e P4 — por DDD`;
 
       const getCellBgClass = (val) => {
         if (val === null) return 'bg-slate-50 text-slate-400';
-        if (val >= 85) return 'bg-[#dcfce7] text-slate-900'; // Verde claro
-        if (val >= 80) return 'bg-[#fef3c7] text-slate-900'; // Amarelo claro
-        return 'bg-[#fee2e2] text-slate-900';                // Vermelho claro
+        if (val >= 85) return 'bg-[#dcfce7] text-slate-900';
+        if (val >= 80) return 'bg-[#fef3c7] text-slate-900';
+        return 'bg-[#fee2e2] text-slate-900';
       };
 
       const tbody = document.getElementById('slames-tbody-ddd');
       tbody.innerHTML = '';
 
-      DDD_LINHAS_PADRAO.forEach(code => {
+      const dddsOrdenados = Object.keys(dddTableMap).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+      dddsOrdenados.forEach(code => {
         const d = dddTableMap[code];
         const p1 = d.P1.total > 0 ? (d.P1.dentro / d.P1.total) * 100 : null;
         const p2 = d.P2.total > 0 ? (d.P2.dentro / d.P2.total) * 100 : null;
@@ -1657,7 +1686,6 @@
         tbody.appendChild(tr);
       });
 
-      // Rodapé Total Geral na Tabela
       const tfoot = document.getElementById('slames-tfoot-ddd');
       const p1Tot = totPri.P1.total > 0 ? `${((totPri.P1.dentro / totPri.P1.total) * 100).toFixed(1).replace('.', ',')}%` : '--';
       const p2Tot = totPri.P2.total > 0 ? `${((totPri.P2.dentro / totPri.P2.total) * 100).toFixed(1).replace('.', ',')}%` : '--';
@@ -1681,7 +1709,7 @@
         </tr>
       `;
 
-      // Renderiza Gráfico Evolução SLA Diário (Imagem 2)
+      // Renderiza Gráfico Evolução SLA Diário
       const diasOrdenados = Object.keys(dayMap).sort((a, b) => parseInt(a) - parseInt(b));
       const maxDia = Math.max(30, ...diasOrdenados.map(d => parseInt(d) || 0));
       const labelsDia = [];
@@ -1801,7 +1829,7 @@
         }
       });
 
-      // Renderiza os 4 Gráficos P1, P2, P3 e P4 (Imagem 1)
+      // Renderiza os 4 Gráficos P1, P2, P3 e P4
       const renderPriorityClusterChart = (canvasId, existingInst, priorityKey) => {
         if (existingInst) existingInst.destroy();
         const vals = CLUSTERS.map(c => {
@@ -1810,9 +1838,9 @@
         });
 
         const barColors = vals.map(v => {
-          if (v >= 85) return '#4ade80'; // Verde claro vibrante igual Imagem 1
-          if (v >= 80) return '#fcd34d'; // Amarelo/Ouro igual Imagem 1
-          return '#f87171';              // Vermelho coral igual Imagem 1
+          if (v >= 85) return '#4ade80';
+          if (v >= 80) return '#fcd34d';
+          return '#f87171';
         });
 
         return new Chart(document.getElementById(canvasId).getContext('2d'), {
@@ -1894,7 +1922,6 @@
       const colSLA = sampleKeys.find(k => /sla|%|ating|perc/i.test(k) && !/indicador/i.test(k)) || sampleKeys[2];
       const colStatus = sampleKeys.find(k => /status/i.test(k));
       const colPlanta = sampleKeys.find(k => /planta|rede|empresa/i.test(k));
-      const colDDD = sampleKeys.find(k => /ddd-/i.test(k)) || sampleKeys.find(k => /ddd/i.test(k));
       const colIndicador = sampleKeys.find(k => /indicador/i.test(k));
 
       const dayMap = {};
@@ -1927,8 +1954,8 @@
           if (!matchR) return;
         }
 
-        if (selectedDDDs.size > 0 && colDDD && r[colDDD]) {
-          const dddRow = r[colDDD].toString().trim();
+        const dddRow = getDDDColunaAO(r, sampleKeys);
+        if (selectedDDDs.size > 0 && dddRow) {
           const matchD = [...selectedDDDs].some(d => dddRow === d || dddRow.startsWith(d + '-') || d.startsWith(dddRow + '-'));
           if (!matchD) return;
         }
@@ -2157,7 +2184,7 @@
     }
 
     // =========================================================================
-    // MODAL SLA POR DDD DO DIA CLICADO
+    // MODAL SLA POR DDD DO DIA CLICADO (LENDO DDD DA COLUNA AO)
     // =========================================================================
     function openModalSLADDD(diaLabel, dataCompletaFallback) {
       if (!avaliacaoMesFiltradaAtual || avaliacaoMesFiltradaAtual.length === 0) return;
@@ -2166,7 +2193,6 @@
       const colData = sampleKeys.find(k => /data_encerramento|dt_encerramento|data_enc|encerramento/i.test(k))
                    || sampleKeys.find(k => /data|dia|dt/i.test(k))
                    || sampleKeys[0];
-      const colDDD = sampleKeys.find(k => /ddd-/i.test(k)) || sampleKeys.find(k => /ddd/i.test(k));
       const colStatus = sampleKeys.find(k => /status/i.test(k));
       const colEventos = sampleKeys.find(k => /event|total|qtd|vol|entrante|ta/i.test(k)) || sampleKeys[1];
       const colSLA = sampleKeys.find(k => /sla|%|ating|perc/i.test(k) && !/indicador/i.test(k)) || sampleKeys[2];
@@ -2192,7 +2218,7 @@
 
         if (dStr !== diaLabel) return;
 
-        let dddKey = colDDD && r[colDDD] ? r[colDDD].toString().trim() : '#N/A';
+        let dddKey = getDDDColunaAO(r, sampleKeys) || '#N/A';
         if (dddKey === '' || dddKey.toLowerCase() === 'null' || dddKey.toLowerCase() === 'na') dddKey = '#N/A';
 
         if (!dddStats[dddKey]) {
@@ -3086,7 +3112,6 @@
 
       const sampleKeys = Object.keys(avaliacaoMesRows[0]);
       const colData = sampleKeys.find(k => /data|dia|dt/i.test(k)) || sampleKeys[0];
-      const colDDD = sampleKeys.find(k => /ddd-/i.test(k)) || sampleKeys.find(k => /ddd/i.test(k));
       const colPlanta = sampleKeys.find(k => /planta|rede|empresa/i.test(k));
       const colIndicador = sampleKeys.find(k => /indicador/i.test(k));
       const colStatus = sampleKeys.find(k => /status/i.test(k));
@@ -3109,7 +3134,7 @@
           return;
         }
 
-        const dddKey = colDDD && r[colDDD] ? r[colDDD].toString().trim() : 'Geral';
+        const dddKey = getDDDColunaAO(r, sampleKeys) || 'Geral';
         const dObj = parseDataFlexivel((r[colData] || '').toString());
 
         if (!dddMap[dddKey]) {
@@ -3158,7 +3183,7 @@
 
       const tbody = document.getElementById('d1-tbody-painel');
       tbody.innerHTML = '';
-      const dddsOrdenados = Object.keys(dddMap).sort();
+      const dddsOrdenados = Object.keys(dddMap).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
       if (dddsOrdenados.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">Nenhum evento P1 encontrado para o filtro selecionado.</td></tr>`;
