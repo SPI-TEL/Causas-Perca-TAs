@@ -502,11 +502,11 @@
     </div>
 
     <!-- ======================================================================= -->
-    <!-- ABA 2: SLA MÊS ATUAL (CARDS TOTALIZADORES + TABELA DDD + EVOLUÇÃO + P1..P4) -->
+    <!-- ABA 2: SLA MÊS ATUAL (CARD P1 + TABELA DDD + EVOLUÇÃO P1 + P1..P4)      -->
     <!-- ======================================================================= -->
     <div id="view-tab-sla-mes" class="hidden flex flex-col gap-4">
 
-      <!-- Filtro rápido da Aba SLA Mês Atual (com Filtrar DDD incluindo 19-CAS e 19-PAA) -->
+      <!-- Filtro rápido da Aba SLA Mês Atual -->
       <section class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-4 no-print">
         <div class="flex flex-wrap items-center gap-4">
           <div>
@@ -549,30 +549,30 @@
         </div>
       </section>
 
-      <!-- 1. CARDS TOTALIZANDO O SLA DO MÊS ATUAL -->
+      <!-- 1. CARDS TOTALIZANDO O SLA DO MÊS ATUAL (CARD ESCURO SOMENTE DO P1) -->
       <section class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
         <div class="col-span-2 bg-[#0f172a] text-white p-4 rounded-2xl shadow-md flex flex-col justify-between border border-slate-800">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">SLA Geral Consolidado</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">SLA P1 Consolidado</span>
             <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-white/10 text-slate-200">Meta 85,0%</span>
           </div>
           <div class="mt-2 flex items-baseline justify-between">
             <span class="text-3xl font-black" id="slames-kpi-geral">--%</span>
             <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg" id="slames-kpi-situacao">--</span>
           </div>
-          <p class="text-[10px] text-slate-400 mt-1" id="slames-kpi-planta-lbl">Visão consolidada Aba Avaliação Mês</p>
+          <p class="text-[10px] text-slate-400 mt-1" id="slames-kpi-planta-lbl">Somente indicadores P1 • Aba Avaliação Mês</p>
         </div>
 
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Eventos</span>
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Eventos P1</span>
           <span class="text-2xl font-extrabold text-slate-900 mt-1" id="slames-kpi-eventos">0</span>
-          <span class="text-[10px] text-slate-400">Total encerrados</span>
+          <span class="text-[10px] text-slate-400">Total encerrados P1</span>
         </div>
 
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-          <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Dentro</span>
+          <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Dentro P1</span>
           <span class="text-2xl font-extrabold text-emerald-600 mt-1" id="slames-kpi-dentro">0</span>
-          <span class="text-[10px] text-slate-400">No prazo SLA</span>
+          <span class="text-[10px] text-slate-400">No prazo SLA P1</span>
         </div>
 
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
@@ -636,7 +636,7 @@
         </div>
       </section>
 
-      <!-- 3. GRÁFICO EVOLUÇÃO SLA DIÁRIO DO MÊS -->
+      <!-- 3. GRÁFICO EVOLUÇÃO SLA DIÁRIO DO MÊS (SOMENTE DO P1) -->
       <section class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div class="flex items-center gap-2.5">
@@ -644,14 +644,14 @@
               <i class="fa-solid fa-arrow-trend-up text-sm"></i>
             </div>
             <div>
-              <h3 class="text-sm font-extrabold text-slate-800" id="slames-titulo-evolucao">Evolução SLA (Mês Atual)</h3>
-              <p class="text-[11px] text-slate-400">Volume diário de fechamentos vs. % SLA atingido</p>
+              <h3 class="text-sm font-extrabold text-slate-800" id="slames-titulo-evolucao">Evolução SLA P1 (Mês Atual)</h3>
+              <p class="text-[11px] text-slate-400">Volume diário de fechamentos P1 vs. % SLA P1 atingido</p>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600">
-            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Eventos</span>
-            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-500 inline-block"></span> SLA</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Eventos P1</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-500 inline-block"></span> SLA P1</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Meta 85%</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Alerta 80%</span>
           </div>
@@ -661,7 +661,7 @@
           <canvas id="chart-slames-evolucao"></canvas>
         </div>
         <p class="text-xs text-blue-700 font-medium mt-3">
-          Clique em um dia para abrir o gráfico de SLA por DDD.
+          Clique em um dia para abrir o gráfico de SLA P1 por DDD.
         </p>
       </section>
 
@@ -712,7 +712,7 @@
             <i class="fa-solid fa-chart-simple text-lg text-sky-400"></i>
           </div>
           <div>
-            <h3 class="text-lg font-extrabold text-slate-900" id="modal-ddd-dia-titulo">SLA por DDD — Dia --/--/----</h3>
+            <h3 class="text-lg font-extrabold text-slate-900" id="modal-ddd-dia-titulo">SLA P1 por DDD — Dia --/--/----</h3>
             <p class="text-xs font-medium text-slate-600 mt-0.5" id="modal-ddd-dia-resumo">
               Total: <strong>0</strong> | <span class="text-emerald-600 font-bold">Dentro: 0</span> | <span class="text-rose-600 font-bold">Fora: 0</span> | Geral: <strong>0,0%</strong>
             </p>
@@ -941,7 +941,7 @@
     let taAtualEmEdicao = null;
     let sugestaoSegmentoAtual = '';
 
-    // Estado dos filtros de múltipla seleção (inclui 'slames-ddd' lendo da coluna AO)
+    // Estado dos filtros de múltipla seleção
     const multiFilterState = {
       mes: { options: [], selected: new Set(), defaultAllLabel: 'Todos os Meses' },
       rede: {
@@ -1007,9 +1007,7 @@
       "Sobressalente (Recorrente)"
     ];
 
-    // Helper para extrair o DDD da coluna AO (índice 40) na aba Avaliação Mês
     function getDDDColunaAO(row, sampleKeys) {
-      // Índice 40 = Coluna AO (A=0 ... Z=25, AA=26 ... AO=40)
       if (sampleKeys && sampleKeys[40] && row[sampleKeys[40]] !== undefined) {
         const valAO = row[sampleKeys[40]].toString().trim();
         if (valAO !== '') return valAO;
@@ -1416,7 +1414,7 @@
     }
 
     // =========================================================================
-    // 2B. LÓGICA DA ABA "SLA MÊS ATUAL" (FILTRO DDD DA COLUNA AO -> 19-CAS E 19-PAA)
+    // 2B. LÓGICA DA ABA "SLA MÊS ATUAL" (CARD ESCURO E GRÁFICO DIÁRIO SOMENTE DO P1)
     // =========================================================================
     function populateSlaMesFilters() {
       if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) return;
@@ -1449,7 +1447,6 @@
         selMes.value = [...mesesSet][[...mesesSet].length - 1];
       }
 
-      // Popula o filtro multi-seleção de DDD com valores da coluna AO (19-CAS, 19-PAA, etc.)
       const dddsSorted = [...dddsSet].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
       multiFilterState['slames-ddd'].options = dddsSorted.map(d => ({ value: d, label: d }));
       multiFilterState['slames-ddd'].selected.clear();
@@ -1500,7 +1497,6 @@
         P4: { total: 0, dentro: 0 }
       };
 
-      // Mapa dinâmico por DDD (extraído da coluna AO, separando 19-CAS e 19-PAA)
       const dddTableMap = {};
 
       const CLUSTERS = ['DDD 12/15', 'DDD 14/18', 'DDD 16/17', 'DDD 19 (CAS)', 'DDD 19 (PAA)'];
@@ -1511,7 +1507,8 @@
         CLUSTERS.forEach(c => clusterMap[p][c] = { total: 0, dentro: 0 });
       });
 
-      const dayMap = {};
+      // Mapa diário exclusivo de P1 para o gráfico de evolução diária (Imagem 2)
+      const dayMapP1 = {};
       let refMesAno = '';
       let refMesNum = (new Date().getMonth() + 1).toString().padStart(2, '0');
       let refAnoNum = new Date().getFullYear();
@@ -1533,16 +1530,17 @@
         }
 
         const dddValAO = getDDDColunaAO(r, sampleKeys) || 'Outros';
-
-        // Filtro por DDD da coluna AO (permite filtrar separadamente 19-CAS e 19-PAA)
         if (selectedSlaDDDs.size > 0 && !selectedSlaDDDs.has(dddValAO)) {
           return;
         }
 
-        avaliacaoMesTabRows.push(r);
-
         const pri = classifyPriorityBucket(colIndicador ? r[colIndicador] : 'P1');
         const clusterName = classifyDDDCluster(dddValAO);
+
+        // Guarda apenas linhas P1 para o modal de clique no gráfico diário
+        if (pri === 'P1') {
+          avaliacaoMesTabRows.push(r);
+        }
 
         let ev = 1;
         let dentro = 0;
@@ -1587,32 +1585,33 @@
           clusterMap[pri][clusterName].dentro += dentro;
         }
 
-        if (dObj) {
+        // Gráfico diário alimentado SOMENTE por P1
+        if (dObj && pri === 'P1') {
           const diaLabel = dObj.getDate().toString().padStart(2, '0');
           refMesNum = (dObj.getMonth() + 1).toString().padStart(2, '0');
           refAnoNum = dObj.getFullYear();
           refMesAno = `${MESES_CURTOS[dObj.getMonth()]}/${refAnoNum}`;
 
-          if (!dayMap[diaLabel]) dayMap[diaLabel] = { eventos: 0, dentro: 0 };
-          dayMap[diaLabel].eventos += ev;
-          dayMap[diaLabel].dentro += dentro;
+          if (!dayMapP1[diaLabel]) dayMapP1[diaLabel] = { eventos: 0, dentro: 0 };
+          dayMapP1[diaLabel].eventos += ev;
+          dayMapP1[diaLabel].dentro += dentro;
         }
       });
 
-      // Atualiza Cards Totalizadores
-      const totalGeralEv = Math.round(totPri.P1.total + totPri.P2.total + totPri.P3.total + totPri.P4.total);
-      const totalGeralDentro = Math.round(totPri.P1.dentro + totPri.P2.dentro + totPri.P3.dentro + totPri.P4.dentro);
-      const slaGeralNum = totalGeralEv > 0 ? ((totalGeralDentro / totalGeralEv) * 100) : 0;
+      // Card Escuro Consolidado SOMENTE DO P1 (Imagem 1)
+      const p1EvTotal = Math.round(totPri.P1.total);
+      const p1DentroTotal = Math.round(totPri.P1.dentro);
+      const slaP1ConsolidadoNum = p1EvTotal > 0 ? ((p1DentroTotal / p1EvTotal) * 100) : 0;
 
       const elGeral = document.getElementById('slames-kpi-geral');
-      elGeral.innerText = `${slaGeralNum.toFixed(1).replace('.', ',')}%`;
-      elGeral.className = `text-3xl font-black ${slaGeralNum >= 85 ? 'text-emerald-400' : (slaGeralNum >= 80 ? 'text-amber-400' : 'text-rose-400')}`;
+      elGeral.innerText = `${slaP1ConsolidadoNum.toFixed(1).replace('.', ',')}%`;
+      elGeral.className = `text-3xl font-black ${slaP1ConsolidadoNum >= 85 ? 'text-emerald-400' : (slaP1ConsolidadoNum >= 80 ? 'text-amber-400' : 'text-rose-400')}`;
 
       const elSit = document.getElementById('slames-kpi-situacao');
-      if (slaGeralNum >= 85) {
+      if (slaP1ConsolidadoNum >= 85) {
         elSit.innerText = 'Atingiu meta';
         elSit.className = 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-      } else if (slaGeralNum >= 80) {
+      } else if (slaP1ConsolidadoNum >= 80) {
         elSit.innerText = 'Atenção';
         elSit.className = 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30';
       } else {
@@ -1620,8 +1619,8 @@
         elSit.className = 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30';
       }
 
-      document.getElementById('slames-kpi-eventos').innerText = totalGeralEv;
-      document.getElementById('slames-kpi-dentro').innerText = totalGeralDentro;
+      document.getElementById('slames-kpi-eventos').innerText = p1EvTotal;
+      document.getElementById('slames-kpi-dentro').innerText = p1DentroTotal;
 
       ['P1', 'P2', 'P3', 'P4'].forEach((p, idx) => {
         const num = idx + 1;
@@ -1632,7 +1631,7 @@
         document.getElementById(`slames-kpi-p${num}-vol`).innerText = `${Math.round(totPri[p].total)} eventos`;
       });
 
-      // Renderiza Tabela Consolidada por DDD (com 19-CAS e 19-PAA separados)
+      // Tabela Consolidada por DDD
       const plantaLabelTitle = plantaVal === 'ALL' ? 'MÓVEL & FIXA' : plantaVal.toUpperCase();
       document.getElementById('slames-tabela-titulo').innerText = `${plantaLabelTitle} — SLA P1, P2, P3 e P4 — por DDD`;
 
@@ -1686,12 +1685,16 @@
         tbody.appendChild(tr);
       });
 
+      const totalTabelaEv = Math.round(totPri.P1.total + totPri.P2.total + totPri.P3.total + totPri.P4.total);
+      const totalTabelaDentro = Math.round(totPri.P1.dentro + totPri.P2.dentro + totPri.P3.dentro + totPri.P4.dentro);
+      const slaTabelaGeralNum = totalTabelaEv > 0 ? ((totalTabelaDentro / totalTabelaEv) * 100) : 0;
+
       const tfoot = document.getElementById('slames-tfoot-ddd');
       const p1Tot = totPri.P1.total > 0 ? `${((totPri.P1.dentro / totPri.P1.total) * 100).toFixed(1).replace('.', ',')}%` : '--';
       const p2Tot = totPri.P2.total > 0 ? `${((totPri.P2.dentro / totPri.P2.total) * 100).toFixed(1).replace('.', ',')}%` : '--';
       const p3Tot = totPri.P3.total > 0 ? `${((totPri.P3.dentro / totPri.P3.total) * 100).toFixed(1).replace('.', ',')}%` : '--';
       const p4Tot = totPri.P4.total > 0 ? `${((totPri.P4.dentro / totPri.P4.total) * 100).toFixed(1).replace('.', ',')}%` : '--';
-      const totFora = Math.max(0, totalGeralEv - totalGeralDentro);
+      const totFora = Math.max(0, totalTabelaEv - totalTabelaDentro);
 
       tfoot.innerHTML = `
         <tr>
@@ -1700,17 +1703,17 @@
           <td class="py-2.5 px-3">${p2Tot}</td>
           <td class="py-2.5 px-3">${p3Tot}</td>
           <td class="py-2.5 px-3">${p4Tot}</td>
-          <td class="py-2.5 px-3">${totalGeralEv}</td>
-          <td class="py-2.5 px-3 text-emerald-700">${totalGeralDentro}</td>
+          <td class="py-2.5 px-3">${totalTabelaEv}</td>
+          <td class="py-2.5 px-3 text-emerald-700">${totalTabelaDentro}</td>
           <td class="py-2.5 px-3 text-rose-700">${totFora}</td>
-          <td class="py-2.5 px-3">${slaGeralNum.toFixed(1).replace('.', ',')}%</td>
+          <td class="py-2.5 px-3">${slaTabelaGeralNum.toFixed(1).replace('.', ',')}%</td>
           <td class="py-2.5 px-3">85,0%</td>
-          <td class="py-2.5 px-3">${slaGeralNum >= 85 ? 'Atingiu meta' : (slaGeralNum >= 80 ? 'Atenção' : 'Abaixo da meta')}</td>
+          <td class="py-2.5 px-3">${slaTabelaGeralNum >= 85 ? 'Atingiu meta' : (slaTabelaGeralNum >= 80 ? 'Atenção' : 'Abaixo da meta')}</td>
         </tr>
       `;
 
-      // Renderiza Gráfico Evolução SLA Diário
-      const diasOrdenados = Object.keys(dayMap).sort((a, b) => parseInt(a) - parseInt(b));
+      // Renderiza Gráfico Evolução SLA Diário SOMENTE DO P1 (Imagem 2)
+      const diasOrdenados = Object.keys(dayMapP1).sort((a, b) => parseInt(a) - parseInt(b));
       const maxDia = Math.max(30, ...diasOrdenados.map(d => parseInt(d) || 0));
       const labelsDia = [];
       const dataEvDia = [];
@@ -1720,9 +1723,9 @@
       for (let i = 1; i <= maxDia; i++) {
         const dStr = i.toString().padStart(2, '0');
         labelsDia.push(dStr);
-        if (dayMap[dStr] && dayMap[dStr].eventos > 0) {
-          const ev = Math.round(dayMap[dStr].eventos);
-          const sla = parseFloat(((dayMap[dStr].dentro / dayMap[dStr].eventos) * 100).toFixed(1));
+        if (dayMapP1[dStr] && dayMapP1[dStr].eventos > 0) {
+          const ev = Math.round(dayMapP1[dStr].eventos);
+          const sla = parseFloat(((dayMapP1[dStr].dentro / dayMapP1[dStr].eventos) * 100).toFixed(1));
           dataEvDia.push(ev);
           dataSlaDia.push(sla);
           colorsDia.push(getSLAColor(sla));
@@ -1733,7 +1736,7 @@
         }
       }
 
-      document.getElementById('slames-titulo-evolucao').innerText = `Evolução SLA (${mesVal !== 'ALL' ? mesVal : (refMesAno || 'Mês Atual')})`;
+      document.getElementById('slames-titulo-evolucao').innerText = `Evolução SLA P1 (${mesVal !== 'ALL' ? mesVal : (refMesAno || 'Mês Atual')})`;
 
       const maxEvDia = Math.max(...dataEvDia, 100);
       const ctxEvo = document.getElementById('chart-slames-evolucao').getContext('2d');
@@ -1745,7 +1748,7 @@
           datasets: [
             {
               type: 'line',
-              label: 'SLA',
+              label: 'SLA P1',
               data: dataSlaDia,
               yAxisID: 'ySLA',
               borderColor: '#06b6d4',
@@ -1790,7 +1793,7 @@
             },
             {
               type: 'bar',
-              label: 'Eventos',
+              label: 'Eventos P1',
               data: dataEvDia,
               yAxisID: 'yEventos',
               backgroundColor: '#2563eb',
@@ -1823,7 +1826,7 @@
           plugins: { legend: { display: false } },
           scales: {
             x: { grid: { display: false }, title: { display: true, text: 'Dias do mês', font: { size: 11, weight: 'bold' }, color: '#475569' } },
-            ySLA: { type: 'linear', position: 'left', min: 0, max: 105, ticks: { stepSize: 20, callback: (v) => v <= 100 ? v + '%' : '' }, title: { display: true, text: 'SLA', font: { size: 11, weight: 'bold' }, color: '#64748b' }, grid: { color: '#e2e8f0' } },
+            ySLA: { type: 'linear', position: 'left', min: 0, max: 105, ticks: { stepSize: 20, callback: (v) => v <= 100 ? v + '%' : '' }, title: { display: true, text: 'SLA P1', font: { size: 11, weight: 'bold' }, color: '#64748b' }, grid: { color: '#e2e8f0' } },
             yEventos: { type: 'linear', position: 'right', display: false, min: 0, max: maxEvDia * 2.6 }
           }
         }
@@ -2184,7 +2187,7 @@
     }
 
     // =========================================================================
-    // MODAL SLA POR DDD DO DIA CLICADO (LENDO DDD DA COLUNA AO)
+    // MODAL SLA POR DDD DO DIA CLICADO
     // =========================================================================
     function openModalSLADDD(diaLabel, dataCompletaFallback) {
       if (!avaliacaoMesFiltradaAtual || avaliacaoMesFiltradaAtual.length === 0) return;
@@ -2280,7 +2283,7 @@
 
       const geralPerc = totalDia > 0 ? ((dentroDia / totalDia) * 100).toFixed(1).replace('.', ',') : '0,0';
 
-      document.getElementById('modal-ddd-dia-titulo').innerText = `SLA por DDD — Dia ${dataTitulo}`;
+      document.getElementById('modal-ddd-dia-titulo').innerText = `SLA P1 por DDD — Dia ${dataTitulo}`;
       document.getElementById('modal-ddd-dia-resumo').innerHTML = `
         Total: <strong class="text-slate-900">${Math.round(totalDia)}</strong> | 
         <span class="text-emerald-600 font-bold">Dentro: ${Math.round(dentroDia)}</span> | 
@@ -2298,7 +2301,7 @@
         data: {
           labels: barLabels,
           datasets: [{
-            label: 'SLA (%)',
+            label: 'SLA P1 (%)',
             data: barValues,
             backgroundColor: barColors,
             borderRadius: { topLeft: 6, topRight: 6 },
@@ -2316,7 +2319,7 @@
                 label: (ctx) => {
                   const dddName = barLabels[ctx.dataIndex];
                   const st = dddStats[dddName];
-                  return ` SLA: ${ctx.parsed.y.toFixed(1).replace('.', ',')}% (Dentro: ${Math.round(st.dentro)} / Total: ${Math.round(st.total)})`;
+                  return ` SLA P1: ${ctx.parsed.y.toFixed(1).replace('.', ',')}% (Dentro: ${Math.round(st.dentro)} / Total: ${Math.round(st.total)})`;
                 }
               }
             },
