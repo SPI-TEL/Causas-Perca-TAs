@@ -251,7 +251,6 @@
 
         <!-- Rodapé com Legenda do Dia (esquerda) e Flags (direita) -->
         <div class="flex flex-wrap items-center justify-between gap-3 mt-3 pt-2.5 border-t border-slate-100">
-          <!-- Legenda do dia (igual imagem 1: Dia 01/12: Total: 319 | Dentro: 260 | Fora: 59 | SLA: 81,5%) -->
           <div id="slames-hover-dia-resumo" class="hidden bg-slate-100 border border-slate-200/90 rounded-lg px-3.5 py-1.5 text-xs text-slate-700 font-medium">
           </div>
 
@@ -1723,7 +1722,6 @@
         }
       }
 
-      // Exibe na pílula do rodapé o último dia com dados por padrão (e atualiza no hover)
       if (diasOrdenados.length > 0) {
         const ultimoDia = diasOrdenados[diasOrdenados.length - 1];
         atualizarLegendaDiaSlaMes(ultimoDia, refMesNum);
@@ -3095,7 +3093,7 @@
         });
 
         // =====================================================================
-        // ABA 2: DASHBOARD SLA ATUAL
+        // ABA 2: DASHBOARD SLA ATUAL (TABELA + EVOLUÇÃO P1 + 4 GRÁFICOS P1..P4)
         // =====================================================================
         const wsSla = workbook.addWorksheet('Dashboard SLA Atual', {
           views: [{ showGridLines: true }]
@@ -3136,15 +3134,15 @@
 
         const plantaSel = document.getElementById('slames-filter-planta').value;
         const mesSel = document.getElementById('slames-filter-mes').value;
+        const selectedSlaDDDsExport = multiFilterState['slames-ddd'].selected;
 
         const dddExportMap = {};
         const dayExportP1 = {};
-        const priExportTotals = {
-          P1: { total: 0, dentro: 0 },
-          P2: { total: 0, dentro: 0 },
-          P3: { total: 0, dentro: 0 },
-          P4: { total: 0, dentro: 0 }
-        };
+        const CLUSTERS_EXPORT = ['DDD 12/15', 'DDD 14/18', 'DDD 16/17', 'DDD 19 (CAS)', 'DDD 19 (PAA)'];
+        const clusterExportMap = { P1: {}, P2: {}, P3: {}, P4: {} };
+        ['P1', 'P2', 'P3', 'P4'].forEach(p => {
+          CLUSTERS_EXPORT.forEach(c => clusterExportMap[p][c] = { total: 0, dentro: 0 });
+        });
 
         avaliacaoMesRows.forEach(r => {
           const pR = colPlanta ? (r[colPlanta] || '').toString().trim() : '';
@@ -3156,7 +3154,10 @@
           if (mesSel !== 'ALL' && dObj && NOME_MESES[dObj.getMonth()].toLowerCase() !== mesSel.toLowerCase()) return;
 
           const dddKey = getDDDColunaAO(r, sampleKeys) || 'Outros';
+          if (selectedSlaDDDsExport.size > 0 && !selectedSlaDDDsExport.has(dddKey)) return;
+
           const pri = classifyPriorityBucket(colIndicador ? r[colIndicador] : 'P1');
+          const clusterName = classifyDDDCluster(dddKey);
 
           let ev = 1;
           let dentro = 0;
@@ -3168,9 +3169,6 @@
             const sla = parseFloat((r[colSLA] || '0').toString().replace('%', '').replace(',', '.'));
             dentro = !isNaN(sla) ? (ev * (sla / 100)) : ev;
           }
-
-          priExportTotals[pri].total += ev;
-          priExportTotals[pri].dentro += dentro;
 
           if (!dddExportMap[dddKey]) {
             dddExportMap[dddKey] = {
@@ -3187,6 +3185,11 @@
           dddExportMap[dddKey][pri].dentro += dentro;
           dddExportMap[dddKey].eventos += ev;
           dddExportMap[dddKey].dentro += dentro;
+
+          if (clusterName && clusterExportMap[pri][clusterName]) {
+            clusterExportMap[pri][clusterName].total += ev;
+            clusterExportMap[pri][clusterName].dentro += dentro;
+          }
 
           if (dObj && pri === 'P1') {
             const diaStr = dObj.getDate().toString().padStart(2, '0');
@@ -3249,6 +3252,8 @@
           currentSlaRow++;
         });
 
+        let chartStartRow = currentSlaRow + 1;
+
         const diasP1Keys = Object.keys(dayExportP1).sort((a, b) => parseInt(a) - parseInt(b));
         if (diasP1Keys.length > 0) {
           const imgEvolucaoP1 = await createOffscreenChartImage({
@@ -3286,11 +3291,78 @@
               },
               scales: { y: { min: 0, max: 105 } }
             }
-          }, 1050, 380);
+          }, 1150, 360);
 
           const idImgEvoP1 = workbook.addImage({ base64: imgEvolucaoP1, extension: 'png' });
-          wsSla.addImage(idImgEvoP1, { tl: { col: 1, row: currentSlaRow + 1 }, ext: { width: 880, height: 310 } });
+          wsSla.addImage(idImgEvoP1, { tl: { col: 1, row: chartStartRow }, ext: { width: 1060, height: 290 } });
+          chartStartRow += 16;
         }
+
+        const buildClusterExportImage = async (tituloGrafico, priKey) => {
+          const vals = CLUSTERS_EXPORT.map(c => {
+            const item = clusterExportMap[priKey][c];
+            return item.total > 0 ? parseFloat(((item.dentro / item.total) * 100).toFixed(1)) : 0;
+          });
+          const barColors = vals.map(v => v >= 85 ? '#4ade80' : (v >= 80 ? '#fcd34d' : '#f87171'));
+
+          return await createOffscreenChartImage({
+            data: {
+              labels: CLUSTERS_EXPORT,
+              datasets: [
+                {
+                  type: 'line',
+                  label: 'Meta 85%',
+                  data: CLUSTERS_EXPORT.map(() => 85),
+                  borderColor: '#ef4444',
+                  borderWidth: 2,
+                  borderDash: [5, 5],
+                  pointRadius: 0
+                },
+                {
+                  type: 'bar',
+                  label: 'SLA (%)',
+                  data: vals,
+                  backgroundColor: barColors,
+                  borderRadius: 3,
+                  barPercentage: 0.8
+                }
+              ]
+            },
+            options: {
+              plugins: {
+                title: { display: true, text: tituloGrafico, font: { size: 15, weight: 'bold' }, color: '#0f172a' },
+                legend: { display: false }
+              },
+              scales: {
+                x: {
+                  grid: { color: '#e2e8f0' },
+                  ticks: { color: '#0f172a', font: { weight: 'bold', size: 12 } }
+                },
+                y: {
+                  min: 0,
+                  max: 105,
+                  ticks: { callback: (v) => v <= 100 ? v + '%' : '' },
+                  grid: { color: '#f1f5f9' }
+                }
+              }
+            }
+          }, 680, 340);
+        };
+
+        const imgSlaP1 = await buildClusterExportImage('SLA P1 4 Horas', 'P1');
+        const imgSlaP2 = await buildClusterExportImage('SLA P2 12 Horas', 'P2');
+        const imgSlaP3 = await buildClusterExportImage('SLA P3 24 Horas', 'P3');
+        const imgSlaP4 = await buildClusterExportImage('SLA P4 10 Dias', 'P4');
+
+        const idP1 = workbook.addImage({ base64: imgSlaP1, extension: 'png' });
+        const idP2 = workbook.addImage({ base64: imgSlaP2, extension: 'png' });
+        const idP3 = workbook.addImage({ base64: imgSlaP3, extension: 'png' });
+        const idP4 = workbook.addImage({ base64: imgSlaP4, extension: 'png' });
+
+        wsSla.addImage(idP1, { tl: { col: 1, row: chartStartRow }, ext: { width: 520, height: 260 } });
+        wsSla.addImage(idP2, { tl: { col: 6.2, row: chartStartRow }, ext: { width: 520, height: 260 } });
+        wsSla.addImage(idP3, { tl: { col: 1, row: chartStartRow + 14 }, ext: { width: 520, height: 260 } });
+        wsSla.addImage(idP4, { tl: { col: 6.2, row: chartStartRow + 14 }, ext: { width: 520, height: 260 } });
 
         // =====================================================================
         // ABA 3: BASE ANALÍTICA DETALHADA
