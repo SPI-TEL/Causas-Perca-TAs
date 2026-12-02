@@ -2776,7 +2776,6 @@
       const justificativa = document.getElementById('input-acao-justificativa').value.trim();
       const acao = document.getElementById('input-acao-corretiva').value.trim();
       const fb = document.getElementById('modal-acao-feedback');
-      const btn = document.getElementById('btn-salvar-acao');
 
       if (!segmento) {
         fb.className = "p-2 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200";
@@ -2785,8 +2784,9 @@
         return;
       }
 
-      btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Gravando...`;
+      // 1. Atualiza imediatamente em memória e no cache local (0ms)
+      const taId = taAtualEmEdicao.id;
+      const rowIndex = taAtualEmEdicao.rowIndex;
 
       taAtualEmEdicao.tempoAcionamento = tempoAcionamento;
       taAtualEmEdicao.tempoDeslocamento = tempoDeslocamento;
@@ -2796,7 +2796,7 @@
       taAtualEmEdicao.acaoCorretiva = acao;
       taAtualEmEdicao.status = 'Justificado';
 
-      localStorage.setItem(`ta_acao_${taAtualEmEdicao.id}`, JSON.stringify({
+      localStorage.setItem(`ta_acao_${taId}`, JSON.stringify({
         tempoAcionamento,
         tempoDeslocamento,
         tempoRecuperacao,
@@ -2805,38 +2805,36 @@
         acao
       }));
 
-      try {
-        await fetch(GOOGLE_APPS_SCRIPT_WEBHOOK_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            ta: taAtualEmEdicao.id,
-            rowIndex: taAtualEmEdicao.rowIndex,
-            analise: 'Validado',
-            justificativa: justificativa,
-            segmento: segmento,
-            acao: acao,
-            tempoAcionamento: tempoAcionamento,
-            tempoDeslocamento: tempoDeslocamento,
-            tempoRecuperacao: tempoRecuperacao
-          })
-        });
-        fb.className = "p-2 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
-        fb.innerText = "Dados gravados com sucesso na planilha Google Sheets!";
-      } catch (err) {
-        fb.className = "p-2 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200";
-        fb.innerText = "Salvo localmente. Verifique sua conexão com a internet para sincronizar.";
+      // 2. Dispara o envio para o Google Sheets em segundo plano (sem travar a reunião)
+      fetch(GOOGLE_APPS_SCRIPT_WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          ta: taId,
+          rowIndex: rowIndex,
+          analise: 'Validado',
+          justificativa: justificativa,
+          segmento: segmento,
+          acao: acao,
+          tempoAcionamento: tempoAcionamento,
+          tempoDeslocamento: tempoDeslocamento,
+          tempoRecuperacao: tempoRecuperacao
+        })
+      }).catch(err => console.error("Erro ao sincronizar TA em background:", err));
+
+      // 3. Fecha o modal imediatamente e atualiza apenas os KPIs e a tabela (sem reconstruir todos os gráficos)
+      closeModalAcao();
+      updateKPIs();
+      renderTable();
+
+      // Mostra confirmação rápida no relógio do topo
+      const clockEl = document.getElementById('clock-timestamp');
+      if (clockEl) {
+        clockEl.innerHTML = `<span class="text-emerald-400">TA ${taId} salva!</span>`;
       }
-
-      fb.classList.remove('hidden');
-      btn.disabled = false;
-      btn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Salvar`;
-
-      applyFilters();
-      setTimeout(() => closeModalAcao(), 900);
     }
-
     // =========================================================================
     // 5. EXPORTAÇÃO EXCEL PROFISSIONAL (ExcelJS + FileSaver.js)
     // =========================================================================
