@@ -13,6 +13,9 @@
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
   <!-- PapaParse CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <!-- ExcelJS & FileSaver.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   
@@ -72,8 +75,8 @@
         <button onclick="window.print()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-medium border border-slate-700 flex items-center gap-1.5 transition">
           <i class="fa-solid fa-print"></i> PDF
         </button>
-        <button onclick="exportCSV()" class="px-3 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-file-excel"></i> Exportar
+        <button id="btn-export-excel" onclick="exportExcelWorkbook()" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-file-excel"></i> Exportar Excel
         </button>
       </div>
     </header>
@@ -634,7 +637,7 @@
         </div>
       </section>
 
-      <!-- 3. GRÁFICO EVOLUÇÃO SLA DIÁRIO DO MÊS (DUAS LINHAS IGUAL FOTO 1 + FLAGS SLA DIÁRIO & ACUMULATIVO) -->
+      <!-- 3. GRÁFICO EVOLUÇÃO SLA DIÁRIO DO MÊS (DUAS LINHAS + FLAGS SLA DIÁRIO & ACUMULATIVO) -->
       <section class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div class="flex items-center gap-2.5">
@@ -656,12 +659,10 @@
           </div>
         </div>
 
-        <!-- Container do gráfico que expande quando o acumulativo é marcado -->
         <div id="wrapper-chart-slames-evolucao" class="h-80 relative w-full cursor-pointer transition-all duration-300">
           <canvas id="chart-slames-evolucao"></canvas>
         </div>
 
-        <!-- Rodapé com Flags: SLA Diário e Visualizar acumulativo -->
         <div class="flex flex-wrap items-center justify-end gap-3 mt-3 pt-2.5 border-t border-slate-100 no-print">
           <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 transition">
             <input type="checkbox" id="chk-visualizar-sla-diario" checked onchange="renderSLADashboardTab()" class="rounded text-sky-600 focus:ring-sky-500 w-3.5 h-3.5">
@@ -1424,7 +1425,7 @@
     }
 
     // =========================================================================
-    // 2B. LÓGICA DA ABA "SLA MÊS ATUAL" (DUAS LINHAS IGUAL FOTO 1 + FLAGS)
+    // 2B. LÓGICA DA ABA "SLA MÊS ATUAL"
     // =========================================================================
     function populateSlaMesFilters() {
       if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) return;
@@ -1760,7 +1761,6 @@
 
       document.getElementById('slames-titulo-evolucao').innerText = `Evolução SLA P1 (${mesVal !== 'ALL' ? mesVal : (refMesAno || 'Mês Atual')})`;
 
-      // Estado dos dois flags: SLA Diário e Visualizar acumulativo
       const mostrarDiario = document.getElementById('chk-visualizar-sla-diario').checked;
       const mostrarAcum = document.getElementById('chk-visualizar-acumulativo').checked;
 
@@ -1769,7 +1769,6 @@
       if (legDia) legDia.style.display = mostrarDiario ? 'flex' : 'none';
       if (legAcum) legAcum.style.display = mostrarAcum ? 'flex' : 'none';
 
-      // Quando acumulativo está marcado, aumenta a altura do container para exibir as duas linhas separadas (Foto 1)
       const wrapperChart = document.getElementById('wrapper-chart-slames-evolucao');
       if (wrapperChart) {
         wrapperChart.className = mostrarAcum
@@ -1781,8 +1780,6 @@
       const ctxEvo = document.getElementById('chart-slames-evolucao').getContext('2d');
       if (chartSlamesEvolucaoInst) chartSlamesEvolucaoInst.destroy();
 
-      // Eixo principal (ySLA) desce quando mostrarAcum = true (max: 165 em vez de 105)
-      // Eixo superior (yAcum) fica na faixa de cima (min: -120, max: 112) criando duas faixas visuais limpas como na Foto 1
       const datasetsEvolucao = [
         {
           type: 'line',
@@ -1856,7 +1853,6 @@
         }
       ];
 
-      // Adiciona as séries da faixa superior (SLA Acumulativo + Meta 85% + Alerta 80% superiores) quando o flag estiver marcado
       if (mostrarAcum) {
         datasetsEvolucao.push(
           {
@@ -3144,23 +3140,564 @@
       setTimeout(() => closeModalAcao(), 900);
     }
 
-    function exportCSV() {
-      let csv = "TA;DataFechamento;Site;DDD;Municipio;TipoRede;TempoPerdaMin;Segmento;Justificativa;Acao;TempoAcionamento;TempoDeslocamento;TempoRecuperacao;Status\n";
-      filteredData.forEach(r => {
-        csv += `${r.id};${r.dataFechamento};"${r.site}";"${r.ddd}";"${r.municipio}";"${r.tipoRede}";${r.tempoMin};"${r.causa}";"${(r.justificativa || '').replace(/"/g, '""')}";"${(r.acaoCorretiva || '').replace(/"/g, '""')}";"${r.tempoAcionamento}";"${r.tempoDeslocamento}";"${r.tempoRecuperacao}";"${r.status}"\n`;
+    // =========================================================================
+    // 5. EXPORTAÇÃO EXCEL PROFISSIONAL (ExcelJS + FileSaver.js)
+    //    Abas: Dashboard Causa Perda, Dashboard SLA Atual, Base Analítica Detalhada, Análise Mensal
+    // =========================================================================
+    function createOffscreenChartImage(chartConfig, width = 950, height = 420) {
+      return new Promise((resolve) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        canvas.style.position = 'fixed';
+        canvas.style.left = '-9999px';
+        canvas.style.top = '-9999px';
+        document.body.appendChild(canvas);
+
+        const ctx = canvas.getContext('2d');
+        const whiteBgPlugin = {
+          id: 'customCanvasBackgroundColor',
+          beforeDraw: (chart) => {
+            const { ctx: c } = chart;
+            c.save();
+            c.globalCompositeOperation = 'destination-over';
+            c.fillStyle = '#ffffff';
+            c.fillRect(0, 0, chart.width, chart.height);
+            c.restore();
+          }
+        };
+
+        const cfg = JSON.parse(JSON.stringify(chartConfig));
+        cfg.options = cfg.options || {};
+        cfg.options.responsive = false;
+        cfg.options.animation = false;
+        cfg.plugins = [whiteBgPlugin];
+
+        const tempChart = new Chart(ctx, cfg);
+        setTimeout(() => {
+          const base64 = canvas.toDataURL('image/png', 1.0);
+          tempChart.destroy();
+          document.body.removeChild(canvas);
+          resolve(base64);
+        }, 120);
       });
-      const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", `Base_TAs_SLA_${new Date().toISOString().slice(0,10)}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+    }
+
+    async function exportExcelWorkbook() {
+      const btn = document.getElementById('btn-export-excel');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Gerando Excel...`;
+
+      try {
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = 'Portal Gerencial SLA - Vivo';
+        workbook.created = new Date();
+
+        // =====================================================================
+        // ABA 1: DASHBOARD CAUSA PERDA
+        // =====================================================================
+        const wsCausa = workbook.addWorksheet('Dashboard Causa Perda', {
+          views: [{ showGridLines: true }]
+        });
+
+        wsCausa.columns = [
+          { width: 4 },
+          { width: 26 },
+          { width: 18 },
+          { width: 18 },
+          { width: 18 },
+          { width: 18 },
+          { width: 18 },
+          { width: 18 },
+          { width: 22 }
+        ];
+
+        wsCausa.mergeCells('B2:I2');
+        const titleCausa = wsCausa.getCell('B2');
+        titleCausa.value = 'DASHBOARD GERENCIAL — ANÁLISE DE CAUSAS DE PERDA DE SLA';
+        titleCausa.font = { name: 'Calibri', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
+        titleCausa.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+        titleCausa.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+        wsCausa.getRow(2).height = 32;
+
+        wsCausa.mergeCells('B3:I3');
+        const subCausa = wsCausa.getCell('B3');
+        subCausa.value = `Gerado em ${new Date().toLocaleString('pt-BR')} • Total de registros filtrados: ${filteredData.length}`;
+        subCausa.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF475569' } };
+        subCausa.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+        subCausa.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+        wsCausa.getRow(3).height = 20;
+
+        const totalTAs = filteredData.length;
+        const totalTempo = filteredData.reduce((acc, c) => acc + c.tempoMin, 0);
+        const mediaTempo = totalTAs > 0 ? Math.round(totalTempo / totalTAs) : 0;
+        const sortedMax = [...filteredData].sort((a, b) => b.tempoMin - a.tempoMin);
+        const maxSiteStr = sortedMax.length > 0 ? `${sortedMax[0].site} (${sortedMax[0].tempoMin}m)` : '--';
+        const lt30Count = filteredData.filter(d => d.tempoMin < 30).length;
+        const justCount = filteredData.filter(d => d.status === 'Justificado').length;
+        const pendCount = totalTAs - justCount;
+
+        const kpisCausa = [
+          { col: 'B', label: 'TOTAL TAs FORA SLA', val: totalTAs, color: 'FFE11D48' },
+          { col: 'C', label: 'MÉDIA ATRASO (MIN)', val: `${mediaTempo} min`, color: 'FFD97706' },
+          { col: 'D', label: 'MAIOR PERDA (SITE)', val: maxSiteStr, color: 'FFBE123C' },
+          { col: 'E', label: 'PERDA < 30 MIN', val: `${lt30Count} (${totalTAs > 0 ? ((lt30Count / totalTAs) * 100).toFixed(1) : 0}%)`, color: 'FF0284C7' },
+          { col: 'F', label: 'ANALISADOS', val: `${justCount} (${totalTAs > 0 ? ((justCount / totalTAs) * 100).toFixed(1) : 0}%)`, color: 'FF059669' },
+          { col: 'G', label: 'PENDENTES', val: `${pendCount} (${totalTAs > 0 ? ((pendCount / totalTAs) * 100).toFixed(1) : 0}%)`, color: 'FFDC2626' }
+        ];
+
+        wsCausa.getRow(5).height = 20;
+        wsCausa.getRow(6).height = 28;
+        kpisCausa.forEach(k => {
+          const cLbl = wsCausa.getCell(`${k.col}5`);
+          cLbl.value = k.label;
+          cLbl.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FF64748B' } };
+          cLbl.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+          cLbl.alignment = { horizontal: 'center', vertical: 'middle' };
+          cLbl.border = { top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
+
+          const cVal = wsCausa.getCell(`${k.col}6`);
+          cVal.value = k.val;
+          cVal.font = { name: 'Calibri', size: 13, bold: true, color: { argb: k.color } };
+          cVal.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+          cVal.alignment = { horizontal: 'center', vertical: 'middle' };
+          cVal.border = { bottom: { style: 'medium', color: { argb: k.color } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
+        });
+
+        const causaCounts = {};
+        filteredData.forEach(d => {
+          const k = d.causa || 'Não Informado';
+          causaCounts[k] = (causaCounts[k] || 0) + 1;
+        });
+        const sortedCausas = Object.entries(causaCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+
+        const dddCounts = {};
+        filteredData.forEach(d => dddCounts[d.ddd] = (dddCounts[d.ddd] || 0) + 1);
+        const sortedDDDs = Object.entries(dddCounts).sort((a, b) => b[1] - a[1]);
+
+        const semCounts = {};
+        filteredData.forEach(d => semCounts[d.semana] = (semCounts[d.semana] || 0) + 1);
+
+        const movelCount = filteredData.filter(d => d.tipoRede === 'Móvel').length;
+        const fixaCount = filteredData.filter(d => d.tipoRede === 'Fixa').length;
+
+        const imgTopCausas = await createOffscreenChartImage({
+          type: 'bar',
+          data: {
+            labels: sortedCausas.map(c => c[0]),
+            datasets: [{
+              label: 'TAs Fora SLA',
+              data: sortedCausas.map(c => c[1]),
+              backgroundColor: '#e11d48',
+              borderRadius: 5
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            plugins: {
+              title: { display: true, text: 'TOP 10 PRINCIPAIS CAUSAS DA PERDA DE SLA', font: { size: 14, weight: 'bold' }, color: '#0f172a' },
+              legend: { display: false }
+            },
+            scales: { x: { beginAtZero: true } }
+          }
+        }, 900, 400);
+
+        const imgDDD = await createOffscreenChartImage({
+          type: 'bar',
+          data: {
+            labels: sortedDDDs.map(d => d[0]),
+            datasets: [{
+              label: 'Ocorrências por DDD',
+              data: sortedDDDs.map(d => d[1]),
+              backgroundColor: sortedDDDs.map((_, idx) => idx < 2 ? '#e11d48' : '#0284c7'),
+              borderRadius: 5
+            }]
+          },
+          options: {
+            plugins: {
+              title: { display: true, text: 'OCORRÊNCIAS POR DDD', font: { size: 14, weight: 'bold' }, color: '#0f172a' },
+              legend: { display: false }
+            },
+            scales: { y: { beginAtZero: true } }
+          }
+        }, 900, 380);
+
+        const imgSemanal = await createOffscreenChartImage({
+          type: 'bar',
+          data: {
+            labels: Object.keys(semCounts),
+            datasets: [{
+              label: 'TAs por Semana',
+              data: Object.values(semCounts),
+              backgroundColor: '#0284c7',
+              borderRadius: 5
+            }]
+          },
+          options: {
+            plugins: {
+              title: { display: true, text: 'EVOLUÇÃO SEMANAL DE ESTOURO DE SLA', font: { size: 14, weight: 'bold' }, color: '#0f172a' },
+              legend: { display: false }
+            },
+            scales: { y: { beginAtZero: true } }
+          }
+        }, 900, 380);
+
+        const imgRede = await createOffscreenChartImage({
+          type: 'doughnut',
+          data: {
+            labels: [`Fixa (${fixaCount})`, `Móvel (${movelCount})`],
+            datasets: [{
+              data: [fixaCount, movelCount],
+              backgroundColor: ['#0284c7', '#8b5cf6']
+            }]
+          },
+          options: {
+            plugins: {
+              title: { display: true, text: 'DISTRIBUIÇÃO POR TIPO DE REDE', font: { size: 14, weight: 'bold' }, color: '#0f172a' },
+              legend: { position: 'bottom' }
+            }
+          }
+        }, 750, 380);
+
+        const idImgCausas = workbook.addImage({ base64: imgTopCausas, extension: 'png' });
+        const idImgDDD = workbook.addImage({ base64: imgDDD, extension: 'png' });
+        const idImgSem = workbook.addImage({ base64: imgSemanal, extension: 'png' });
+        const idImgRede = workbook.addImage({ base64: imgRede, extension: 'png' });
+
+        wsCausa.addImage(idImgCausas, { tl: { col: 1, row: 7 }, ext: { width: 560, height: 260 } });
+        wsCausa.addImage(idImgRede, { tl: { col: 5.3, row: 7 }, ext: { width: 440, height: 260 } });
+        wsCausa.addImage(idImgDDD, { tl: { col: 1, row: 21 }, ext: { width: 560, height: 250 } });
+        wsCausa.addImage(idImgSem, { tl: { col: 5.3, row: 21 }, ext: { width: 440, height: 250 } });
+
+        wsCausa.getCell('B36').value = 'RANKING CONSOLIDADO DE CAUSAS DA PERDA';
+        wsCausa.getCell('B36').font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF0F172A' } };
+
+        const headerCausaRow = wsCausa.getRow(37);
+        headerCausaRow.values = ['', 'Posição', 'Segmento / Causa Raiz', 'Qtd TAs', '% Participação'];
+        headerCausaRow.eachCell((cell, colNumber) => {
+          if (colNumber >= 2) {
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+            cell.alignment = { horizontal: colNumber === 3 ? 'left' : 'center', vertical: 'middle' };
+          }
+        });
+
+        sortedCausas.forEach(([causaNome, qtd], idx) => {
+          const r = wsCausa.getRow(38 + idx);
+          const perc = totalTAs > 0 ? ((qtd / totalTAs) * 100).toFixed(1) + '%' : '0,0%';
+          r.values = ['', `${idx + 1}º`, causaNome, qtd, perc];
+          r.eachCell((cell, colNumber) => {
+            if (colNumber >= 2) {
+              cell.font = { name: 'Calibri', size: 10, bold: colNumber === 4 };
+              cell.alignment = { horizontal: colNumber === 3 ? 'left' : 'center', vertical: 'middle' };
+              cell.border = { bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
+            }
+          });
+        });
+
+        // =====================================================================
+        // ABA 2: DASHBOARD SLA ATUAL
+        // =====================================================================
+        const wsSla = workbook.addWorksheet('Dashboard SLA Atual', {
+          views: [{ showGridLines: true }]
+        });
+
+        wsSla.columns = [
+          { width: 4 },
+          { width: 16 },
+          { width: 13 },
+          { width: 13 },
+          { width: 13 },
+          { width: 13 },
+          { width: 13 },
+          { width: 13 },
+          { width: 13 },
+          { width: 14 },
+          { width: 12 },
+          { width: 18 }
+        ];
+
+        wsSla.mergeCells('B2:L2');
+        const titleSla = wsSla.getCell('B2');
+        titleSla.value = 'DASHBOARD SLA MÊS ATUAL — INDICADORES P1, P2, P3 E P4 POR DDD';
+        titleSla.font = { name: 'Calibri', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
+        titleSla.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF083358' } };
+        titleSla.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+        wsSla.getRow(2).height = 32;
+
+        const sampleKeys = avaliacaoMesRows.length > 0 ? Object.keys(avaliacaoMesRows[0]) : [];
+        const colData = sampleKeys.find(k => /data_encerramento|dt_encerramento|data_enc|encerramento/i.test(k))
+                     || sampleKeys.find(k => /data|dia|dt/i.test(k))
+                     || sampleKeys[0];
+        const colPlanta = sampleKeys.find(k => /planta|rede|empresa/i.test(k));
+        const colIndicador = sampleKeys.find(k => /indicador/i.test(k));
+        const colStatus = sampleKeys.find(k => /status/i.test(k));
+        const colEventos = sampleKeys.find(k => /event|total|qtd|vol|entrante|ta/i.test(k)) || sampleKeys[1];
+        const colSLA = sampleKeys.find(k => /sla|%|ating|perc/i.test(k) && !/indicador/i.test(k)) || sampleKeys[2];
+
+        const plantaSel = document.getElementById('slames-filter-planta').value;
+        const mesSel = document.getElementById('slames-filter-mes').value;
+
+        const dddExportMap = {};
+        const dayExportP1 = {};
+        const priExportTotals = {
+          P1: { total: 0, dentro: 0 },
+          P2: { total: 0, dentro: 0 },
+          P3: { total: 0, dentro: 0 },
+          P4: { total: 0, dentro: 0 }
+        };
+
+        avaliacaoMesRows.forEach(r => {
+          const pR = colPlanta ? (r[colPlanta] || '').toString().trim() : '';
+          if (plantaSel !== 'ALL' && pR) {
+            if (plantaSel === 'Móvel' && !/m[oó]vel/i.test(pR)) return;
+            if (plantaSel === 'Fixa' && !/fixa/i.test(pR)) return;
+          }
+          const dObj = parseDataFlexivel((r[colData] || '').toString());
+          if (mesSel !== 'ALL' && dObj && NOME_MESES[dObj.getMonth()].toLowerCase() !== mesSel.toLowerCase()) return;
+
+          const dddKey = getDDDColunaAO(r, sampleKeys) || 'Outros';
+          const pri = classifyPriorityBucket(colIndicador ? r[colIndicador] : 'P1');
+
+          let ev = 1;
+          let dentro = 0;
+          if (colStatus) {
+            const st = (r[colStatus] || '').toLowerCase();
+            dentro = (st.includes('dentro') || st.includes('ok') || st.includes('prazo')) ? 1 : 0;
+          } else {
+            ev = parseFloat((r[colEventos] || '1').toString().replace(',', '.')) || 1;
+            const sla = parseFloat((r[colSLA] || '0').toString().replace('%', '').replace(',', '.'));
+            dentro = !isNaN(sla) ? (ev * (sla / 100)) : ev;
+          }
+
+          priExportTotals[pri].total += ev;
+          priExportTotals[pri].dentro += dentro;
+
+          if (!dddExportMap[dddKey]) {
+            dddExportMap[dddKey] = {
+              label: /^\d+$/.test(dddKey) ? `DDD ${dddKey}` : dddKey,
+              P1: { total: 0, dentro: 0 },
+              P2: { total: 0, dentro: 0 },
+              P3: { total: 0, dentro: 0 },
+              P4: { total: 0, dentro: 0 },
+              eventos: 0,
+              dentro: 0
+            };
+          }
+          dddExportMap[dddKey][pri].total += ev;
+          dddExportMap[dddKey][pri].dentro += dentro;
+          dddExportMap[dddKey].eventos += ev;
+          dddExportMap[dddKey].dentro += dentro;
+
+          if (dObj && pri === 'P1') {
+            const diaStr = dObj.getDate().toString().padStart(2, '0');
+            if (!dayExportP1[diaStr]) dayExportP1[diaStr] = { eventos: 0, dentro: 0 };
+            dayExportP1[diaStr].eventos += ev;
+            dayExportP1[diaStr].dentro += dentro;
+          }
+        });
+
+        const slaHeaderRow = wsSla.getRow(4);
+        slaHeaderRow.height = 24;
+        slaHeaderRow.values = ['', 'DDD', 'P1 4h', 'P2 12h', 'P3 24h', 'P4 10d', 'EVENTOS', 'DENTRO', 'FORA', 'SLA GERAL', 'META', 'SITUAÇÃO'];
+        slaHeaderRow.eachCell((cell, colNumber) => {
+          if (colNumber >= 2) {
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B4A80' } };
+            cell.alignment = { horizontal: colNumber === 2 ? 'left' : 'center', vertical: 'middle' };
+          }
+        });
+
+        const getExcelFillForSLA = (val) => {
+          if (val === null) return 'FFF8FAFC';
+          if (val >= 85) return 'FFDCFCE7';
+          if (val >= 80) return 'FFFEF3C7';
+          return 'FFFEE2E2';
+        };
+
+        const dddKeysSorted = Object.keys(dddExportMap).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        let currentSlaRow = 5;
+
+        dddKeysSorted.forEach(k => {
+          const item = dddExportMap[k];
+          const p1 = item.P1.total > 0 ? (item.P1.dentro / item.P1.total) * 100 : null;
+          const p2 = item.P2.total > 0 ? (item.P2.dentro / item.P2.total) * 100 : null;
+          const p3 = item.P3.total > 0 ? (item.P3.dentro / item.P3.total) * 100 : null;
+          const p4 = item.P4.total > 0 ? (item.P4.dentro / item.P4.total) * 100 : null;
+          const geral = item.eventos > 0 ? (item.dentro / item.eventos) * 100 : 0;
+          const fora = Math.max(0, Math.round(item.eventos) - Math.round(item.dentro));
+          const sit = geral >= 85 ? 'Atingiu meta' : (geral >= 80 ? 'Atenção' : 'Abaixo da meta');
+
+          const fmt = (v) => v !== null ? `${v.toFixed(1).replace('.', ',')}%` : '--';
+
+          const row = wsSla.getRow(currentSlaRow);
+          row.height = 20;
+          row.values = ['', item.label, fmt(p1), fmt(p2), fmt(p3), fmt(p4), Math.round(item.eventos), Math.round(item.dentro), fora, fmt(geral), '85,0%', sit];
+
+          row.eachCell((cell, colNum) => {
+            if (colNum >= 2) {
+              cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+              cell.alignment = { horizontal: colNum === 2 ? 'left' : 'center', vertical: 'middle' };
+              cell.border = { bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
+
+              if (colNum === 3) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLA(p1) } };
+              if (colNum === 4) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLA(p2) } };
+              if (colNum === 5) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLA(p3) } };
+              if (colNum === 6) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLA(p4) } };
+              if (colNum === 10 || colNum === 12) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLA(geral) } };
+            }
+          });
+          currentSlaRow++;
+        });
+
+        const diasP1Keys = Object.keys(dayExportP1).sort((a, b) => parseInt(a) - parseInt(b));
+        if (diasP1Keys.length > 0) {
+          const imgEvolucaoP1 = await createOffscreenChartImage({
+            type: 'line',
+            data: {
+              labels: diasP1Keys,
+              datasets: [
+                {
+                  label: 'SLA P1 Diário (%)',
+                  data: diasP1Keys.map(d => parseFloat(((dayExportP1[d].dentro / dayExportP1[d].eventos) * 100).toFixed(1))),
+                  borderColor: '#06b6d4',
+                  backgroundColor: 'rgba(6, 182, 212, 0.12)',
+                  fill: true,
+                  borderWidth: 2.5,
+                  pointRadius: 5,
+                  pointBackgroundColor: diasP1Keys.map(d => {
+                    const v = (dayExportP1[d].dentro / dayExportP1[d].eventos) * 100;
+                    return v < 80 ? '#ef4444' : (v < 85 ? '#f59e0b' : '#10b981');
+                  })
+                },
+                {
+                  label: 'Meta 85%',
+                  data: diasP1Keys.map(() => 85),
+                  borderColor: '#10b981',
+                  borderDash: [5, 5],
+                  borderWidth: 1.5,
+                  pointRadius: 0
+                }
+              ]
+            },
+            options: {
+              plugins: {
+                title: { display: true, text: `EVOLUÇÃO DIÁRIA SLA P1 (${plantaSel === 'ALL' ? 'Móvel & Fixa' : plantaSel})`, font: { size: 14, weight: 'bold' }, color: '#0f172a' },
+                legend: { position: 'top' }
+              },
+              scales: { y: { min: 0, max: 105 } }
+            }
+          }, 1050, 380);
+
+          const idImgEvoP1 = workbook.addImage({ base64: imgEvolucaoP1, extension: 'png' });
+          wsSla.addImage(idImgEvoP1, { tl: { col: 1, row: currentSlaRow + 1 }, ext: { width: 880, height: 310 } });
+        }
+
+        // =====================================================================
+        // ABA 3: BASE ANALÍTICA DETALHADA
+        // =====================================================================
+        const wsBase = workbook.addWorksheet('Base Analítica Detalhada', {
+          views: [{ state: 'frozen', ySplit: 1 }]
+        });
+
+        wsBase.columns = [
+          { header: 'TA / Evento', key: 'id', width: 16 },
+          { header: 'Data Abertura', key: 'data', width: 15 },
+          { header: 'Data Fechamento', key: 'dataFechamento', width: 16 },
+          { header: 'Site', key: 'site', width: 14 },
+          { header: 'DDD', key: 'ddd', width: 12 },
+          { header: 'Município', key: 'municipio', width: 22 },
+          { header: 'Tipo Rede', key: 'tipoRede', width: 12 },
+          { header: 'Tipo Alarme', key: 'tipoAlarme', width: 26 },
+          { header: 'Coordenador', key: 'coordenador', width: 22 },
+          { header: 'Tempo Perda (min)', key: 'tempoMin', width: 18 },
+          { header: 'Tempo Acionamento', key: 'tempoAcionamento', width: 18 },
+          { header: 'Tempo Deslocamento', key: 'tempoDeslocamento', width: 19 },
+          { header: 'Tempo Recuperação', key: 'tempoRecuperacao', width: 19 },
+          { header: 'Segmento', key: 'causa', width: 28 },
+          { header: 'Justificativa da Perda', key: 'justificativa', width: 42 },
+          { header: 'Ação Corretiva / Preventiva', key: 'acaoCorretiva', width: 42 },
+          { header: 'Status Análise', key: 'status', width: 16 }
+        ];
+
+        const baseHeader = wsBase.getRow(1);
+        baseHeader.height = 24;
+        baseHeader.eachCell(cell => {
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        });
+
+        wsBase.autoFilter = 'A1:Q1';
+
+        filteredData.forEach(item => {
+          const r = wsBase.addRow(item);
+          r.eachCell((cell, colNumber) => {
+            cell.font = { name: 'Calibri', size: 10 };
+            cell.border = { bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
+            if (colNumber === 17) {
+              const isJust = item.status === 'Justificado';
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: isJust ? 'FFDCFCE7' : 'FFFEE2E2' } };
+              cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: isJust ? 'FF166534' : 'FF991B1B' } };
+              cell.alignment = { horizontal: 'center' };
+            }
+          });
+        });
+
+        // =====================================================================
+        // ABA 4: ANÁLISE MENSAL (BASE COMPLETA UTILIZADA NO SLA ATUAL)
+        // =====================================================================
+        const wsAnaliseMensal = workbook.addWorksheet('Análise Mensal', {
+          views: [{ state: 'frozen', ySplit: 1 }]
+        });
+
+        if (avaliacaoMesRows && avaliacaoMesRows.length > 0) {
+          const mensalHeaders = Object.keys(avaliacaoMesRows[0]);
+          wsAnaliseMensal.columns = mensalHeaders.map(h => ({
+            header: h,
+            key: h,
+            width: Math.max(16, Math.min(34, h.length + 6))
+          }));
+
+          const headerMensalRow = wsAnaliseMensal.getRow(1);
+          headerMensalRow.height = 24;
+          headerMensalRow.eachCell(cell => {
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF083358' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+          });
+
+          const lastColLetter = wsAnaliseMensal.getColumn(mensalHeaders.length).letter;
+          wsAnaliseMensal.autoFilter = `A1:${lastColLetter}1`;
+
+          avaliacaoMesRows.forEach(rowObj => {
+            const addedRow = wsAnaliseMensal.addRow(rowObj);
+            addedRow.eachCell(cell => {
+              cell.font = { name: 'Calibri', size: 10 };
+              cell.border = { bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
+            });
+          });
+        } else {
+          wsAnaliseMensal.getCell('A1').value = 'Sem dados carregados da aba Avaliação Mês.';
+        }
+
+        // Salva o arquivo .xlsx com FileSaver.js
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        saveAs(blob, `Relatorio_Gerencial_SLA_${new Date().toISOString().slice(0, 10)}.xlsx`);
+
+      } catch (err) {
+        console.error('Erro ao gerar Excel:', err);
+        alert('Ocorreu um erro ao gerar a planilha Excel. Verifique o console para detalhes.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
     }
 
     // =========================================================================
-    // 5. MODAL ANÁLISE EVOLUÇÃO D-1
+    // 6. MODAL ANÁLISE EVOLUÇÃO D-1
     // =========================================================================
     function onD1PlantaChange() {
       const selPlanta = document.getElementById('d1-filter-planta').value;
