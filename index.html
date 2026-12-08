@@ -91,7 +91,7 @@
     </nav>
 
     <!-- ======================================================================= -->
-    <!-- ABA 1 (PADRÃO): SLA MÊS ATUAL (CARD P1 + TABELA DDD + EVOLUÇÃO P1 + P1..P4) -->
+    <!-- ABA 1 (PADRÃO): SLA MÊS ATUAL                                           -->
     <!-- ======================================================================= -->
     <div id="view-tab-sla-mes" class="flex flex-col gap-4">
 
@@ -125,21 +125,21 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
           <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Meta ≥ 85,0%
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> P1 ≥ 85% | P2..P4 &gt; 75%
           </span>
           <span class="inline-flex items-center gap-1.5 font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Atenção 80,0%–84,9%
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> P1 80–84,9% | P2..P4 70–75%
           </span>
           <span class="inline-flex items-center gap-1.5 font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
-            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Abaixo &lt; 80,0%
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> P1 &lt; 80% | P2..P4 &lt; 70%
           </span>
         </div>
       </section>
 
-      <!-- 1. CARDS TOTALIZANDO O SLA DO MÊS ATUAL -->
-      <section class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
+      <!-- 1. CARDS TOTALIZANDO O SLA DO MÊS ATUAL (INCLUINDO CARD FORA P1) -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-3">
         <div class="col-span-2 bg-[#0f172a] text-white p-4 rounded-2xl shadow-md flex flex-col justify-between border border-slate-800">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">SLA P1 Consolidado</span>
@@ -162,6 +162,13 @@
           <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Dentro P1</span>
           <span class="text-2xl font-extrabold text-emerald-600 mt-1" id="slames-kpi-dentro">0</span>
           <span class="text-[10px] text-slate-400">No prazo SLA P1</span>
+        </div>
+
+        <!-- NOVO CARD: FORA P1 (MODELO IGUAL AO DENTRO P1) -->
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+          <span class="text-[10px] font-bold text-rose-600 uppercase tracking-wider">Fora P1</span>
+          <span class="text-2xl font-extrabold text-rose-600 mt-1" id="slames-kpi-fora">0</span>
+          <span class="text-[10px] text-slate-400">Fora do prazo SLA P1</span>
         </div>
 
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
@@ -189,7 +196,86 @@
         </div>
       </section>
 
-      <!-- 2. CARD TABELA CONSOLIDADA POR DDD -->
+      <!-- 2. GRÁFICO EVOLUÇÃO SLA DIÁRIO DO MÊS (ABAIXO DOS CARDS TOTAIS) -->
+      <section class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="bg-blue-600 text-white p-2 rounded-lg shadow-sm">
+              <i class="fa-solid fa-arrow-trend-up text-sm"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-800" id="slames-titulo-evolucao">Evolução SLA P1 (Mês Atual)</h3>
+              <p class="text-[11px] text-slate-400">Volume diário (Dentro vs. Fora do prazo) vs. % SLA P1 atingido</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Dentro P1</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-600 inline-block"></span> Fora P1</span>
+            <span id="legend-slames-dia" class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-500 inline-block"></span> SLA Dia</span>
+            <span id="legend-slames-acum" class="hidden flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-600 inline-block"></span> SLA Acumulativo</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Meta 85%</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Alerta 80%</span>
+          </div>
+        </div>
+
+        <div id="wrapper-chart-slames-evolucao" class="h-80 relative w-full cursor-pointer transition-all duration-300">
+          <canvas id="chart-slames-evolucao"></canvas>
+        </div>
+
+        <!-- Rodapé com Legenda do Dia (esquerda) e Flags (direita) -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mt-3 pt-2.5 border-t border-slate-100">
+          <div id="slames-hover-dia-resumo" class="hidden bg-slate-100 border border-slate-200/90 rounded-lg px-3.5 py-1.5 text-xs text-slate-700 font-medium">
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 ml-auto no-print">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 transition">
+              <input type="checkbox" id="chk-visualizar-sla-diario" checked onchange="renderSLADashboardTab()" class="rounded text-sky-600 focus:ring-sky-500 w-3.5 h-3.5">
+              <span>SLA Diário</span>
+            </label>
+
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 transition">
+              <input type="checkbox" id="chk-visualizar-acumulativo" onchange="renderSLADashboardTab()" class="rounded text-teal-600 focus:ring-teal-500 w-3.5 h-3.5">
+              <span>Visualizar acumulativo</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. GRID 2x2 DOS GRÁFICOS SLA P1, P2, P3 E P4 POR DDD SEPARADO (IMAGEM 5) -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        
+        <div class="bg-white p-4 rounded-2xl border border-slate-300 shadow-sm">
+          <h4 class="text-center text-sm font-extrabold text-slate-800 mb-2">SLA P1 4 Horas (Meta 85%)</h4>
+          <div class="h-60 relative">
+            <canvas id="chart-slames-p1"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-300 shadow-sm">
+          <h4 class="text-center text-sm font-extrabold text-slate-800 mb-2">SLA P2 12 Horas (Meta &gt; 75%)</h4>
+          <div class="h-60 relative">
+            <canvas id="chart-slames-p2"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-300 shadow-sm">
+          <h4 class="text-center text-sm font-extrabold text-slate-800 mb-2">SLA P3 24 Horas (Meta &gt; 75%)</h4>
+          <div class="h-60 relative">
+            <canvas id="chart-slames-p3"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-300 shadow-sm">
+          <h4 class="text-center text-sm font-extrabold text-slate-800 mb-2">SLA P4 10 Dias (Meta &gt; 75%)</h4>
+          <div class="h-60 relative">
+            <canvas id="chart-slames-p4"></canvas>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 4. CARD TABELA CONSOLIDADA POR DDD (IMAGEM 6) -->
       <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="bg-[#083358] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-sm font-extrabold uppercase tracking-wider" id="slames-tabela-titulo">
@@ -223,88 +309,10 @@
         </div>
       </section>
 
-      <!-- 3. GRÁFICO EVOLUÇÃO SLA DIÁRIO DO MÊS (COM LEGENDA DO DIA NO RODAPÉ + FLAGS) -->
-      <section class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div class="flex items-center gap-2.5">
-            <div class="bg-blue-600 text-white p-2 rounded-lg shadow-sm">
-              <i class="fa-solid fa-arrow-trend-up text-sm"></i>
-            </div>
-            <div>
-              <h3 class="text-sm font-extrabold text-slate-800" id="slames-titulo-evolucao">Evolução SLA P1 (Mês Atual)</h3>
-              <p class="text-[11px] text-slate-400">Volume diário de fechamentos P1 vs. % SLA P1 atingido</p>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600">
-            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Eventos P1</span>
-            <span id="legend-slames-dia" class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-500 inline-block"></span> SLA Dia</span>
-            <span id="legend-slames-acum" class="hidden flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-600 inline-block"></span> SLA Acumulativo</span>
-            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Meta 85%</span>
-            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Alerta 80%</span>
-          </div>
-        </div>
-
-        <div id="wrapper-chart-slames-evolucao" class="h-80 relative w-full cursor-pointer transition-all duration-300">
-          <canvas id="chart-slames-evolucao"></canvas>
-        </div>
-
-        <!-- Rodapé com Legenda do Dia (esquerda) e Flags (direita) -->
-        <div class="flex flex-wrap items-center justify-between gap-3 mt-3 pt-2.5 border-t border-slate-100">
-          <div id="slames-hover-dia-resumo" class="hidden bg-slate-100 border border-slate-200/90 rounded-lg px-3.5 py-1.5 text-xs text-slate-700 font-medium">
-          </div>
-
-          <div class="flex flex-wrap items-center gap-3 ml-auto no-print">
-            <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 transition">
-              <input type="checkbox" id="chk-visualizar-sla-diario" checked onchange="renderSLADashboardTab()" class="rounded text-sky-600 focus:ring-sky-500 w-3.5 h-3.5">
-              <span>SLA Diário</span>
-            </label>
-
-            <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 transition">
-              <input type="checkbox" id="chk-visualizar-acumulativo" onchange="renderSLADashboardTab()" class="rounded text-teal-600 focus:ring-teal-500 w-3.5 h-3.5">
-              <span>Visualizar acumulativo</span>
-            </label>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. GRID 2x2 DOS GRÁFICOS SLA P1, P2, P3 E P4 POR GRUPO DE DDD -->
-      <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        
-        <div class="bg-white p-4 rounded-2xl border border-slate-300 shadow-sm">
-          <h4 class="text-center text-sm font-extrabold text-slate-800 mb-2">SLA P1 4 Horas</h4>
-          <div class="h-60 relative">
-            <canvas id="chart-slames-p1"></canvas>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 rounded-2xl border border-slate-300 shadow-sm">
-          <h4 class="text-center text-sm font-extrabold text-slate-800 mb-2">SLA P2 12 Horas</h4>
-          <div class="h-60 relative">
-            <canvas id="chart-slames-p2"></canvas>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 rounded-2xl border border-slate-300 shadow-sm">
-          <h4 class="text-center text-sm font-extrabold text-slate-800 mb-2">SLA P3 24 Horas</h4>
-          <div class="h-60 relative">
-            <canvas id="chart-slames-p3"></canvas>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 rounded-2xl border border-slate-300 shadow-sm">
-          <h4 class="text-center text-sm font-extrabold text-slate-800 mb-2">SLA P4 10 Dias</h4>
-          <div class="h-60 relative">
-            <canvas id="chart-slames-p4"></canvas>
-          </div>
-        </div>
-
-      </section>
-
     </div>
 
     <!-- ======================================================================= -->
-    <!-- ABA 2: CAUSA DE PERDA (ANALÍTICO) - SEM GRÁFICO DE EVOLUÇÃO SLA P1      -->
+    <!-- ABA 2: CAUSA DE PERDA (ANALÍTICO)                                       -->
     <!-- ======================================================================= -->
     <div id="view-tab-analitico" class="hidden flex flex-col gap-4">
 
@@ -1008,6 +1016,7 @@
       }
     }
 
+    // Cores P1 / Geral (<80 vermelho, 80-84.9 amarelo, >=85 verde)
     function getSLAColor(val) {
       if (val === null || val === undefined || isNaN(val)) return 'transparent';
       if (val < 80) return '#ef4444';
@@ -1018,6 +1027,13 @@
     function getSLATextClass(val) {
       if (val < 80) return 'text-red-600 font-extrabold';
       if (val < 85) return 'text-amber-600 font-extrabold';
+      return 'text-emerald-600 font-extrabold';
+    }
+
+    // Cores específicas P2, P3 e P4 (<70 vermelho, 70 a 75 amarelo, >75 verde)
+    function getSLATextClassP234(val) {
+      if (val < 70) return 'text-red-600 font-extrabold';
+      if (val <= 75) return 'text-amber-600 font-extrabold';
       return 'text-emerald-600 font-extrabold';
     }
 
@@ -1372,7 +1388,7 @@
     }
 
     // =========================================================================
-    // 2B. LÓGICA DA ABA "SLA MÊS ATUAL" (COM LEGENDA DO DIA NO RODAPÉ)
+    // 2B. LÓGICA DA ABA "SLA MÊS ATUAL"
     // =========================================================================
     function populateSlaMesFilters() {
       if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) return;
@@ -1420,17 +1436,6 @@
       return 'P1';
     }
 
-    function classifyDDDCluster(dddRaw) {
-      const s = (dddRaw || '').toString().toUpperCase().trim();
-      if (s.startsWith('12') || s.startsWith('15')) return 'DDD 12/15';
-      if (s.startsWith('14') || s.startsWith('18')) return 'DDD 14/18';
-      if (s.startsWith('16') || s.startsWith('17')) return 'DDD 16/17';
-      if (s.includes('CAS')) return 'DDD 19 (CAS)';
-      if (s.includes('PAA')) return 'DDD 19 (PAA)';
-      if (s.startsWith('19')) return 'DDD 19 (CAS)';
-      return null;
-    }
-
     function atualizarLegendaDiaSlaMes(diaKey, mesNumStr) {
       const box = document.getElementById('slames-hover-dia-resumo');
       if (!box) return;
@@ -1472,15 +1477,6 @@
       };
 
       const dddTableMap = {};
-
-      const CLUSTERS = ['DDD 12/15', 'DDD 14/18', 'DDD 16/17', 'DDD 19 (CAS)', 'DDD 19 (PAA)'];
-      const clusterMap = {
-        P1: {}, P2: {}, P3: {}, P4: {}
-      };
-      ['P1', 'P2', 'P3', 'P4'].forEach(p => {
-        CLUSTERS.forEach(c => clusterMap[p][c] = { total: 0, dentro: 0 });
-      });
-
       const dayMapP1 = {};
       let refMesAno = '';
       let refMesNum = (new Date().getMonth() + 1).toString().padStart(2, '0');
@@ -1508,7 +1504,6 @@
         }
 
         const pri = classifyPriorityBucket(colIndicador ? r[colIndicador] : 'P1');
-        const clusterName = classifyDDDCluster(dddValAO);
 
         if (pri === 'P1') {
           avaliacaoMesTabRows.push(r);
@@ -1552,11 +1547,6 @@
         dddTableMap[dddValAO].dentro += dentro;
         dddTableMap[dddValAO].fora += fora;
 
-        if (clusterName && clusterMap[pri][clusterName]) {
-          clusterMap[pri][clusterName].total += ev;
-          clusterMap[pri][clusterName].dentro += dentro;
-        }
-
         if (dObj && pri === 'P1') {
           const diaLabel = dObj.getDate().toString().padStart(2, '0');
           refMesNum = (dObj.getMonth() + 1).toString().padStart(2, '0');
@@ -1574,6 +1564,7 @@
       // Card Escuro Consolidado SOMENTE DO P1
       const p1EvTotal = Math.round(totPri.P1.total);
       const p1DentroTotal = Math.round(totPri.P1.dentro);
+      const p1ForaTotal = Math.max(0, p1EvTotal - p1DentroTotal);
       const slaP1ConsolidadoNum = p1EvTotal > 0 ? ((p1DentroTotal / p1EvTotal) * 100) : 0;
 
       const elGeral = document.getElementById('slames-kpi-geral');
@@ -1594,24 +1585,39 @@
 
       document.getElementById('slames-kpi-eventos').innerText = p1EvTotal;
       document.getElementById('slames-kpi-dentro').innerText = p1DentroTotal;
+      document.getElementById('slames-kpi-fora').innerText = p1ForaTotal;
 
+      // Cards P1, P2, P3, P4 com regras de cores específicas (P2..P4: <70 vermelho, 70-75 amarelo, >75 verde)
       ['P1', 'P2', 'P3', 'P4'].forEach((p, idx) => {
         const num = idx + 1;
+        const tot = Math.round(totPri[p].total);
+        const den = Math.round(totPri[p].dentro);
+        const fora = Math.max(0, tot - den);
         const perc = totPri[p].total > 0 ? ((totPri[p].dentro / totPri[p].total) * 100) : 0;
+
         const elVal = document.getElementById(`slames-kpi-p${num}`);
         elVal.innerText = `${perc.toFixed(1).replace('.', ',')}%`;
-        elVal.className = `text-xl font-extrabold mt-1 ${getSLATextClass(perc)}`;
-        document.getElementById(`slames-kpi-p${num}-vol`).innerText = `${Math.round(totPri[p].total)} eventos`;
+        elVal.className = `text-xl font-extrabold mt-1 ${p === 'P1' ? getSLATextClass(perc) : getSLATextClassP234(perc)}`;
+        document.getElementById(`slames-kpi-p${num}-vol`).innerHTML = `${tot} eventos (<span class="text-rose-600 font-bold">${fora} fora</span>)`;
       });
 
       const plantaLabelTitle = plantaVal === 'ALL' ? 'MÓVEL & FIXA' : plantaVal.toUpperCase();
       document.getElementById('slames-tabela-titulo').innerText = `${plantaLabelTitle} — SLA P1, P2, P3 e P4 — por DDD`;
 
+      // Células P1 / Geral (<80 vermelho, 80-84.9 amarelo, >=85 verde)
       const getCellBgClass = (val) => {
         if (val === null) return 'bg-slate-50 text-slate-400';
         if (val >= 85) return 'bg-[#dcfce7] text-slate-900';
         if (val >= 80) return 'bg-[#fef3c7] text-slate-900';
         return 'bg-[#fee2e2] text-slate-900';
+      };
+
+      // Células P2, P3 e P4 (<70 vermelho, 70-75 amarelo, >75 verde)
+      const getCellBgClassP234 = (val) => {
+        if (val === null) return 'bg-slate-50 text-slate-400';
+        if (val < 70) return 'bg-[#fee2e2] text-slate-900';
+        if (val <= 75) return 'bg-[#fef3c7] text-slate-900';
+        return 'bg-[#dcfce7] text-slate-900';
       };
 
       const tbody = document.getElementById('slames-tbody-ddd');
@@ -1644,9 +1650,9 @@
         tr.innerHTML = `
           <td class="py-2 px-3 text-left font-extrabold text-slate-900 bg-white">${d.label}</td>
           <td class="py-2 px-3 ${getCellBgClass(p1)}">${fmtPct(p1)}</td>
-          <td class="py-2 px-3 ${getCellBgClass(p2)}">${fmtPct(p2)}</td>
-          <td class="py-2 px-3 ${getCellBgClass(p3)}">${fmtPct(p3)}</td>
-          <td class="py-2 px-3 ${getCellBgClass(p4)}">${fmtPct(p4)}</td>
+          <td class="py-2 px-3 ${getCellBgClassP234(p2)}">${fmtPct(p2)}</td>
+          <td class="py-2 px-3 ${getCellBgClassP234(p3)}">${fmtPct(p3)}</td>
+          <td class="py-2 px-3 ${getCellBgClassP234(p4)}">${fmtPct(p4)}</td>
           <td class="py-2 px-3 bg-white font-semibold">${Math.round(d.eventos)}</td>
           <td class="py-2 px-3 bg-white font-semibold">${Math.round(d.dentro)}</td>
           <td class="py-2 px-3 bg-white font-semibold">${Math.round(d.fora)}</td>
@@ -1684,10 +1690,15 @@
         </tr>
       `;
 
+      // =======================================================================
+      // GRÁFICO EVOLUÇÃO SLA P1 (BARRAS EMPILHADAS NA BASE: DENTRO AZUL + FORA VERMELHO)
+      // =======================================================================
       const diasOrdenados = Object.keys(dayMapP1).sort((a, b) => parseInt(a) - parseInt(b));
       const maxDia = Math.max(30, ...diasOrdenados.map(d => parseInt(d) || 0));
       const labelsDia = [];
       const dataEvDia = [];
+      const dataDentroDia = [];
+      const dataForaDia = [];
       const dataSlaDia = [];
       const dataSlaAcumDia = [];
       const colorsDia = [];
@@ -1701,20 +1712,25 @@
         labelsDia.push(dStr);
         if (dayMapP1[dStr] && dayMapP1[dStr].eventos > 0) {
           const ev = Math.round(dayMapP1[dStr].eventos);
-          const dentro = dayMapP1[dStr].dentro;
-          const sla = parseFloat(((dentro / dayMapP1[dStr].eventos) * 100).toFixed(1));
+          const dentro = Math.round(dayMapP1[dStr].dentro);
+          const fora = Math.max(0, ev - dentro);
+          const sla = parseFloat(((dayMapP1[dStr].dentro / dayMapP1[dStr].eventos) * 100).toFixed(1));
 
           somaAcumEventos += dayMapP1[dStr].eventos;
-          somaAcumDentro += dentro;
+          somaAcumDentro += dayMapP1[dStr].dentro;
           const slaAcum = parseFloat(((somaAcumDentro / somaAcumEventos) * 100).toFixed(1));
 
           dataEvDia.push(ev);
+          dataDentroDia.push(dentro);
+          dataForaDia.push(fora);
           dataSlaDia.push(sla);
           dataSlaAcumDia.push(slaAcum);
           colorsDia.push(getSLAColor(sla));
           colorsAcum.push(getSLAColor(slaAcum));
         } else {
           dataEvDia.push(0);
+          dataDentroDia.push(0);
+          dataForaDia.push(0);
           dataSlaDia.push(null);
           dataSlaAcumDia.push(null);
           colorsDia.push('transparent');
@@ -1804,21 +1820,45 @@
         },
         {
           type: 'bar',
-          label: 'Eventos P1',
-          data: dataEvDia,
+          label: 'Dentro P1',
+          data: dataDentroDia,
           yAxisID: 'yEventos',
+          stack: 'eventosP1',
           backgroundColor: '#2563eb',
-          borderRadius: { topLeft: 4, topRight: 4 },
-          barPercentage: 0.55,
+          barPercentage: 0.58,
           order: 5,
           datalabels: {
             display: (c) => c.dataset.data[c.dataIndex] > 0,
+            align: 'center',
+            anchor: 'center',
+            color: '#ffffff',
+            font: { weight: 'bold', size: 9 },
+            formatter: (v) => v > 0 ? v : ''
+          }
+        },
+        {
+          type: 'bar',
+          label: 'Fora P1',
+          data: dataForaDia,
+          yAxisID: 'yEventos',
+          stack: 'eventosP1',
+          backgroundColor: '#ef4444',
+          borderRadius: { topLeft: 4, topRight: 4 },
+          barPercentage: 0.58,
+          order: 5,
+          datalabels: {
+            display: (c) => dataEvDia[c.dataIndex] > 0,
             align: 'top',
             anchor: 'end',
             offset: 1,
-            color: '#1d4ed8',
-            font: { weight: 'bold', size: 10 },
-            formatter: (v) => v > 0 ? v : ''
+            color: '#e11d48',
+            font: { weight: 'bold', size: 9.5 },
+            formatter: (v, c) => {
+              const idx = c.dataIndex;
+              const tot = dataEvDia[idx];
+              if (tot <= 0) return '';
+              return v > 0 ? `${tot} (${v} fora)` : `${tot}`;
+            }
           }
         }
       ];
@@ -1907,11 +1947,21 @@
             tooltip: {
               mode: 'index',
               intersect: false,
-              filter: (item) => !item.dataset.label.includes('Meta') && !item.dataset.label.includes('Alerta')
+              filter: (item) => !item.dataset.label.includes('Meta') && !item.dataset.label.includes('Alerta'),
+              callbacks: {
+                afterBody: (items) => {
+                  if (!items || items.length === 0) return '';
+                  const idx = items[0].dataIndex;
+                  const tot = dataEvDia[idx];
+                  if (tot > 0) return `Total Eventos P1: ${tot}`;
+                  return '';
+                }
+              }
             }
           },
           scales: {
             x: {
+              stacked: true,
               grid: { display: false },
               title: { display: true, text: 'Dias do mês', font: { size: 11, weight: 'bold' }, color: '#475569' }
             },
@@ -1939,6 +1989,7 @@
             yEventos: {
               type: 'linear',
               position: 'right',
+              stacked: true,
               display: false,
               min: 0,
               max: mostrarAcum ? maxEvDia * 4.2 : maxEvDia * 2.6
@@ -1947,27 +1998,44 @@
         }
       });
 
-      const renderPriorityClusterChart = (canvasId, existingInst, priorityKey) => {
+      // =======================================================================
+      // GRÁFICOS P1, P2, P3 E P4 POR DDD SEPARADO (IMAGEM 5)
+      // =======================================================================
+      const dddLabelsChart = dddsOrdenados.map(code => dddTableMap[code].label);
+
+      const renderPriorityDDDChart = (canvasId, existingInst, priorityKey) => {
         if (existingInst) existingInst.destroy();
-        const vals = CLUSTERS.map(c => {
-          const item = clusterMap[priorityKey][c];
+        const isP1 = priorityKey === 'P1';
+        const metaTarget = isP1 ? 85 : 75;
+
+        const vals = dddsOrdenados.map(code => {
+          const item = dddTableMap[code][priorityKey];
           return item.total > 0 ? parseFloat(((item.dentro / item.total) * 100).toFixed(1)) : 0;
         });
 
-        const barColors = vals.map(v => {
-          if (v >= 85) return '#4ade80';
-          if (v >= 80) return '#fcd34d';
-          return '#f87171';
+        const barColors = vals.map((v, idx) => {
+          const code = dddsOrdenados[idx];
+          if (dddTableMap[code][priorityKey].total === 0) return '#e2e8f0';
+          if (isP1) {
+            if (v >= 85) return '#4ade80';
+            if (v >= 80) return '#fcd34d';
+            return '#f87171';
+          } else {
+            // P2, P3 e P4: < 70% vermelho, 70% a 75% amarelo, > 75% verde
+            if (v < 70) return '#f87171';
+            if (v <= 75) return '#fcd34d';
+            return '#4ade80';
+          }
         });
 
         return new Chart(document.getElementById(canvasId).getContext('2d'), {
           data: {
-            labels: CLUSTERS,
+            labels: dddLabelsChart,
             datasets: [
               {
                 type: 'line',
-                label: 'Meta 85%',
-                data: CLUSTERS.map(() => 85),
+                label: `Meta ${metaTarget}%`,
+                data: dddLabelsChart.map(() => metaTarget),
                 borderColor: '#ef4444',
                 borderWidth: 1.5,
                 borderDash: [4, 4],
@@ -1987,8 +2055,12 @@
                   align: 'end',
                   offset: 6,
                   color: '#0f172a',
-                  font: { weight: 'bold', size: 11 },
-                  formatter: (v) => `${v.toFixed(1).replace('.', ',')}%`
+                  font: { weight: 'bold', size: 10 },
+                  formatter: (v, c) => {
+                    const code = dddsOrdenados[c.dataIndex];
+                    if (dddTableMap[code][priorityKey].total === 0) return '--';
+                    return `${v.toFixed(1).replace('.', ',')}%`;
+                  }
                 }
               }
             ]
@@ -2000,7 +2072,7 @@
             scales: {
               x: {
                 grid: { color: '#e2e8f0' },
-                ticks: { color: '#1e293b', font: { weight: 'bold', size: 11 } }
+                ticks: { color: '#1e293b', font: { weight: 'bold', size: 10 } }
               },
               y: {
                 min: 0,
@@ -2014,10 +2086,10 @@
         });
       };
 
-      chartSlamesP1Inst = renderPriorityClusterChart('chart-slames-p1', chartSlamesP1Inst, 'P1');
-      chartSlamesP2Inst = renderPriorityClusterChart('chart-slames-p2', chartSlamesP2Inst, 'P2');
-      chartSlamesP3Inst = renderPriorityClusterChart('chart-slames-p3', chartSlamesP3Inst, 'P3');
-      chartSlamesP4Inst = renderPriorityClusterChart('chart-slames-p4', chartSlamesP4Inst, 'P4');
+      chartSlamesP1Inst = renderPriorityDDDChart('chart-slames-p1', chartSlamesP1Inst, 'P1');
+      chartSlamesP2Inst = renderPriorityDDDChart('chart-slames-p2', chartSlamesP2Inst, 'P2');
+      chartSlamesP3Inst = renderPriorityDDDChart('chart-slames-p3', chartSlamesP3Inst, 'P3');
+      chartSlamesP4Inst = renderPriorityDDDChart('chart-slames-p4', chartSlamesP4Inst, 'P4');
     }
 
     // =========================================================================
@@ -2784,7 +2856,6 @@
         return;
       }
 
-      // 1. Atualiza imediatamente em memória e no cache local (0ms)
       const taId = taAtualEmEdicao.id;
       const rowIndex = taAtualEmEdicao.rowIndex;
 
@@ -2805,7 +2876,6 @@
         acao
       }));
 
-      // 2. Dispara o envio para o Google Sheets em segundo plano (sem travar a reunião)
       fetch(GOOGLE_APPS_SCRIPT_WEBHOOK_URL, {
         method: 'POST',
         mode: 'no-cors',
@@ -2824,17 +2894,16 @@
         })
       }).catch(err => console.error("Erro ao sincronizar TA em background:", err));
 
-      // 3. Fecha o modal imediatamente e atualiza apenas os KPIs e a tabela (sem reconstruir todos os gráficos)
       closeModalAcao();
       updateKPIs();
       renderTable();
 
-      // Mostra confirmação rápida no relógio do topo
       const clockEl = document.getElementById('clock-timestamp');
       if (clockEl) {
         clockEl.innerHTML = `<span class="text-emerald-400">TA ${taId} salva!</span>`;
       }
     }
+
     // =========================================================================
     // 5. EXPORTAÇÃO EXCEL PROFISSIONAL (ExcelJS + FileSaver.js)
     // =========================================================================
@@ -3091,7 +3160,7 @@
         });
 
         // =====================================================================
-        // ABA 2: DASHBOARD SLA ATUAL (TABELA + EVOLUÇÃO P1 + 4 GRÁFICOS P1..P4)
+        // ABA 2: DASHBOARD SLA ATUAL (EVOLUÇÃO P1 + GRÁFICOS DDD + TABELA)
         // =====================================================================
         const wsSla = workbook.addWorksheet('Dashboard SLA Atual', {
           views: [{ showGridLines: true }]
@@ -3136,11 +3205,6 @@
 
         const dddExportMap = {};
         const dayExportP1 = {};
-        const CLUSTERS_EXPORT = ['DDD 12/15', 'DDD 14/18', 'DDD 16/17', 'DDD 19 (CAS)', 'DDD 19 (PAA)'];
-        const clusterExportMap = { P1: {}, P2: {}, P3: {}, P4: {} };
-        ['P1', 'P2', 'P3', 'P4'].forEach(p => {
-          CLUSTERS_EXPORT.forEach(c => clusterExportMap[p][c] = { total: 0, dentro: 0 });
-        });
 
         avaliacaoMesRows.forEach(r => {
           const pR = colPlanta ? (r[colPlanta] || '').toString().trim() : '';
@@ -3155,7 +3219,6 @@
           if (selectedSlaDDDsExport.size > 0 && !selectedSlaDDDsExport.has(dddKey)) return;
 
           const pri = classifyPriorityBucket(colIndicador ? r[colIndicador] : 'P1');
-          const clusterName = classifyDDDCluster(dddKey);
 
           let ev = 1;
           let dentro = 0;
@@ -3184,11 +3247,6 @@
           dddExportMap[dddKey].eventos += ev;
           dddExportMap[dddKey].dentro += dentro;
 
-          if (clusterName && clusterExportMap[pri][clusterName]) {
-            clusterExportMap[pri][clusterName].total += ev;
-            clusterExportMap[pri][clusterName].dentro += dentro;
-          }
-
           if (dObj && pri === 'P1') {
             const diaStr = dObj.getDate().toString().padStart(2, '0');
             if (!dayExportP1[diaStr]) dayExportP1[diaStr] = { eventos: 0, dentro: 0 };
@@ -3197,60 +3255,8 @@
           }
         });
 
-        const slaHeaderRow = wsSla.getRow(4);
-        slaHeaderRow.height = 24;
-        slaHeaderRow.values = ['', 'DDD', 'P1 4h', 'P2 12h', 'P3 24h', 'P4 10d', 'EVENTOS', 'DENTRO', 'FORA', 'SLA GERAL', 'META', 'SITUAÇÃO'];
-        slaHeaderRow.eachCell((cell, colNumber) => {
-          if (colNumber >= 2) {
-            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B4A80' } };
-            cell.alignment = { horizontal: colNumber === 2 ? 'left' : 'center', vertical: 'middle' };
-          }
-        });
-
-        const getExcelFillForSLA = (val) => {
-          if (val === null) return 'FFF8FAFC';
-          if (val >= 85) return 'FFDCFCE7';
-          if (val >= 80) return 'FFFEF3C7';
-          return 'FFFEE2E2';
-        };
-
         const dddKeysSorted = Object.keys(dddExportMap).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-        let currentSlaRow = 5;
-
-        dddKeysSorted.forEach(k => {
-          const item = dddExportMap[k];
-          const p1 = item.P1.total > 0 ? (item.P1.dentro / item.P1.total) * 100 : null;
-          const p2 = item.P2.total > 0 ? (item.P2.dentro / item.P2.total) * 100 : null;
-          const p3 = item.P3.total > 0 ? (item.P3.dentro / item.P3.total) * 100 : null;
-          const p4 = item.P4.total > 0 ? (item.P4.dentro / item.P4.total) * 100 : null;
-          const geral = item.eventos > 0 ? (item.dentro / item.eventos) * 100 : 0;
-          const fora = Math.max(0, Math.round(item.eventos) - Math.round(item.dentro));
-          const sit = geral >= 85 ? 'Atingiu meta' : (geral >= 80 ? 'Atenção' : 'Abaixo da meta');
-
-          const fmt = (v) => v !== null ? `${v.toFixed(1).replace('.', ',')}%` : '--';
-
-          const row = wsSla.getRow(currentSlaRow);
-          row.height = 20;
-          row.values = ['', item.label, fmt(p1), fmt(p2), fmt(p3), fmt(p4), Math.round(item.eventos), Math.round(item.dentro), fora, fmt(geral), '85,0%', sit];
-
-          row.eachCell((cell, colNum) => {
-            if (colNum >= 2) {
-              cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F172A' } };
-              cell.alignment = { horizontal: colNum === 2 ? 'left' : 'center', vertical: 'middle' };
-              cell.border = { bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
-
-              if (colNum === 3) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLA(p1) } };
-              if (colNum === 4) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLA(p2) } };
-              if (colNum === 5) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLA(p3) } };
-              if (colNum === 6) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLA(p4) } };
-              if (colNum === 10 || colNum === 12) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLA(geral) } };
-            }
-          });
-          currentSlaRow++;
-        });
-
-        let chartStartRow = currentSlaRow + 1;
+        let chartStartRow = 4;
 
         const diasP1Keys = Object.keys(dayExportP1).sort((a, b) => parseInt(a) - parseInt(b));
         if (diasP1Keys.length > 0) {
@@ -3296,21 +3302,27 @@
           chartStartRow += 16;
         }
 
-        const buildClusterExportImage = async (tituloGrafico, priKey) => {
-          const vals = CLUSTERS_EXPORT.map(c => {
-            const item = clusterExportMap[priKey][c];
+        const buildDDDExportImage = async (tituloGrafico, priKey) => {
+          const isP1 = priKey === 'P1';
+          const metaVal = isP1 ? 85 : 75;
+          const labels = dddKeysSorted.map(k => dddExportMap[k].label);
+          const vals = dddKeysSorted.map(k => {
+            const item = dddExportMap[k][priKey];
             return item.total > 0 ? parseFloat(((item.dentro / item.total) * 100).toFixed(1)) : 0;
           });
-          const barColors = vals.map(v => v >= 85 ? '#4ade80' : (v >= 80 ? '#fcd34d' : '#f87171'));
+          const barColors = vals.map(v => {
+            if (isP1) return v >= 85 ? '#4ade80' : (v >= 80 ? '#fcd34d' : '#f87171');
+            return v < 70 ? '#f87171' : (v <= 75 ? '#fcd34d' : '#4ade80');
+          });
 
           return await createOffscreenChartImage({
             data: {
-              labels: CLUSTERS_EXPORT,
+              labels,
               datasets: [
                 {
                   type: 'line',
-                  label: 'Meta 85%',
-                  data: CLUSTERS_EXPORT.map(() => 85),
+                  label: `Meta ${metaVal}%`,
+                  data: labels.map(() => metaVal),
                   borderColor: '#ef4444',
                   borderWidth: 2,
                   borderDash: [5, 5],
@@ -3334,7 +3346,7 @@
               scales: {
                 x: {
                   grid: { color: '#e2e8f0' },
-                  ticks: { color: '#0f172a', font: { weight: 'bold', size: 12 } }
+                  ticks: { color: '#0f172a', font: { weight: 'bold', size: 11 } }
                 },
                 y: {
                   min: 0,
@@ -3347,10 +3359,10 @@
           }, 680, 340);
         };
 
-        const imgSlaP1 = await buildClusterExportImage('SLA P1 4 Horas', 'P1');
-        const imgSlaP2 = await buildClusterExportImage('SLA P2 12 Horas', 'P2');
-        const imgSlaP3 = await buildClusterExportImage('SLA P3 24 Horas', 'P3');
-        const imgSlaP4 = await buildClusterExportImage('SLA P4 10 Dias', 'P4');
+        const imgSlaP1 = await buildDDDExportImage('SLA P1 4 Horas', 'P1');
+        const imgSlaP2 = await buildDDDExportImage('SLA P2 12 Horas', 'P2');
+        const imgSlaP3 = await buildDDDExportImage('SLA P3 24 Horas', 'P3');
+        const imgSlaP4 = await buildDDDExportImage('SLA P4 10 Dias', 'P4');
 
         const idP1 = workbook.addImage({ base64: imgSlaP1, extension: 'png' });
         const idP2 = workbook.addImage({ base64: imgSlaP2, extension: 'png' });
@@ -3361,6 +3373,66 @@
         wsSla.addImage(idP2, { tl: { col: 6.2, row: chartStartRow }, ext: { width: 520, height: 260 } });
         wsSla.addImage(idP3, { tl: { col: 1, row: chartStartRow + 14 }, ext: { width: 520, height: 260 } });
         wsSla.addImage(idP4, { tl: { col: 6.2, row: chartStartRow + 14 }, ext: { width: 520, height: 260 } });
+
+        let currentSlaRow = chartStartRow + 29;
+
+        const slaHeaderRow = wsSla.getRow(currentSlaRow);
+        slaHeaderRow.height = 24;
+        slaHeaderRow.values = ['', 'DDD', 'P1 4h', 'P2 12h', 'P3 24h', 'P4 10d', 'EVENTOS', 'DENTRO', 'FORA', 'SLA GERAL', 'META', 'SITUAÇÃO'];
+        slaHeaderRow.eachCell((cell, colNumber) => {
+          if (colNumber >= 2) {
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B4A80' } };
+            cell.alignment = { horizontal: colNumber === 2 ? 'left' : 'center', vertical: 'middle' };
+          }
+        });
+        currentSlaRow++;
+
+        const getExcelFillForSLA = (val) => {
+          if (val === null) return 'FFF8FAFC';
+          if (val >= 85) return 'FFDCFCE7';
+          if (val >= 80) return 'FFFEF3C7';
+          return 'FFFEE2E2';
+        };
+
+        const getExcelFillForSLAP234 = (val) => {
+          if (val === null) return 'FFF8FAFC';
+          if (val < 70) return 'FFFEE2E2';
+          if (val <= 75) return 'FFFEF3C7';
+          return 'FFDCFCE7';
+        };
+
+        dddKeysSorted.forEach(k => {
+          const item = dddExportMap[k];
+          const p1 = item.P1.total > 0 ? (item.P1.dentro / item.P1.total) * 100 : null;
+          const p2 = item.P2.total > 0 ? (item.P2.dentro / item.P2.total) * 100 : null;
+          const p3 = item.P3.total > 0 ? (item.P3.dentro / item.P3.total) * 100 : null;
+          const p4 = item.P4.total > 0 ? (item.P4.dentro / item.P4.total) * 100 : null;
+          const geral = item.eventos > 0 ? (item.dentro / item.eventos) * 100 : 0;
+          const fora = Math.max(0, Math.round(item.eventos) - Math.round(item.dentro));
+          const sit = geral >= 85 ? 'Atingiu meta' : (geral >= 80 ? 'Atenção' : 'Abaixo da meta');
+
+          const fmt = (v) => v !== null ? `${v.toFixed(1).replace('.', ',')}%` : '--';
+
+          const row = wsSla.getRow(currentSlaRow);
+          row.height = 20;
+          row.values = ['', item.label, fmt(p1), fmt(p2), fmt(p3), fmt(p4), Math.round(item.eventos), Math.round(item.dentro), fora, fmt(geral), '85,0%', sit];
+
+          row.eachCell((cell, colNum) => {
+            if (colNum >= 2) {
+              cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+              cell.alignment = { horizontal: colNum === 2 ? 'left' : 'center', vertical: 'middle' };
+              cell.border = { bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
+
+              if (colNum === 3) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLA(p1) } };
+              if (colNum === 4) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLAP234(p2) } };
+              if (colNum === 5) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLAP234(p3) } };
+              if (colNum === 6) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLAP234(p4) } };
+              if (colNum === 10 || colNum === 12) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLA(geral) } };
+            }
+          });
+          currentSlaRow++;
+        });
 
         // =====================================================================
         // ABA 3: BASE ANALÍTICA DETALHADA
