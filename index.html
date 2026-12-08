@@ -1847,19 +1847,15 @@
           barPercentage: 0.58,
           order: 5,
           datalabels: {
-            display: (c) => dataEvDia[c.dataIndex] > 0,
+            display: (c) => c.dataset.data[c.dataIndex] > 0,
             align: 'top',
             anchor: 'end',
             offset: 1,
             color: '#e11d48',
-            font: { weight: 'bold', size: 9.5 },
-            formatter: (v, c) => {
-              const idx = c.dataIndex;
-              const tot = dataEvDia[idx];
-              if (tot <= 0) return '';
-              return v > 0 ? `${tot} (${v} fora)` : `${tot}`;
-            }
+            font: { weight: 'bold', size: 10 },
+            formatter: (v) => v > 0 ? v : ''
           }
+        }
         }
       ];
 
