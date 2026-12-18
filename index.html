@@ -59,8 +59,8 @@
       <!-- Actions -->
       <div class="flex flex-wrap items-center gap-2.5 no-print">
         <div class="text-right hidden xl:block mr-2">
-          <p class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Última sincronização</p>
-          <p class="text-xs font-bold text-slate-200" id="clock-timestamp">--:--:--</p>
+          <p class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Base atualizada</p>
+          <p class="text-xs font-bold text-slate-200" id="clock-timestamp">--/--/---- --:--</p>
         </div>
 
         <!-- BOTÃO ANÁLISE EVOLUÇÃO D-1 -->
@@ -996,6 +996,21 @@
       return '';
     }
 
+    function atualizarTimestampAQ2(rows) {
+      if (!rows || rows.length === 0) return;
+      const sampleKeys = Object.keys(rows[0]);
+      // Coluna AQ = índice 42 (0=A, ..., 40=AO, 41=AP, 42=AQ)
+      // rows[0] corresponde à linha 2 da planilha (quando header: true)
+      const colAQ = sampleKeys[42];
+      if (colAQ !== undefined && rows[0][colAQ]) {
+        const valorAQ2 = rows[0][colAQ].toString().trim();
+        if (valorAQ2 !== '') {
+          const el = document.getElementById('clock-timestamp');
+          if (el) el.innerText = valorAQ2;
+        }
+      }
+    }
+
     function switchPortalTab(tabName) {
       const viewAnalitico = document.getElementById('view-tab-analitico');
       const viewSlaMes = document.getElementById('view-tab-sla-mes');
@@ -1181,7 +1196,6 @@
                 if (results.data && results.data.length > 0) {
                   rawData = results.data;
                   processRawData(rawData);
-                  document.getElementById('clock-timestamp').innerText = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                 }
               }
             });
@@ -1371,10 +1385,10 @@
             complete: function(results) {
               if (results.data && results.data.length > 0) {
                 avaliacaoMesRows = results.data;
+                atualizarTimestampAQ2(avaliacaoMesRows);
                 populateSlaMesFilters();
                 renderSLADashboardTab();
                 onD1PlantaChange();
-                document.getElementById('clock-timestamp').innerText = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                 if (!document.getElementById('modal-d1').classList.contains('hidden')) {
                   renderD1PainelTable();
                 }
