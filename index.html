@@ -231,10 +231,10 @@
           <!-- ÁREA PRINCIPAL (EXATAMENTE IGUAL AO PRINT) -->
           <div id="print-layout-area" class="flex flex-col gap-2.5">
 
-            <!-- 1. CARDS ESTILO PROJETOS ESPECIAIS (1 LINHA ALINHADA) -->
-            <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-2">
-              <!-- Card Escuro Consolidado P1 -->
-              <div class="col-span-2 kpi-card-dark">
+            <!-- 1. 4 CARDS NO TOPO (P1 ESCURO + P2, P3 E P4 NO TOM CLARO, MESMA DIMENSÃO) -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <!-- P1 Consolidado (Escuro) -->
+              <div class="kpi-card-dark h-full">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[10px] font-bold uppercase tracking-wider text-sky-300 whitespace-nowrap">SLA P1 Consolidado</span>
                   <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-white/10 text-slate-200 whitespace-nowrap">Meta 85,0%</span>
@@ -243,94 +243,49 @@
                   <span class="text-2xl font-black tracking-tight" id="slames-kpi-geral">--%</span>
                   <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md whitespace-nowrap" id="slames-kpi-situacao">--</span>
                 </div>
-                <p class="text-[9.5px] text-slate-400 mt-0.5 whitespace-nowrap truncate">Somente indicadores P1 • Aba Avaliação Mês</p>
+                <div class="flex items-center justify-between gap-2 mt-1">
+                  <span class="text-[9.5px] text-slate-400 whitespace-nowrap truncate">Somente indicadores P1</span>
+                  <span class="text-[9.5px] font-bold text-slate-200 whitespace-nowrap" id="slames-kpi-p1-vol">0 ev (<span class="text-rose-400">0 fora</span>)</span>
+                </div>
               </div>
 
-              <!-- Eventos P1 -->
-              <div class="kpi-card">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-[9.5px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">Eventos P1</span>
-                  <i class="fa-solid fa-layer-group text-[11px] text-slate-400"></i>
+              <!-- P2 (12 Horas) - Claro -->
+              <div class="kpi-card h-full">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">P2 (12 Horas)</span>
+                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">Meta 75,0%</span>
                 </div>
-                <div class="mt-1 flex items-center justify-between gap-1">
-                  <span class="text-xl font-extrabold text-slate-900 leading-none" id="slames-kpi-eventos">0</span>
-                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">Base P1</span>
+                <div class="mt-1 flex items-center justify-between gap-2">
+                  <span class="text-2xl font-black tracking-tight leading-none" id="slames-kpi-p2">--%</span>
+                  <i class="fa-regular fa-clock text-sm text-sky-500"></i>
                 </div>
-                <span class="text-[9.5px] text-slate-400 mt-1 whitespace-nowrap truncate">Total encerrados P1</span>
+                <p class="text-[9.5px] text-slate-500 mt-1 whitespace-nowrap truncate" id="slames-kpi-p2-vol">0 ev (0 fora)</p>
               </div>
 
-              <!-- Dentro P1 -->
-              <div class="kpi-card border-emerald-200/80">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-[9.5px] font-bold text-emerald-700 uppercase tracking-wider whitespace-nowrap">Dentro P1</span>
-                  <i class="fa-regular fa-circle-check text-[11px] text-emerald-500"></i>
+              <!-- P3 (24 Horas) - Claro -->
+              <div class="kpi-card h-full">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">P3 (24 Horas)</span>
+                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">Meta 75,0%</span>
                 </div>
-                <div class="mt-1 flex items-center justify-between gap-1">
-                  <span class="text-xl font-extrabold text-emerald-600 leading-none" id="slames-kpi-dentro">0</span>
-                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap" id="slames-kpi-dentro-pct">--%</span>
+                <div class="mt-1 flex items-center justify-between gap-2">
+                  <span class="text-2xl font-black tracking-tight leading-none" id="slames-kpi-p3">--%</span>
+                  <i class="fa-regular fa-calendar-check text-sm text-indigo-500"></i>
                 </div>
-                <span class="text-[9.5px] text-slate-400 mt-1 whitespace-nowrap truncate">No prazo SLA P1</span>
+                <p class="text-[9.5px] text-slate-500 mt-1 whitespace-nowrap truncate" id="slames-kpi-p3-vol">0 ev (0 fora)</p>
               </div>
 
-              <!-- Fora P1 -->
-              <div class="kpi-card border-rose-200/80">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-[9.5px] font-bold text-rose-700 uppercase tracking-wider whitespace-nowrap">Fora P1</span>
-                  <i class="fa-solid fa-circle-dot text-[10px] text-rose-500"></i>
+              <!-- P4 (10 Dias) - Claro -->
+              <div class="kpi-card h-full">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">P4 (10 Dias)</span>
+                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">Meta 75,0%</span>
                 </div>
-                <div class="mt-1 flex items-center justify-between gap-1">
-                  <span class="text-xl font-extrabold text-rose-600 leading-none" id="slames-kpi-fora">0</span>
-                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap" id="slames-kpi-fora-pct">--%</span>
+                <div class="mt-1 flex items-center justify-between gap-2">
+                  <span class="text-2xl font-black tracking-tight leading-none" id="slames-kpi-p4">--%</span>
+                  <i class="fa-regular fa-calendar text-sm text-slate-400"></i>
                 </div>
-                <span class="text-[9.5px] text-slate-400 mt-1 whitespace-nowrap truncate">Fora do prazo SLA P1</span>
-              </div>
-
-              <!-- P1 (4h) -->
-              <div class="kpi-card">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-[9.5px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">P1 (4 Horas)</span>
-                  <i class="fa-solid fa-bolt text-[11px] text-amber-500"></i>
-                </div>
-                <div class="mt-1 flex items-center justify-between gap-1">
-                  <span class="text-lg font-extrabold leading-none" id="slames-kpi-p1">--%</span>
-                </div>
-                <span class="text-[9px] text-slate-500 mt-1 whitespace-nowrap truncate" id="slames-kpi-p1-vol">0 ev (0 fora)</span>
-              </div>
-
-              <!-- P2 (12h) -->
-              <div class="kpi-card">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-[9.5px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">P2 (12 Horas)</span>
-                  <i class="fa-regular fa-clock text-[11px] text-sky-500"></i>
-                </div>
-                <div class="mt-1 flex items-center justify-between gap-1">
-                  <span class="text-lg font-extrabold leading-none" id="slames-kpi-p2">--%</span>
-                </div>
-                <span class="text-[9px] text-slate-500 mt-1 whitespace-nowrap truncate" id="slames-kpi-p2-vol">0 ev (0 fora)</span>
-              </div>
-
-              <!-- P3 (24h) -->
-              <div class="kpi-card">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-[9.5px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">P3 (24 Horas)</span>
-                  <i class="fa-regular fa-calendar-check text-[11px] text-indigo-500"></i>
-                </div>
-                <div class="mt-1 flex items-center justify-between gap-1">
-                  <span class="text-lg font-extrabold leading-none" id="slames-kpi-p3">--%</span>
-                </div>
-                <span class="text-[9px] text-slate-500 mt-1 whitespace-nowrap truncate" id="slames-kpi-p3-vol">0 ev (0 fora)</span>
-              </div>
-
-              <!-- P4 (10d) -->
-              <div class="kpi-card">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-[9.5px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">P4 (10 Dias)</span>
-                  <i class="fa-regular fa-calendar text-[11px] text-slate-400"></i>
-                </div>
-                <div class="mt-1 flex items-center justify-between gap-1">
-                  <span class="text-lg font-extrabold leading-none" id="slames-kpi-p4">--%</span>
-                </div>
-                <span class="text-[9px] text-slate-500 mt-1 whitespace-nowrap truncate" id="slames-kpi-p4-vol">0 ev (0 fora)</span>
+                <p class="text-[9.5px] text-slate-500 mt-1 whitespace-nowrap truncate" id="slames-kpi-p4-vol">0 ev (0 fora)</p>
               </div>
             </section>
 
@@ -400,72 +355,77 @@
               </div>
             </section>
 
-            <!-- 4. RODAPÉ EM 3 COLUNAS (REDE MÓVEL | REDE FIXA | DETALHAMENTO POR MUNICÍPIO) -->
-            <section class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+            <!-- 4. RODAPÉ (3/4 REDES MÓVEL & FIXA | 1/4 DETALHAMENTO POR MUNICÍPIO) -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
               
-              <!-- REDE MÓVEL -->
-              <div class="lg:col-span-3 bg-white rounded-xl border border-slate-300 shadow-2xs overflow-hidden">
-                <div class="bg-[#083358] text-white px-3 py-2 flex items-center justify-between gap-2">
-                  <h3 class="text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1.5">
-                    <i class="fa-solid fa-tower-cell text-amber-300"></i> REDE MÓVEL
-                  </h3>
-                  <span class="text-[9.5px] text-sky-200 font-semibold">P1, P2, P3 e P4</span>
+              <!-- 3/4 (9 colunas) para os cards de Rede Móvel e Rede Fixa -->
+              <div class="lg:col-span-9 grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
+                
+                <!-- REDE MÓVEL -->
+                <div class="bg-white rounded-xl border border-slate-300 shadow-2xs overflow-hidden flex flex-col h-full">
+                  <div class="bg-[#083358] text-white px-3 py-2 flex items-center justify-between gap-2">
+                    <h3 class="text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+                      <i class="fa-solid fa-tower-cell text-amber-300"></i> REDE MÓVEL
+                    </h3>
+                    <span class="text-[9.5px] text-sky-200 font-semibold">P1, P2, P3 e P4</span>
+                  </div>
+                  <div class="overflow-x-auto flex-1">
+                    <table class="w-full text-[10.5px] border-collapse">
+                      <thead>
+                        <tr class="bg-[#0b4a80] text-white font-extrabold uppercase tracking-wider">
+                          <th class="py-1.5 px-2 text-center">DDD</th>
+                          <th class="py-1.5 px-2 text-center">P1</th>
+                          <th class="py-1.5 px-2 text-center">P2</th>
+                          <th class="py-1.5 px-2 text-center">P3</th>
+                          <th class="py-1.5 px-2 text-center">P4</th>
+                        </tr>
+                      </thead>
+                      <tbody id="slames-tbody-movel" class="divide-y divide-slate-200 font-bold text-slate-900"></tbody>
+                    </table>
+                  </div>
                 </div>
-                <div class="overflow-x-auto">
-                  <table class="w-full text-[10.5px] border-collapse">
-                    <thead>
-                      <tr class="bg-[#0b4a80] text-white font-extrabold uppercase tracking-wider">
-                        <th class="py-1.5 px-2 text-center">DDD</th>
-                        <th class="py-1.5 px-2 text-center">P1</th>
-                        <th class="py-1.5 px-2 text-center">P2</th>
-                        <th class="py-1.5 px-2 text-center">P3</th>
-                        <th class="py-1.5 px-2 text-center">P4</th>
-                      </tr>
-                    </thead>
-                    <tbody id="slames-tbody-movel" class="divide-y divide-slate-200 font-bold text-slate-900"></tbody>
-                  </table>
+
+                <!-- REDE FIXA -->
+                <div class="bg-white rounded-xl border border-slate-300 shadow-2xs overflow-hidden flex flex-col h-full">
+                  <div class="bg-[#083358] text-white px-3 py-2 flex items-center justify-between gap-2">
+                    <h3 class="text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+                      <i class="fa-solid fa-network-wired text-sky-300"></i> REDE FIXA
+                    </h3>
+                    <span class="text-[9.5px] text-sky-200 font-semibold">P1, P2, P3 e P4</span>
+                  </div>
+                  <div class="overflow-x-auto flex-1">
+                    <table class="w-full text-[10.5px] border-collapse">
+                      <thead>
+                        <tr class="bg-[#0b4a80] text-white font-extrabold uppercase tracking-wider">
+                          <th class="py-1.5 px-2 text-center">DDD</th>
+                          <th class="py-1.5 px-2 text-center">P1</th>
+                          <th class="py-1.5 px-2 text-center">P2</th>
+                          <th class="py-1.5 px-2 text-center">P3</th>
+                          <th class="py-1.5 px-2 text-center">P4</th>
+                        </tr>
+                      </thead>
+                      <tbody id="slames-tbody-fixa" class="divide-y divide-slate-200 font-bold text-slate-900"></tbody>
+                    </table>
+                  </div>
                 </div>
+
               </div>
 
-              <!-- REDE FIXA -->
-              <div class="lg:col-span-3 bg-white rounded-xl border border-slate-300 shadow-2xs overflow-hidden">
+              <!-- 1/4 (3 colunas) para o card Detalhamento por Município -->
+              <div class="lg:col-span-3 bg-white rounded-xl border border-slate-300 shadow-2xs overflow-hidden flex flex-col h-full">
                 <div class="bg-[#083358] text-white px-3 py-2 flex items-center justify-between gap-2">
-                  <h3 class="text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1.5">
-                    <i class="fa-solid fa-network-wired text-sky-300"></i> REDE FIXA
+                  <h3 class="text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1.5 truncate">
+                    <i class="fa-solid fa-city text-emerald-300"></i> MUNICÍPIO
                   </h3>
-                  <span class="text-[9.5px] text-sky-200 font-semibold">P1, P2, P3 e P4</span>
+                  <span class="text-[9.5px] text-sky-200 font-semibold whitespace-nowrap">P1 4h</span>
                 </div>
-                <div class="overflow-x-auto">
-                  <table class="w-full text-[10.5px] border-collapse">
-                    <thead>
-                      <tr class="bg-[#0b4a80] text-white font-extrabold uppercase tracking-wider">
-                        <th class="py-1.5 px-2 text-center">DDD</th>
-                        <th class="py-1.5 px-2 text-center">P1</th>
-                        <th class="py-1.5 px-2 text-center">P2</th>
-                        <th class="py-1.5 px-2 text-center">P3</th>
-                        <th class="py-1.5 px-2 text-center">P4</th>
-                      </tr>
-                    </thead>
-                    <tbody id="slames-tbody-fixa" class="divide-y divide-slate-200 font-bold text-slate-900"></tbody>
-                  </table>
-                </div>
-              </div>
-
-              <!-- DETALHAMENTO POR MUNICÍPIO / CIDADE (SLA P1 4 HORAS) -->
-              <div class="lg:col-span-6 bg-white rounded-xl border border-slate-300 shadow-2xs overflow-hidden">
-                <div class="bg-[#083358] text-white px-3 py-2 flex items-center justify-between gap-2">
-                  <h3 class="text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1.5">
-                    <i class="fa-solid fa-city text-emerald-300"></i> DETALHAMENTO POR MUNICÍPIO
-                  </h3>
-                  <span class="text-[9.5px] text-sky-200 font-semibold">SLA P1 4 Horas</span>
-                </div>
-                <div class="overflow-x-auto max-h-[340px]">
-                  <table class="w-full text-[10.5px] border-collapse">
+                <div class="overflow-y-auto flex-1 max-h-[285px]">
+                  <table class="w-full text-[10px] border-collapse">
                     <thead class="bg-[#0b4a80] text-white font-extrabold uppercase tracking-wider sticky top-0 z-10">
                       <tr>
-                        <th class="py-1.5 px-3 text-left">Município</th>
+                        <th class="py-1.5 px-2 text-left">Município</th>
                         <th class="py-1.5 px-2 text-left">Coordenador</th>
-                        <th class="py-1.5 px-3 text-center">P1 4 Horas</th>
+                        <th class="py-1.5 px-2 text-center">P1</th>
                       </tr>
                     </thead>
                     <tbody id="slames-tbody-cidades" class="divide-y divide-slate-200 font-bold text-slate-900"></tbody>
@@ -1577,7 +1537,8 @@
       const colStatus = sampleKeys.find(k => /status/i.test(k));
       const colEventos = sampleKeys.find(k => /event|total|qtd|vol|entrante|ta/i.test(k)) || sampleKeys[1];
       const colSLA = sampleKeys.find(k => /sla|%|ating|perc/i.test(k) && !/indicador/i.test(k)) || sampleKeys[2];
-      const colCoordenador = sampleKeys.find(k => /coordenador|cador|microreg|microrreg/i.test(k));
+      // Corrigido: exclui "indicador" para não capturar TA P1 no lugar do Coordenador
+      const colCoordenador = sampleKeys.find(k => /coordenador/i.test(k) && !/indicador/i.test(k));
       const colMunicipio = sampleKeys.find(k => /municipio|município|cidade/i.test(k));
 
       const totPri = {
@@ -1684,33 +1645,27 @@
 
       const p1EvTotal = Math.round(totPri.P1.total);
       const p1DentroTotal = Math.round(totPri.P1.dentro);
-      const p1ForaTotal = Math.max(0, p1EvTotal - p1DentroTotal);
       const slaP1ConsolidadoNum = p1EvTotal > 0 ? ((p1DentroTotal / p1EvTotal) * 100) : 0;
 
       const elGeral = document.getElementById('slames-kpi-geral');
-      elGeral.innerText = `${slaP1ConsolidadoNum.toFixed(1).replace('.', ',')}%`;
-      elGeral.className = `text-2xl font-black tracking-tight ${slaP1ConsolidadoNum >= 85 ? 'text-emerald-400' : (slaP1ConsolidadoNum >= 80 ? 'text-amber-400' : 'text-rose-400')}`;
-
-      const elSit = document.getElementById('slames-kpi-situacao');
-      if (slaP1ConsolidadoNum >= 85) {
-        elSit.innerText = 'Atingiu meta';
-        elSit.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-md whitespace-nowrap bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-      } else if (slaP1ConsolidadoNum >= 80) {
-        elSit.innerText = 'Atenção';
-        elSit.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-md whitespace-nowrap bg-amber-500/20 text-amber-300 border border-amber-500/30';
-      } else {
-        elSit.innerText = 'Abaixo da meta';
-        elSit.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-md whitespace-nowrap bg-rose-500/20 text-rose-300 border border-rose-500/30';
+      if (elGeral) {
+        elGeral.innerText = `${slaP1ConsolidadoNum.toFixed(1).replace('.', ',')}%`;
+        elGeral.className = `text-2xl font-black tracking-tight ${slaP1ConsolidadoNum >= 85 ? 'text-emerald-400' : (slaP1ConsolidadoNum >= 80 ? 'text-amber-400' : 'text-rose-400')}`;
       }
 
-      document.getElementById('slames-kpi-eventos').innerText = p1EvTotal;
-      document.getElementById('slames-kpi-dentro').innerText = p1DentroTotal;
-      document.getElementById('slames-kpi-fora').innerText = p1ForaTotal;
-
-      const dentroPct = p1EvTotal > 0 ? ((p1DentroTotal / p1EvTotal) * 100).toFixed(1) : '0.0';
-      const foraPct = p1EvTotal > 0 ? ((p1ForaTotal / p1EvTotal) * 100).toFixed(1) : '0.0';
-      document.getElementById('slames-kpi-dentro-pct').innerText = `${dentroPct}%`;
-      document.getElementById('slames-kpi-fora-pct').innerText = `${foraPct}%`;
+      const elSit = document.getElementById('slames-kpi-situacao');
+      if (elSit) {
+        if (slaP1ConsolidadoNum >= 85) {
+          elSit.innerText = 'Atingiu meta';
+          elSit.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-md whitespace-nowrap bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        } else if (slaP1ConsolidadoNum >= 80) {
+          elSit.innerText = 'Atenção';
+          elSit.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-md whitespace-nowrap bg-amber-500/20 text-amber-300 border border-amber-500/30';
+        } else {
+          elSit.innerText = 'Abaixo da meta';
+          elSit.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-md whitespace-nowrap bg-rose-500/20 text-rose-300 border border-rose-500/30';
+        }
+      }
 
       ['P1', 'P2', 'P3', 'P4'].forEach((p, idx) => {
         const num = idx + 1;
@@ -1720,9 +1675,14 @@
         const perc = totPri[p].total > 0 ? ((totPri[p].dentro / totPri[p].total) * 100) : 0;
 
         const elVal = document.getElementById(`slames-kpi-p${num}`);
-        elVal.innerText = `${perc.toFixed(1).replace('.', ',')}%`;
-        elVal.className = `text-lg font-extrabold leading-none ${p === 'P1' ? getSLATextClass(perc) : getSLATextClassP234(perc)}`;
-        document.getElementById(`slames-kpi-p${num}-vol`).innerHTML = `${tot} ev (<span class="text-rose-600 font-bold">${fora} fora</span>)`;
+        if (elVal) {
+          elVal.innerText = `${perc.toFixed(1).replace('.', ',')}%`;
+          elVal.className = `text-2xl font-black tracking-tight leading-none ${p === 'P1' ? getSLATextClass(perc) : getSLATextClassP234(perc)}`;
+        }
+        const elVol = document.getElementById(`slames-kpi-p${num}-vol`);
+        if (elVol) {
+          elVol.innerHTML = `${tot} ev (<span class="${p === 'P1' ? 'text-rose-400' : 'text-rose-600'} font-bold">${fora} fora</span>)`;
+        }
       });
 
       const dddsOrdenados = Object.keys(dddTableMap).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -1787,9 +1747,9 @@
             const bg = c.sla >= 85 ? 'bg-[#dcfce7] text-emerald-950' : (c.sla >= 80 ? 'bg-[#fef3c7] text-amber-950' : 'bg-[#fee2e2] text-rose-950');
             return `
               <tr class="hover:brightness-95 transition">
-                <td class="py-1.5 px-3 text-left font-extrabold text-slate-900 bg-slate-50 truncate max-w-[180px]">${c.municipio}</td>
-                <td class="py-1.5 px-2 text-left text-[10.5px] text-slate-500 bg-white truncate max-w-[140px]">${c.coord}</td>
-                <td class="py-1.5 px-3 text-center font-extrabold ${bg}">${c.sla.toFixed(2).replace('.', ',')}%</td>
+                <td class="py-1.5 px-2 text-left font-extrabold text-slate-900 bg-slate-50 truncate max-w-[115px]">${c.municipio}</td>
+                <td class="py-1.5 px-2 text-left text-[9.5px] text-slate-500 bg-white truncate max-w-[95px]">${c.coord}</td>
+                <td class="py-1.5 px-2 text-center font-extrabold ${bg}">${c.sla.toFixed(1).replace('.', ',')}%</td>
               </tr>`;
           }).join('');
 
