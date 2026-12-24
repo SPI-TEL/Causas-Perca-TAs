@@ -165,6 +165,11 @@
           <span>SLA Mês Atual</span>
         </button>
 
+        <button id="tab-btn-grafico-ddd" onclick="switchPortalTab('grafico-ddd')" class="browser-tab browser-tab-inactive">
+          <i class="fa-solid fa-chart-column text-sky-600"></i>
+          <span>Gráfico por DDD</span>
+        </button>
+
         <button id="tab-btn-analitico" onclick="switchPortalTab('analitico')" class="browser-tab browser-tab-inactive">
           <i class="fa-solid fa-triangle-exclamation text-rose-500 animate-pulse"></i>
           <span>Causa de Perda (Analítico)</span>
@@ -182,7 +187,7 @@
         <!-- =================================================================== -->
         <div id="view-tab-sla-mes" class="flex flex-col gap-2.5">
 
-          <!-- Filtro rápido compacto -->
+          <!-- Filtro rápido compacto (SEM FILTRO DE MÊS) -->
           <section class="bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3 no-print">
             <div class="flex flex-wrap items-center gap-3">
               <div class="flex items-center gap-2">
@@ -191,13 +196,6 @@
                   <option value="ALL">Todas as Redes</option>
                   <option value="Móvel" selected>Rede Móvel</option>
                   <option value="Fixa">Rede Fixa</option>
-                </select>
-              </div>
-
-              <div class="flex items-center gap-2">
-                <label class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">Mês</label>
-                <select id="slames-filter-mes" onchange="renderSLADashboardTab()" class="text-xs bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none min-w-[130px]">
-                  <option value="ALL">Mês Atual</option>
                 </select>
               </div>
 
@@ -213,14 +211,14 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
-              <span class="inline-flex items-center gap-1 font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md whitespace-nowrap">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> P1 ≥ 85% | P2..P4 &gt; 75%
+              <span class="inline-flex items-center gap-1 font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md whitespace-nowrap">
+                <span class="w-3 border-t-2 border-dashed border-blue-600 inline-block"></span> Meta 85% (P1) / 75% (P2..P4)
               </span>
               <span class="inline-flex items-center gap-1 font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md whitespace-nowrap">
-                <span class="w-2 h-2 rounded-full bg-amber-500"></span> P1 80–84,9% | P2..P4 70–75%
+                <span class="w-3 border-t-2 border-dashed border-amber-500 inline-block"></span> Mínimo 80% (P1) / 70% (P2..P4)
               </span>
               <span class="inline-flex items-center gap-1 font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md whitespace-nowrap">
-                <span class="w-2 h-2 rounded-full bg-rose-500"></span> P1 &lt; 80% | P2..P4 &lt; 70%
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span> Crítico &lt; 80% / &lt; 70%
               </span>
             </div>
           </section>
@@ -346,8 +344,8 @@
                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span> Fora P1</span>
                 <span id="legend-slames-dia" class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-500 inline-block"></span> SLA Dia</span>
                 <span id="legend-slames-acum" class="hidden flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-teal-600 inline-block"></span> SLA Acumulativo</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Meta 85%</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Alerta 80%</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> Meta 85%</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Mínimo 80%</span>
               </div>
             </div>
 
@@ -378,28 +376,28 @@
           <section class="grid grid-cols-1 lg:grid-cols-2 gap-3">
             
             <div class="bg-white p-3.5 rounded-xl border border-slate-300 shadow-2xs">
-              <h4 class="text-center text-xs font-extrabold text-slate-800 mb-2">SLA P1 4 Horas (Meta 85%)</h4>
+              <h4 class="text-center text-xs font-extrabold text-slate-800 mb-2">SLA P1 4 Horas (Mínimo 80% | Meta 85%)</h4>
               <div class="h-56 relative">
                 <canvas id="chart-slames-p1"></canvas>
               </div>
             </div>
 
             <div class="bg-white p-3.5 rounded-xl border border-slate-300 shadow-2xs">
-              <h4 class="text-center text-xs font-extrabold text-slate-800 mb-2">SLA P2 12 Horas (Meta &gt; 75%)</h4>
+              <h4 class="text-center text-xs font-extrabold text-slate-800 mb-2">SLA P2 12 Horas (Mínimo 70% | Meta 75%)</h4>
               <div class="h-56 relative">
                 <canvas id="chart-slames-p2"></canvas>
               </div>
             </div>
 
             <div class="bg-white p-3.5 rounded-xl border border-slate-300 shadow-2xs">
-              <h4 class="text-center text-xs font-extrabold text-slate-800 mb-2">SLA P3 24 Horas (Meta &gt; 75%)</h4>
+              <h4 class="text-center text-xs font-extrabold text-slate-800 mb-2">SLA P3 24 Horas (Mínimo 70% | Meta 75%)</h4>
               <div class="h-56 relative">
                 <canvas id="chart-slames-p3"></canvas>
               </div>
             </div>
 
             <div class="bg-white p-3.5 rounded-xl border border-slate-300 shadow-2xs">
-              <h4 class="text-center text-xs font-extrabold text-slate-800 mb-2">SLA P4 10 Dias (Meta &gt; 75%)</h4>
+              <h4 class="text-center text-xs font-extrabold text-slate-800 mb-2">SLA P4 10 Dias (Mínimo 70% | Meta 75%)</h4>
               <div class="h-56 relative">
                 <canvas id="chart-slames-p4"></canvas>
               </div>
@@ -407,44 +405,93 @@
 
           </section>
 
-          <!-- 4. CARD TABELA CONSOLIDADA POR DDD -->
-          <section class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
-            <div class="bg-[#083358] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider" id="slames-tabela-titulo">
-                MÓVEL — SLA P1, P2, P3 e P4 — por DDD
-              </h3>
-              <span class="text-[10px] text-sky-200 font-medium">Fonte: Aba Avaliação Mês</span>
+          <!-- 4. NOVOS PAINÉIS: SLA POR MICRORREGIÃO / COORDENADOR (IMG 6) + SLA POR CIDADE (IMG 5) -->
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            
+            <!-- SLA POR MICRORREGIÃO / COORDENADOR -->
+            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden flex flex-col">
+              <div class="bg-[#083358] text-white px-4 py-2 flex items-center justify-between gap-2">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-2">
+                  <i class="fa-solid fa-map-location-dot text-amber-300"></i> SLA por Microrregião / Coordenador
+                </h3>
+                <span class="text-[10px] text-sky-200 font-medium">P1, P2, P3 e P4</span>
+              </div>
+              <div class="overflow-x-auto max-h-[380px]">
+                <table class="w-full text-xs border-collapse">
+                  <thead class="bg-[#0b4a80] text-white font-extrabold uppercase text-[10px] tracking-wider sticky top-0 z-10">
+                    <tr>
+                      <th class="py-2 px-3 text-left">Coordenador / Microrregião</th>
+                      <th class="py-2 px-2 text-center">DDD</th>
+                      <th class="py-2 px-2 text-center">TA P1</th>
+                      <th class="py-2 px-2 text-center">TA P2</th>
+                      <th class="py-2 px-2 text-center">TA P3</th>
+                      <th class="py-2 px-2 text-center">TA P4</th>
+                    </tr>
+                  </thead>
+                  <tbody id="slames-tbody-microregiao" class="divide-y divide-slate-200 font-bold text-slate-800">
+                  </tbody>
+                </table>
+              </div>
             </div>
 
-            <div class="overflow-x-auto">
-              <table class="w-full text-center border-collapse text-xs">
-                <thead>
-                  <tr class="bg-[#0b4a80] text-white font-extrabold uppercase text-[10px] tracking-wider border-b border-slate-300">
-                    <th class="py-2 px-3 text-left">DDD</th>
-                    <th class="py-2 px-3">P1 4h</th>
-                    <th class="py-2 px-3">P2 12h</th>
-                    <th class="py-2 px-3">P3 24h</th>
-                    <th class="py-2 px-3">P4 10d</th>
-                    <th class="py-2 px-3">EVENTOS</th>
-                    <th class="py-2 px-3">DENTRO</th>
-                    <th class="py-2 px-3">FORA</th>
-                    <th class="py-2 px-3">SLA GERAL</th>
-                    <th class="py-2 px-3">META</th>
-                    <th class="py-2 px-3">SITUAÇÃO</th>
-                  </tr>
-                </thead>
-                <tbody id="slames-tbody-ddd" class="divide-y divide-slate-200 font-bold text-slate-800">
-                </tbody>
-                <tfoot id="slames-tfoot-ddd" class="bg-slate-100 border-t-2 border-slate-300 font-extrabold text-slate-900">
-                </tfoot>
-              </table>
+            <!-- DETALHAMENTO POR MUNICÍPIO / CIDADE (SLA P1 4 HORAS) -->
+            <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden flex flex-col">
+              <div class="bg-[#0f172a] text-white px-4 py-2 flex items-center justify-between gap-2">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-2">
+                  <i class="fa-solid fa-city text-emerald-400"></i> Detalhamento por Município
+                </h3>
+                <span class="text-[10px] font-extrabold bg-amber-300 text-slate-900 px-2 py-0.5 rounded">SLA P1 4 Horas</span>
+              </div>
+              <div class="overflow-x-auto max-h-[380px]">
+                <table class="w-full text-xs border-collapse">
+                  <thead class="bg-slate-200 text-slate-800 font-extrabold uppercase text-[10px] tracking-wider sticky top-0 z-10 border-b border-slate-300">
+                    <tr>
+                      <th class="py-2 px-3 text-left">Município</th>
+                      <th class="py-2 px-2 text-left">Coordenador</th>
+                      <th class="py-2 px-3 text-center">P1 4 Horas</th>
+                    </tr>
+                  </thead>
+                  <tbody id="slames-tbody-cidades" class="divide-y divide-slate-200 font-bold text-slate-800">
+                  </tbody>
+                </table>
+              </div>
             </div>
+
           </section>
 
         </div>
 
         <!-- =================================================================== -->
-        <!-- ABA 2: CAUSA DE PERDA (ANALÍTICO) - LAYOUT COMPACTO                 -->
+        <!-- ABA 2: GRÁFICO POR DDD (ESTILO IMAGEM 3)                            -->
+        <!-- =================================================================== -->
+        <div id="view-tab-grafico-ddd" class="hidden flex flex-col gap-3">
+          <section class="bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3 no-print">
+            <div class="flex items-center gap-2">
+              <div class="bg-sky-600 text-white p-1.5 rounded-lg">
+                <i class="fa-solid fa-chart-column text-xs"></i>
+              </div>
+              <div>
+                <h3 class="text-xs font-extrabold text-slate-800">Evolução Diária SLA P1 por DDD</h3>
+                <p class="text-[10px] text-slate-400">Acompanhamento individual de encerrados, % SLA e linha de meta por DDD</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-600">
+              <span class="flex items-center gap-1.5"><span class="w-4 h-2.5 bg-[#0284c7] inline-block rounded-xs"></span> Encerrados</span>
+              <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-[#0ea5e9] inline-block"></span> SLA</span>
+              <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-dotted border-[#10b981] inline-block"></span> Meta (80%)</span>
+            </div>
+          </section>
+
+          <div id="container-graficos-por-ddd" class="flex flex-col gap-3">
+            <div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-xs text-slate-400">
+              Carregando gráficos por DDD...
+            </div>
+          </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- ABA 3: CAUSA DE PERDA (ANALÍTICO) - LAYOUT COMPACTO                 -->
         <!-- =================================================================== -->
         <div id="view-tab-analitico" class="hidden flex flex-col gap-2.5">
 
@@ -816,7 +863,6 @@
   <!-- MODAL SLA POR DDD DO DIA CLICADO -->
   <div id="modal-sla-ddd-dia" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4" onclick="if(event.target === this) closeModalSLADDD()">
     <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden p-6">
-      
       <div class="flex items-start justify-between pb-4 border-b border-slate-100">
         <div class="flex items-center gap-3">
           <div class="bg-[#0f172a] text-white p-2.5 rounded-xl shadow-xs flex items-center justify-center">
@@ -829,43 +875,29 @@
             </p>
           </div>
         </div>
-
         <button onclick="closeModalSLADDD()" class="text-slate-400 hover:text-slate-700 text-xl p-1 transition">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-
       <div class="flex items-center justify-between px-4 py-4 text-xs font-semibold text-slate-600">
-        <span class="flex items-center gap-2">
-          <span class="w-3.5 h-3.5 rounded-full bg-[#ef4444] inline-block"></span> &lt;80%
-        </span>
-        <span class="flex items-center gap-2">
-          <span class="w-3.5 h-3.5 rounded-full bg-[#eab308] inline-block"></span> 80% - 84,9%
-        </span>
-        <span class="flex items-center gap-2">
-          <span class="w-3.5 h-3.5 rounded-full bg-[#10b981] inline-block"></span> ≥85%
-        </span>
+        <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-[#ef4444] inline-block"></span> &lt;80%</span>
+        <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-[#eab308] inline-block"></span> 80% - 84,9%</span>
+        <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-[#10b981] inline-block"></span> ≥85%</span>
       </div>
-
       <div class="h-72 relative w-full pt-2">
         <canvas id="chart-modal-ddd-dia"></canvas>
       </div>
-
     </div>
   </div>
 
   <!-- MODAL DE TRATATIVA / AÇÃO DA TA -->
   <div id="modal-acao-ta" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden">
-      
       <div class="px-5 py-3 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 class="text-base font-extrabold text-slate-800 leading-tight">
-            Atualizar TA: <span id="modal-ta-id" class="text-blue-600">--</span>
-          </h3>
+          <h3 class="text-base font-extrabold text-slate-800 leading-tight">Atualizar TA: <span id="modal-ta-id" class="text-blue-600">--</span></h3>
           <p class="text-[11px] font-medium text-slate-500 mt-0.5" id="modal-ta-subtitle">SITE | MUNICÍPIO (DDD)</p>
         </div>
-
         <div class="flex items-center gap-3">
           <div class="bg-white border border-slate-200 rounded-xl px-3 py-1.5 flex items-center gap-4 shadow-2xs">
             <div>
@@ -877,10 +909,7 @@
               <span class="text-[11px] font-extrabold text-rose-600" id="modal-ta-tempo">--</span>
             </div>
           </div>
-
-          <button onclick="closeModalAcao()" class="text-slate-400 hover:text-slate-700 text-lg p-1 transition">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
+          <button onclick="closeModalAcao()" class="text-slate-400 hover:text-slate-700 text-lg p-1 transition"><i class="fa-solid fa-xmark"></i></button>
         </div>
       </div>
 
@@ -893,82 +922,64 @@
             <div class="flex items-center gap-3">
               <span id="box-sugestao-segmento" class="hidden text-[11px] text-slate-600 bg-white border border-sky-200 rounded-md px-2 py-0.5">
                 Sugestão: <strong class="text-sky-800" id="txt-sugestao-segmento">--</strong>
-                <button type="button" onclick="aplicarSugestaoSegmento()" class="ml-1 text-blue-600 hover:text-blue-800 font-extrabold underline">
-                  Aplicar
-                </button>
+                <button type="button" onclick="aplicarSugestaoSegmento()" class="ml-1 text-blue-600 hover:text-blue-800 font-extrabold underline">Aplicar</button>
               </span>
               <span class="text-[11px] font-extrabold text-sky-700" id="lbl-soma-tempos">Total: 0 min</span>
             </div>
           </div>
-
           <div class="grid grid-cols-3 gap-2.5">
             <div>
               <label class="block text-[11px] font-bold text-slate-700 mb-1">1. Tempo Acionamento (min):</label>
               <input type="number" min="0" id="input-tempo-acionamento" oninput="avaliarSugestaoSegmento()" placeholder="Ex: 15" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
             </div>
-
             <div>
               <label class="block text-[11px] font-bold text-slate-700 mb-1">2. Tempo Deslocamento (min):</label>
               <input type="number" min="0" id="input-tempo-deslocamento" oninput="avaliarSugestaoSegmento()" placeholder="Ex: 60" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
             </div>
-
             <div>
               <label class="block text-[11px] font-bold text-slate-700 mb-1">3. Tempo Recuperação (min):</label>
               <input type="number" min="0" id="input-tempo-recuperacao" oninput="avaliarSugestaoSegmento()" placeholder="Ex: 120" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
             </div>
           </div>
         </div>
-
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Segmento (Causa Raiz):</label>
           <select id="input-acao-segmento" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
             <option value="">Selecione um Segmento...</option>
           </select>
         </div>
-
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Justificativa da Perda:</label>
           <textarea id="input-acao-justificativa" rows="2" placeholder="Descreva o motivo detalhado do estouro do SLA..." class="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none"></textarea>
         </div>
-
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Ação Corretiva / Preventiva:</label>
           <textarea id="input-acao-corretiva" rows="2" placeholder="Insira a ação corretiva ou preventiva tomada para evitar recorrência..." class="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none"></textarea>
         </div>
-
         <div id="modal-acao-feedback" class="hidden p-2 rounded-lg text-xs font-semibold"></div>
       </div>
 
       <div class="px-5 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
-        <button onclick="closeModalAcao()" class="px-4 py-1.5 bg-slate-500 hover:bg-slate-600 text-white rounded-lg text-xs font-bold transition">
-          Fechar
-        </button>
+        <button onclick="closeModalAcao()" class="px-4 py-1.5 bg-slate-500 hover:bg-slate-600 text-white rounded-lg text-xs font-bold transition">Fechar</button>
         <button id="btn-salvar-acao" onclick="salvarAcaoTA()" class="px-5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
           <i class="fa-solid fa-floppy-disk"></i> Salvar
         </button>
       </div>
-
     </div>
   </div>
 
   <!-- MODAL ANÁLISE EVOLUÇÃO D-1 -->
   <div id="modal-d1" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 md:p-6">
     <div class="bg-white rounded-2xl max-w-6xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
-      
       <div class="bg-[#0f172a] text-white p-4 flex items-center justify-between border-b border-slate-800">
         <div class="flex items-center space-x-3">
-          <div class="bg-indigo-600 p-2.5 rounded-xl text-white shadow-sm">
-            <i class="fa-solid fa-chart-line text-lg"></i>
-          </div>
+          <div class="bg-indigo-600 p-2.5 rounded-xl text-white shadow-sm"><i class="fa-solid fa-chart-line text-lg"></i></div>
           <div>
             <h3 class="text-sm font-extrabold tracking-tight text-white">Painel Diário — Evolução D-1 P1 por DDD (Aba Avaliação Mês)</h3>
             <p class="text-[11px] text-slate-400 mt-0.5" id="d1-modal-subtitle">Somente indicadores P1 Móvel e P1 Fixa em tempo real.</p>
           </div>
         </div>
-
-        <button onclick="closeModalD1()" class="text-slate-400 hover:text-white text-xl p-1.5 transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <button onclick="closeModalD1()" class="text-slate-400 hover:text-white text-xl p-1.5 transition"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <div class="bg-slate-50 border-b border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
@@ -981,7 +992,6 @@
               <option value="Fixa">Fixa (P1)</option>
             </select>
           </div>
-
           <div>
             <label class="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">Indicador P1</label>
             <select id="d1-filter-indicador" onchange="renderD1PainelTable()" class="text-xs bg-white border border-slate-300 rounded-lg p-2 font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none min-w-[200px]">
@@ -989,7 +999,6 @@
             </select>
           </div>
         </div>
-
         <div class="bg-indigo-50 border border-indigo-200/80 rounded-xl px-3.5 py-1.5 text-right">
           <span class="text-[9px] uppercase font-bold text-indigo-500 block tracking-wider">DATA DE ACESSO ATUAL</span>
           <span class="text-xs font-extrabold text-indigo-900" id="d1-lbl-date-access">--/--/----</span>
@@ -1001,7 +1010,6 @@
           <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
           <span>A processar e a calcular indicadores D-1 P1 da aba Avaliação Mês...</span>
         </div>
-
         <div id="d1-table-wrapper" class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
@@ -1052,27 +1060,18 @@
     const multiFilterState = {
       mes: { options: [], selected: new Set(), defaultAllLabel: 'Todos os Meses' },
       rede: {
-        options: [
-          { value: 'Fixa', label: 'Rede Fixa' },
-          { value: 'Móvel', label: 'Rede Móvel' }
-        ],
+        options: [{ value: 'Fixa', label: 'Rede Fixa' }, { value: 'Móvel', label: 'Rede Móvel' }],
         selected: new Set(),
         defaultAllLabel: 'Todas as Redes'
       },
       ddd: { options: [], selected: new Set(), defaultAllLabel: 'Todos os DDDs' },
       status: {
-        options: [
-          { value: 'Justificado', label: 'Analisados / Validados' },
-          { value: 'Pendente', label: 'Pendentes' }
-        ],
+        options: [{ value: 'Justificado', label: 'Analisados / Validados' }, { value: 'Pendente', label: 'Pendentes' }],
         selected: new Set(),
         defaultAllLabel: 'Todos os Estados'
       },
       tempo: {
-        options: [
-          { value: 'LT30', label: '< 30 Minutos' },
-          { value: 'GTE30', label: '>= 30 Minutos' }
-        ],
+        options: [{ value: 'LT30', label: '< 30 Minutos' }, { value: 'GTE30', label: '>= 30 Minutos' }],
         selected: new Set(),
         defaultAllLabel: 'Todos os Tempos'
       },
@@ -1095,6 +1094,7 @@
     let chartSlamesP2Inst = null;
     let chartSlamesP3Inst = null;
     let chartSlamesP4Inst = null;
+    let chartsPorDDDInstances = [];
 
     const NOME_MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
     const MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -1141,20 +1141,31 @@
     function switchPortalTab(tabName) {
       const viewAnalitico = document.getElementById('view-tab-analitico');
       const viewSlaMes = document.getElementById('view-tab-sla-mes');
+      const viewGraficoDDD = document.getElementById('view-tab-grafico-ddd');
+
       const btnAnalitico = document.getElementById('tab-btn-analitico');
       const btnSlaMes = document.getElementById('tab-btn-sla-mes');
+      const btnGraficoDDD = document.getElementById('tab-btn-grafico-ddd');
+
+      viewSlaMes.classList.add('hidden');
+      viewAnalitico.classList.add('hidden');
+      viewGraficoDDD.classList.add('hidden');
+
+      btnSlaMes.className = "browser-tab browser-tab-inactive";
+      btnAnalitico.className = "browser-tab browser-tab-inactive";
+      btnGraficoDDD.className = "browser-tab browser-tab-inactive";
 
       if (tabName === 'sla-mes') {
         viewSlaMes.classList.remove('hidden');
-        viewAnalitico.classList.add('hidden');
         btnSlaMes.className = "browser-tab browser-tab-active";
-        btnAnalitico.className = "browser-tab browser-tab-inactive";
         renderSLADashboardTab();
+      } else if (tabName === 'grafico-ddd') {
+        viewGraficoDDD.classList.remove('hidden');
+        btnGraficoDDD.className = "browser-tab browser-tab-active";
+        renderGraficosPorDDDTab();
       } else {
         viewAnalitico.classList.remove('hidden');
-        viewSlaMes.classList.add('hidden');
         btnAnalitico.className = "browser-tab browser-tab-active";
-        btnSlaMes.className = "browser-tab browser-tab-inactive";
       }
     }
 
@@ -1179,8 +1190,7 @@
 
     function isIndicadorP1Valido(indicadorStr) {
       if (!indicadorStr) return true;
-      const ind = indicadorStr.toString().toUpperCase().trim();
-      return ind.includes('P1');
+      return indicadorStr.toString().toUpperCase().trim().includes('P1');
     }
 
     document.addEventListener('click', (e) => {
@@ -1224,9 +1234,8 @@
       updateMultiLabel(key);
     }
 
-    function onMultiSelectAll(key, isChecked) {
-      const state = multiFilterState[key];
-      state.selected.clear();
+    function onMultiSelectAll(key) {
+      multiFilterState[key].selected.clear();
       renderMultiDropdown(key);
       if (key === 'slames-ddd') renderSLADashboardTab();
       else applyFilters();
@@ -1236,9 +1245,7 @@
       const state = multiFilterState[key];
       if (isChecked) {
         state.selected.add(val);
-        if (state.selected.size === state.options.length) {
-          state.selected.clear();
-        }
+        if (state.selected.size === state.options.length) state.selected.clear();
       } else {
         state.selected.delete(val);
       }
@@ -1331,7 +1338,6 @@
     function processRawData(rows) {
       parsedData = rows.map((r, index) => {
         const keys = Object.keys(r);
-
         const getValByKey = (exactKeys, targetColIndex = null, excludePrefix = 'ORDEM') => {
           for (let k of keys) {
             let cleanK = k.toUpperCase().trim();
@@ -1372,7 +1378,6 @@
         const dddRaw = getValByKey(['DDD-'], 65) || getValByKey(['DDD'], 26) || 'Não Informado';
         const municipio = getValByKey(['MUNICIPIO', 'MUNICÍPIO', 'CIDADE'], 27) || 'Não Informado';
         const tipoAlarme = getValByKey(['TIPO_ALARME', 'TIPO ALARME', 'ALARME'], 18) || 'Não Informado';
-
         const analiseValC = getValByKey(['ANÁLISE', 'ANALISE', 'VALIDAÇÃO', 'VALIDACAO', 'STATUS'], 2);
         const justificativaD = getValByKey(['JUSTIFICATIVA'], 3);
         let segmentoE = getValByKey(['SEGMENTO', 'CAUSA DA PERDA', 'CAUSA'], 4);
@@ -1381,23 +1386,14 @@
         const tempoAcionamentoG = getValByKey(['TEMPO ACIONAMENTO'], 6);
         const tempoDeslocamentoH = getValByKey(['TEMPO DESLOCAMENTO'], 7);
         const tempoRecuperacaoI = getValByKey(['TEMPO RECUPERAÇÃO', 'TEMPO RECUPERACAO'], 8);
-
         const explicitRede = getValByKey(['PLANTA', 'TIPO DE REDE', 'REDE'], 14);
-        let tipoRede = 'Móvel';
-        if (explicitRede) {
-          tipoRede = explicitRede.toLowerCase().includes('fix') ? 'Fixa' : 'Móvel';
-        }
-
+        let tipoRede = explicitRede ? (explicitRede.toLowerCase().includes('fix') ? 'Fixa' : 'Móvel') : 'Móvel';
         const site = getValByKey(['SITE', 'ESTAÇÃO', 'ESTACAO'], 29) || 'SITE';
         const tempoMin = parseMinutes(getValByKey(['TEMPO PERCA SLA', 'TEMPO PERDA SLA', 'TEMPO PERDA', 'TEMPO'], 1));
 
-        const rawPerAbertura = getValByKey(['PERÍODO ABERTURA', 'PERIODO ABERTURA', 'PERÍODO DE ABERTURA', 'PERIODO_ABERTURA'], 56, 'ORDEM');
-        const rawPerEncerramento = getValByKey(['PERÍODO ENCERRAMENTO', 'PERIODO ENCERRAMENTO', 'PERIODO_ENCERRAMENTO'], 57, 'ORDEM');
-        const rawPerPerdaBM = getValByKey(['PERÍODO DE PERDA', 'PERIODO DE PERDA', 'HORARIO_MAIOR_PERDA'], 64, 'ORDEM');
-
-        const periodoAbertura = parseTurnoString(rawPerAbertura);
-        const encerramento = parseTurnoString(rawPerEncerramento);
-        const turnoMaiorPerda = parseTurnoString(rawPerPerdaBM);
+        const periodoAbertura = parseTurnoString(getValByKey(['PERÍODO ABERTURA', 'PERIODO ABERTURA', 'PERÍODO DE ABERTURA', 'PERIODO_ABERTURA'], 56, 'ORDEM'));
+        const encerramento = parseTurnoString(getValByKey(['PERÍODO ENCERRAMENTO', 'PERIODO ENCERRAMENTO', 'PERIODO_ENCERRAMENTO'], 57, 'ORDEM'));
+        const turnoMaiorPerda = parseTurnoString(getValByKey(['PERÍODO DE PERDA', 'PERIODO DE PERDA', 'HORARIO_MAIOR_PERDA'], 64, 'ORDEM'));
 
         const cleanC = analiseValC.toLowerCase();
         const isJustificado = cleanC.includes('validad') || cleanC.includes('justificad') || cleanC.includes('ok') || cleanC.includes('sim') || (segmentoE !== 'Não Informado' && justificativaD !== '');
@@ -1423,38 +1419,19 @@
         const semanaCalculada = `W${semanaNum}`;
 
         let mesExtenso = getValByKey(['MÊS', 'MES', 'MES_ENCERRAMENTO'], 53);
-        let mesIndex = -1;
-        if (mesExtenso) {
-          mesIndex = NOME_MESES.findIndex(m => m.toLowerCase() === mesExtenso.toLowerCase());
-        }
+        let mesIndex = mesExtenso ? NOME_MESES.findIndex(m => m.toLowerCase() === mesExtenso.toLowerCase()) : -1;
         if (mesIndex === -1 && (dataEncerramentoStr.includes('/') || dataEncerramentoStr.includes('-'))) {
           let partsEnc = dataEncerramentoStr.split(' ')[0].replace(/-/g, '/').split('/');
           if (partsEnc.length >= 2) {
             let monthEnc = parseInt(partsEnc[1]) - 1;
-            if (monthEnc >= 0 && monthEnc < 12) {
-              mesIndex = monthEnc;
-              mesExtenso = NOME_MESES[monthEnc];
-            }
+            if (monthEnc >= 0 && monthEnc < 12) { mesIndex = monthEnc; mesExtenso = NOME_MESES[monthEnc]; }
           }
         }
-        if (!mesExtenso) {
-          mesExtenso = 'Novembro';
-          mesIndex = 10;
-        }
+        if (!mesExtenso) { mesExtenso = 'Novembro'; mesIndex = 10; }
 
         const savedLocal = localStorage.getItem(`ta_acao_${evento}`);
         let localOverrides = {};
-        if (savedLocal) {
-          try { localOverrides = JSON.parse(savedLocal); } catch(e) {}
-        }
-
-        const finalSegmento = (segmentoE !== 'Não Informado') ? segmentoE : (localOverrides.segmento || segmentoE);
-        const finalJustificativa = justificativaD || localOverrides.justificativa || '';
-        const finalAcao = acaoF || localOverrides.acao || '';
-        const finalTempoAcion = tempoAcionamentoG || localOverrides.tempoAcionamento || '';
-        const finalTempoDesloc = tempoDeslocamentoH || localOverrides.tempoDeslocamento || '';
-        const finalTempoRecup = tempoRecuperacaoI || localOverrides.tempoRecuperacao || '';
-        const finalStatus = (isJustificado || localOverrides.segmento) ? 'Justificado' : 'Pendente';
+        if (savedLocal) { try { localOverrides = JSON.parse(savedLocal); } catch(e) {} }
 
         return {
           rowIndex: index + 2,
@@ -1474,15 +1451,15 @@
           tipoAlarme,
           site,
           coordenador,
-          causa: finalSegmento,
-          justificativa: finalJustificativa,
-          acaoCorretiva: finalAcao,
-          tempoAcionamento: finalTempoAcion,
-          tempoDeslocamento: finalTempoDesloc,
-          tempoRecuperacao: finalTempoRecup,
+          causa: (segmentoE !== 'Não Informado') ? segmentoE : (localOverrides.segmento || segmentoE),
+          justificativa: justificativaD || localOverrides.justificativa || '',
+          acaoCorretiva: acaoF || localOverrides.acao || '',
+          tempoAcionamento: tempoAcionamentoG || localOverrides.tempoAcionamento || '',
+          tempoDeslocamento: tempoDeslocamentoH || localOverrides.tempoDeslocamento || '',
+          tempoRecuperacao: tempoRecuperacaoI || localOverrides.tempoRecuperacao || '',
           tipoRede,
           tempoMin,
-          status: finalStatus
+          status: (isJustificado || localOverrides.segmento) ? 'Justificado' : 'Pendente'
         };
       });
 
@@ -1507,6 +1484,9 @@
                 atualizarTimestampAQ2(avaliacaoMesRows);
                 populateSlaMesFilters();
                 renderSLADashboardTab();
+                if (!document.getElementById('view-tab-grafico-ddd').classList.contains('hidden')) {
+                  renderGraficosPorDDDTab();
+                }
                 onD1PlantaChange();
                 if (!document.getElementById('modal-d1').classList.contains('hidden')) {
                   renderD1PainelTable();
@@ -1523,33 +1503,12 @@
     function populateSlaMesFilters() {
       if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) return;
       const sampleKeys = Object.keys(avaliacaoMesRows[0]);
-      const colData = sampleKeys.find(k => /data_encerramento|dt_encerramento|data_enc|encerramento/i.test(k))
-                   || sampleKeys.find(k => /data|dia|dt/i.test(k))
-                   || sampleKeys[0];
-
-      const mesesSet = new Set();
       const dddsSet = new Set();
 
       avaliacaoMesRows.forEach(r => {
-        const dObj = parseDataFlexivel((r[colData] || '').toString());
-        if (dObj) mesesSet.add(NOME_MESES[dObj.getMonth()]);
-
         const dddVal = getDDDColunaAO(r, sampleKeys);
         if (dddVal) dddsSet.add(dddVal);
       });
-
-      const selMes = document.getElementById('slames-filter-mes');
-      selMes.innerHTML = '<option value="ALL">Todos os Meses</option>';
-      [...mesesSet].forEach(m => {
-        selMes.innerHTML += `<option value="${m}">${m}</option>`;
-      });
-
-      const mesAtualNome = NOME_MESES[new Date().getMonth()];
-      if (mesesSet.has(mesAtualNome)) {
-        selMes.value = mesAtualNome;
-      } else if (mesesSet.size > 0) {
-        selMes.value = [...mesesSet][[...mesesSet].length - 1];
-      }
 
       const dddsSorted = [...dddsSet].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
       multiFilterState['slames-ddd'].options = dddsSorted.map(d => ({ value: d, label: d }));
@@ -1586,7 +1545,6 @@
       if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) return;
 
       const plantaVal = document.getElementById('slames-filter-planta').value;
-      const mesVal = document.getElementById('slames-filter-mes').value;
       const selectedSlaDDDs = multiFilterState['slames-ddd'].selected;
 
       const sampleKeys = Object.keys(avaliacaoMesRows[0]);
@@ -1598,6 +1556,8 @@
       const colStatus = sampleKeys.find(k => /status/i.test(k));
       const colEventos = sampleKeys.find(k => /event|total|qtd|vol|entrante|ta/i.test(k)) || sampleKeys[1];
       const colSLA = sampleKeys.find(k => /sla|%|ating|perc/i.test(k) && !/indicador/i.test(k)) || sampleKeys[2];
+      const colCoordenador = sampleKeys.find(k => /coordenador|cador|microreg|microrreg/i.test(k));
+      const colMunicipio = sampleKeys.find(k => /municipio|município|cidade/i.test(k));
 
       const totPri = {
         P1: { total: 0, dentro: 0 },
@@ -1607,6 +1567,8 @@
       };
 
       const dddTableMap = {};
+      const microRegMap = {};
+      const cidadeMap = {};
       const dayMapP1 = {};
       let refMesAno = '';
       let refMesNum = (new Date().getMonth() + 1).toString().padStart(2, '0');
@@ -1624,20 +1586,11 @@
         const rawDate = (r[colData] || '').toString().trim();
         const dObj = parseDataFlexivel(rawDate);
 
-        if (mesVal !== 'ALL' && dObj) {
-          if (NOME_MESES[dObj.getMonth()].toLowerCase() !== mesVal.toLowerCase()) return;
-        }
-
         const dddValAO = getDDDColunaAO(r, sampleKeys) || 'Outros';
-        if (selectedSlaDDDs.size > 0 && !selectedSlaDDDs.has(dddValAO)) {
-          return;
-        }
+        if (selectedSlaDDDs.size > 0 && !selectedSlaDDDs.has(dddValAO)) return;
 
         const pri = classifyPriorityBucket(colIndicador ? r[colIndicador] : 'P1');
-
-        if (pri === 'P1') {
-          avaliacaoMesTabRows.push(r);
-        }
+        if (pri === 'P1') avaliacaoMesTabRows.push(r);
 
         let ev = 1;
         let dentro = 0;
@@ -1659,23 +1612,42 @@
         if (!dddTableMap[dddValAO]) {
           const labelFormatado = /^\d+$/.test(dddValAO) ? `DDD ${dddValAO}` : dddValAO;
           dddTableMap[dddValAO] = {
-            key: dddValAO,
-            label: labelFormatado,
-            P1: { total: 0, dentro: 0 },
-            P2: { total: 0, dentro: 0 },
-            P3: { total: 0, dentro: 0 },
-            P4: { total: 0, dentro: 0 },
-            eventos: 0,
-            dentro: 0,
-            fora: 0
+            key: dddValAO, label: labelFormatado,
+            P1: { total: 0, dentro: 0 }, P2: { total: 0, dentro: 0 },
+            P3: { total: 0, dentro: 0 }, P4: { total: 0, dentro: 0 },
+            eventos: 0, dentro: 0, fora: 0
           };
         }
-
         dddTableMap[dddValAO][pri].total += ev;
         dddTableMap[dddValAO][pri].dentro += dentro;
         dddTableMap[dddValAO].eventos += ev;
         dddTableMap[dddValAO].dentro += dentro;
         dddTableMap[dddValAO].fora += fora;
+
+        // Agrupamento Microrregião / Coordenador
+        const coordNome = (colCoordenador && r[colCoordenador] ? r[colCoordenador].toString().trim() : '') || 'Não informado';
+        const dddCurto = dddValAO.toString().replace(/DDD\s*/i, '').trim() || '-';
+        const microKey = `${coordNome}||${dddCurto}`;
+        if (!microRegMap[microKey]) {
+          microRegMap[microKey] = {
+            coord: coordNome,
+            ddd: dddCurto,
+            P1: { total: 0, dentro: 0 }, P2: { total: 0, dentro: 0 },
+            P3: { total: 0, dentro: 0 }, P4: { total: 0, dentro: 0 }
+          };
+        }
+        microRegMap[microKey][pri].total += ev;
+        microRegMap[microKey][pri].dentro += dentro;
+
+        // Agrupamento Município / Cidade (P1)
+        if (pri === 'P1') {
+          const munNome = (colMunicipio && r[colMunicipio] ? r[colMunicipio].toString().trim() : '') || 'Não informado';
+          if (!cidadeMap[munNome]) {
+            cidadeMap[munNome] = { municipio: munNome, coord: coordNome, total: 0, dentro: 0 };
+          }
+          cidadeMap[munNome].total += ev;
+          cidadeMap[munNome].dentro += dentro;
+        }
 
         if (dObj && pri === 'P1') {
           const diaLabel = dObj.getDate().toString().padStart(2, '0');
@@ -1734,93 +1706,69 @@
         document.getElementById(`slames-kpi-p${num}-vol`).innerHTML = `${tot} ev (<span class="text-rose-600 font-bold">${fora} fora</span>)`;
       });
 
-      const plantaLabelTitle = plantaVal === 'ALL' ? 'MÓVEL & FIXA' : plantaVal.toUpperCase();
-      document.getElementById('slames-tabela-titulo').innerText = `${plantaLabelTitle} — SLA P1, P2, P3 e P4 — por DDD`;
+      const dddsOrdenados = Object.keys(dddTableMap).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
+      // =======================================================================
+      // TABELA SLA POR MICRORREGIÃO / COORDENADOR (IMAGEM 6)
+      // =======================================================================
       const getCellBgClass = (val) => {
         if (val === null) return 'bg-slate-50 text-slate-400';
         if (val >= 85) return 'bg-[#dcfce7] text-slate-900';
         if (val >= 80) return 'bg-[#fef3c7] text-slate-900';
         return 'bg-[#fee2e2] text-slate-900';
       };
-
       const getCellBgClassP234 = (val) => {
         if (val === null) return 'bg-slate-50 text-slate-400';
         if (val < 70) return 'bg-[#fee2e2] text-slate-900';
         if (val <= 75) return 'bg-[#fef3c7] text-slate-900';
         return 'bg-[#dcfce7] text-slate-900';
       };
+      const fmtPct = (v) => v !== null ? `${v.toFixed(2).replace('.', ',')}%` : '-';
 
-      const tbody = document.getElementById('slames-tbody-ddd');
-      tbody.innerHTML = '';
+      const tbodyMicro = document.getElementById('slames-tbody-microregiao');
+      const microList = Object.values(microRegMap).sort((a, b) => a.ddd.localeCompare(b.ddd, undefined, { numeric: true }) || a.coord.localeCompare(b.coord));
+      tbodyMicro.innerHTML = microList.length === 0
+        ? `<tr><td colspan="6" class="p-4 text-center text-slate-400">Nenhum dado encontrado.</td></tr>`
+        : microList.map(m => {
+            const p1 = m.P1.total > 0 ? (m.P1.dentro / m.P1.total) * 100 : null;
+            const p2 = m.P2.total > 0 ? (m.P2.dentro / m.P2.total) * 100 : null;
+            const p3 = m.P3.total > 0 ? (m.P3.dentro / m.P3.total) * 100 : null;
+            const p4 = m.P4.total > 0 ? (m.P4.dentro / m.P4.total) * 100 : null;
+            return `
+              <tr class="hover:brightness-95 transition">
+                <td class="py-1.5 px-3 text-left bg-amber-50/70 font-extrabold text-slate-900 truncate max-w-[200px]">${m.coord}</td>
+                <td class="py-1.5 px-2 text-center bg-white font-bold text-slate-700">${m.ddd}</td>
+                <td class="py-1.5 px-2 text-center ${getCellBgClass(p1)}">${fmtPct(p1)}</td>
+                <td class="py-1.5 px-2 text-center ${getCellBgClassP234(p2)}">${fmtPct(p2)}</td>
+                <td class="py-1.5 px-2 text-center ${getCellBgClassP234(p3)}">${fmtPct(p3)}</td>
+                <td class="py-1.5 px-2 text-center ${getCellBgClassP234(p4)}">${fmtPct(p4)}</td>
+              </tr>`;
+          }).join('');
 
-      const dddsOrdenados = Object.keys(dddTableMap).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      // =======================================================================
+      // TABELA SLA POR MUNICÍPIO / CIDADE (IMAGEM 5)
+      // =======================================================================
+      const tbodyCid = document.getElementById('slames-tbody-cidades');
+      const cidList = Object.values(cidadeMap)
+        .filter(c => c.total > 0)
+        .map(c => ({ ...c, sla: (c.dentro / c.total) * 100 }))
+        .sort((a, b) => a.sla - b.sla || b.total - a.total);
 
-      dddsOrdenados.forEach(code => {
-        const d = dddTableMap[code];
-        const p1 = d.P1.total > 0 ? (d.P1.dentro / d.P1.total) * 100 : null;
-        const p2 = d.P2.total > 0 ? (d.P2.dentro / d.P2.total) * 100 : null;
-        const p3 = d.P3.total > 0 ? (d.P3.dentro / d.P3.total) * 100 : null;
-        const p4 = d.P4.total > 0 ? (d.P4.dentro / d.P4.total) * 100 : null;
-        const geral = d.eventos > 0 ? (d.dentro / d.eventos) * 100 : 0;
+      tbodyCid.innerHTML = cidList.length === 0
+        ? `<tr><td colspan="3" class="p-4 text-center text-slate-400">Nenhum município encontrado.</td></tr>`
+        : cidList.map(c => {
+            const bg = c.sla >= 85 ? 'bg-[#dcfce7] text-emerald-950' : (c.sla >= 80 ? 'bg-[#fef3c7] text-amber-950' : 'bg-[#fee2e2] text-rose-950');
+            return `
+              <tr class="hover:brightness-95 transition">
+                <td class="py-1.5 px-3 text-left font-extrabold text-slate-900 bg-slate-50 truncate max-w-[160px]">${c.municipio}</td>
+                <td class="py-1.5 px-2 text-left text-[11px] text-slate-500 bg-white truncate max-w-[120px]">${c.coord}</td>
+                <td class="py-1.5 px-3 text-center font-extrabold ${bg}">${c.sla.toFixed(2).replace('.', ',')}%</td>
+              </tr>`;
+          }).join('');
 
-        let sitTexto = 'Abaixo da meta';
-        let sitClass = 'bg-[#fee2e2] text-rose-950';
-        if (geral >= 85) {
-          sitTexto = 'Atingiu meta';
-          sitClass = 'bg-[#dcfce7] text-emerald-950';
-        } else if (geral >= 80) {
-          sitTexto = 'Atenção';
-          sitClass = 'bg-[#fef3c7] text-amber-950';
-        }
-
-        const fmtPct = (v) => v !== null ? `${v.toFixed(1).replace('.', ',')}%` : '--';
-
-        const tr = document.createElement('tr');
-        tr.className = "hover:brightness-95 transition";
-        tr.innerHTML = `
-          <td class="py-2 px-3 text-left font-extrabold text-slate-900 bg-white">${d.label}</td>
-          <td class="py-2 px-3 ${getCellBgClass(p1)}">${fmtPct(p1)}</td>
-          <td class="py-2 px-3 ${getCellBgClassP234(p2)}">${fmtPct(p2)}</td>
-          <td class="py-2 px-3 ${getCellBgClassP234(p3)}">${fmtPct(p3)}</td>
-          <td class="py-2 px-3 ${getCellBgClassP234(p4)}">${fmtPct(p4)}</td>
-          <td class="py-2 px-3 bg-white font-semibold">${Math.round(d.eventos)}</td>
-          <td class="py-2 px-3 bg-white font-semibold">${Math.round(d.dentro)}</td>
-          <td class="py-2 px-3 bg-white font-semibold">${Math.round(d.fora)}</td>
-          <td class="py-2 px-3 ${getCellBgClass(geral)}">${fmtPct(geral)}</td>
-          <td class="py-2 px-3 bg-white font-semibold">85,0%</td>
-          <td class="py-2 px-3 ${sitClass} font-bold">${sitTexto}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      const totalTabelaEv = Math.round(totPri.P1.total + totPri.P2.total + totPri.P3.total + totPri.P4.total);
-      const totalTabelaDentro = Math.round(totPri.P1.dentro + totPri.P2.dentro + totPri.P3.dentro + totPri.P4.dentro);
-      const slaTabelaGeralNum = totalTabelaEv > 0 ? ((totalTabelaDentro / totalTabelaEv) * 100) : 0;
-
-      const tfoot = document.getElementById('slames-tfoot-ddd');
-      const p1Tot = totPri.P1.total > 0 ? `${((totPri.P1.dentro / totPri.P1.total) * 100).toFixed(1).replace('.', ',')}%` : '--';
-      const p2Tot = totPri.P2.total > 0 ? `${((totPri.P2.dentro / totPri.P2.total) * 100).toFixed(1).replace('.', ',')}%` : '--';
-      const p3Tot = totPri.P3.total > 0 ? `${((totPri.P3.dentro / totPri.P3.total) * 100).toFixed(1).replace('.', ',')}%` : '--';
-      const p4Tot = totPri.P4.total > 0 ? `${((totPri.P4.dentro / totPri.P4.total) * 100).toFixed(1).replace('.', ',')}%` : '--';
-      const totFora = Math.max(0, totalTabelaEv - totalTabelaDentro);
-
-      tfoot.innerHTML = `
-        <tr>
-          <td class="py-2.5 px-3 text-left">TOTAL GERAL</td>
-          <td class="py-2.5 px-3">${p1Tot}</td>
-          <td class="py-2.5 px-3">${p2Tot}</td>
-          <td class="py-2.5 px-3">${p3Tot}</td>
-          <td class="py-2.5 px-3">${p4Tot}</td>
-          <td class="py-2.5 px-3">${totalTabelaEv}</td>
-          <td class="py-2.5 px-3 text-emerald-700">${totalTabelaDentro}</td>
-          <td class="py-2.5 px-3 text-rose-700">${totFora}</td>
-          <td class="py-2.5 px-3">${slaTabelaGeralNum.toFixed(1).replace('.', ',')}%</td>
-          <td class="py-2.5 px-3">85,0%</td>
-          <td class="py-2.5 px-3">${slaTabelaGeralNum >= 85 ? 'Atingiu meta' : (slaTabelaGeralNum >= 80 ? 'Atenção' : 'Abaixo da meta')}</td>
-        </tr>
-      `;
-
+      // =======================================================================
+      // GRÁFICO EVOLUÇÃO SLA P1
+      // =======================================================================
       const diasOrdenados = Object.keys(dayMapP1).sort((a, b) => parseInt(a) - parseInt(b));
       const maxDia = Math.max(30, ...diasOrdenados.map(d => parseInt(d) || 0));
       const labelsDia = [];
@@ -1856,24 +1804,19 @@
           colorsDia.push(getSLAColor(sla));
           colorsAcum.push(getSLAColor(slaAcum));
         } else {
-          dataEvDia.push(0);
-          dataDentroDia.push(0);
-          dataForaDia.push(0);
-          dataSlaDia.push(null);
-          dataSlaAcumDia.push(null);
-          colorsDia.push('transparent');
-          colorsAcum.push('transparent');
+          dataEvDia.push(0); dataDentroDia.push(0); dataForaDia.push(0);
+          dataSlaDia.push(null); dataSlaAcumDia.push(null);
+          colorsDia.push('transparent'); colorsAcum.push('transparent');
         }
       }
 
       if (diasOrdenados.length > 0) {
-        const ultimoDia = diasOrdenados[diasOrdenados.length - 1];
-        atualizarLegendaDiaSlaMes(ultimoDia, refMesNum);
+        atualizarLegendaDiaSlaMes(diasOrdenados[diasOrdenados.length - 1], refMesNum);
       } else {
         document.getElementById('slames-hover-dia-resumo').classList.add('hidden');
       }
 
-      document.getElementById('slames-titulo-evolucao').innerText = `Evolução SLA P1 (${mesVal !== 'ALL' ? mesVal : (refMesAno || 'Mês Atual')})`;
+      document.getElementById('slames-titulo-evolucao').innerText = `Evolução SLA P1 (${refMesAno || 'Mês Atual'})`;
 
       const mostrarDiario = document.getElementById('chk-visualizar-sla-diario').checked;
       const mostrarAcum = document.getElementById('chk-visualizar-acumulativo').checked;
@@ -1896,91 +1839,42 @@
 
       const datasetsEvolucao = [
         {
-          type: 'line',
-          label: 'SLA Dia',
-          data: dataSlaDia,
-          yAxisID: 'ySLA',
-          borderColor: '#06b6d4',
-          borderWidth: 2.5,
-          tension: 0.15,
-          pointRadius: 4.5,
-          pointHoverRadius: 6.5,
-          pointBackgroundColor: colorsDia,
-          pointBorderColor: '#ffffff',
-          pointBorderWidth: 1.5,
-          hidden: !mostrarDiario,
-          order: 2,
+          type: 'line', label: 'SLA Dia', data: dataSlaDia, yAxisID: 'ySLA',
+          borderColor: '#06b6d4', borderWidth: 2.5, tension: 0.15, pointRadius: 4.5, pointHoverRadius: 6.5,
+          pointBackgroundColor: colorsDia, pointBorderColor: '#ffffff', pointBorderWidth: 1.5,
+          hidden: !mostrarDiario, order: 2,
           datalabels: {
             display: (c) => mostrarDiario && c.dataset.data[c.dataIndex] !== null,
-            align: 'bottom',
-            anchor: 'start',
-            offset: 3,
-            font: { weight: 'bold', size: 9.5 },
+            align: 'bottom', anchor: 'start', offset: 3, font: { weight: 'bold', size: 9.5 },
             color: (c) => colorsDia[c.dataIndex] || '#10b981',
             formatter: (v) => v !== null ? `${v.toFixed(1).replace('.', ',')}%` : ''
           }
         },
         {
-          type: 'line',
-          label: 'Meta 85%',
-          data: labelsDia.map(() => 85),
-          yAxisID: 'ySLA',
-          borderColor: '#10b981',
-          borderWidth: 1.5,
-          borderDash: [5, 5],
-          pointRadius: 0,
-          hidden: !mostrarDiario,
-          order: 3,
-          datalabels: { display: false }
+          type: 'line', label: 'Meta 85%', data: labelsDia.map(() => 85), yAxisID: 'ySLA',
+          borderColor: '#2563eb', borderWidth: 1.5, borderDash: [5, 5], pointRadius: 0,
+          hidden: !mostrarDiario, order: 3, datalabels: { display: false }
         },
         {
-          type: 'line',
-          label: 'Alerta 80%',
-          data: labelsDia.map(() => 80),
-          yAxisID: 'ySLA',
-          borderColor: '#f59e0b',
-          borderWidth: 1.5,
-          borderDash: [5, 5],
-          pointRadius: 0,
-          hidden: !mostrarDiario,
-          order: 4,
-          datalabels: { display: false }
+          type: 'line', label: 'Mínimo 80%', data: labelsDia.map(() => 80), yAxisID: 'ySLA',
+          borderColor: '#f59e0b', borderWidth: 1.5, borderDash: [5, 5], pointRadius: 0,
+          hidden: !mostrarDiario, order: 4, datalabels: { display: false }
         },
         {
-          type: 'bar',
-          label: 'Dentro P1',
-          data: dataDentroDia,
-          yAxisID: 'yEventos',
-          stack: 'eventosP1',
-          backgroundColor: '#2563eb',
-          barPercentage: 0.58,
-          order: 5,
+          type: 'bar', label: 'Dentro P1', data: dataDentroDia, yAxisID: 'yEventos', stack: 'eventosP1',
+          backgroundColor: '#2563eb', barPercentage: 0.58, order: 5,
           datalabels: {
             display: (c) => c.dataset.data[c.dataIndex] > 0,
-            align: 'center',
-            anchor: 'center',
-            color: '#ffffff',
-            font: { weight: 'bold', size: 8.5 },
+            align: 'center', anchor: 'center', color: '#ffffff', font: { weight: 'bold', size: 8.5 },
             formatter: (v) => v > 0 ? v : ''
           }
         },
         {
-          type: 'bar',
-          label: 'Fora P1',
-          data: dataForaDia,
-          yAxisID: 'yEventos',
-          stack: 'eventosP1',
-          backgroundColor: '#ef4444',
-          borderRadius: { topLeft: 4, topRight: 4 },
-          barPercentage: 0.58,
-          order: 5,
+          type: 'bar', label: 'Fora P1', data: dataForaDia, yAxisID: 'yEventos', stack: 'eventosP1',
+          backgroundColor: '#ef4444', borderRadius: { topLeft: 4, topRight: 4 }, barPercentage: 0.58, order: 5,
           datalabels: {
             display: (c) => c.dataset.data[c.dataIndex] > 0,
-            align: 'top',
-            anchor: 'end',
-            offset: 1,
-            color: '#e11d48',
-            font: { weight: 'bold', size: 9.5 },
+            align: 'top', anchor: 'end', offset: 1, color: '#e11d48', font: { weight: 'bold', size: 9.5 },
             formatter: (v) => v > 0 ? v : ''
           }
         }
@@ -1989,61 +1883,29 @@
       if (mostrarAcum) {
         datasetsEvolucao.push(
           {
-            type: 'line',
-            label: 'SLA Acumulativo',
-            data: dataSlaAcumDia,
-            yAxisID: 'yAcum',
-            borderColor: '#06b6d4',
-            borderWidth: 2.5,
-            tension: 0.15,
-            pointRadius: 4.5,
-            pointHoverRadius: 6.5,
-            pointBackgroundColor: colorsAcum,
-            pointBorderColor: '#ffffff',
-            pointBorderWidth: 1.5,
-            order: 1,
+            type: 'line', label: 'SLA Acumulativo', data: dataSlaAcumDia, yAxisID: 'yAcum',
+            borderColor: '#06b6d4', borderWidth: 2.5, tension: 0.15, pointRadius: 4.5, pointHoverRadius: 6.5,
+            pointBackgroundColor: colorsAcum, pointBorderColor: '#ffffff', pointBorderWidth: 1.5, order: 1,
             datalabels: {
               display: (c) => c.dataset.data[c.dataIndex] !== null,
-              align: 'bottom',
-              anchor: 'start',
-              offset: 4,
-              font: { weight: 'bold', size: 9.5 },
+              align: 'bottom', anchor: 'start', offset: 4, font: { weight: 'bold', size: 9.5 },
               color: (c) => colorsAcum[c.dataIndex] || '#10b981',
               formatter: (v) => v !== null ? `${v.toFixed(1).replace('.', ',')}%` : ''
             }
           },
           {
-            type: 'line',
-            label: 'Meta 85% (Acum.)',
-            data: labelsDia.map(() => 85),
-            yAxisID: 'yAcum',
-            borderColor: '#10b981',
-            borderWidth: 1.3,
-            borderDash: [5, 5],
-            pointRadius: 0,
-            order: 1,
-            datalabels: { display: false }
+            type: 'line', label: 'Meta 85% (Acum.)', data: labelsDia.map(() => 85), yAxisID: 'yAcum',
+            borderColor: '#2563eb', borderWidth: 1.3, borderDash: [5, 5], pointRadius: 0, order: 1, datalabels: { display: false }
           },
           {
-            type: 'line',
-            label: 'Alerta 80% (Acum.)',
-            data: labelsDia.map(() => 80),
-            yAxisID: 'yAcum',
-            borderColor: '#f59e0b',
-            borderWidth: 1.3,
-            borderDash: [5, 5],
-            pointRadius: 0,
-            order: 1,
-            datalabels: { display: false }
+            type: 'line', label: 'Mínimo 80% (Acum.)', data: labelsDia.map(() => 80), yAxisID: 'yAcum',
+            borderColor: '#f59e0b', borderWidth: 1.3, borderDash: [5, 5], pointRadius: 0, order: 1, datalabels: { display: false }
           }
         );
       }
 
       chartSlamesEvolucaoInst = new Chart(ctxEvo, {
-        data: {
-          labels: labelsDia,
-          datasets: datasetsEvolucao
-        },
+        data: { labels: labelsDia, datasets: datasetsEvolucao },
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -2051,16 +1913,11 @@
           onHover: (event, elements) => {
             const canvas = event.native ? event.native.target : null;
             if (canvas) canvas.style.cursor = elements.length > 0 ? 'pointer' : 'default';
-            if (elements.length > 0) {
-              const idx = elements[0].index;
-              const diaKey = labelsDia[idx];
-              atualizarLegendaDiaSlaMes(diaKey, refMesNum);
-            }
+            if (elements.length > 0) atualizarLegendaDiaSlaMes(labelsDia[elements[0].index], refMesNum);
           },
           onClick: (event, elements) => {
             if (elements.length > 0) {
-              const idx = elements[0].index;
-              const diaKey = labelsDia[idx];
+              const diaKey = labelsDia[elements[0].index];
               avaliacaoMesFiltradaAtual = avaliacaoMesTabRows;
               openModalSLADDD(diaKey, `${diaKey}/${refMesNum}/${refAnoNum}`);
             }
@@ -2068,64 +1925,40 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              mode: 'index',
-              intersect: false,
-              filter: (item) => !item.dataset.label.includes('Meta') && !item.dataset.label.includes('Alerta'),
+              mode: 'index', intersect: false,
+              filter: (item) => !item.dataset.label.includes('Meta') && !item.dataset.label.includes('Mínimo'),
               callbacks: {
                 afterBody: (items) => {
                   if (!items || items.length === 0) return '';
-                  const idx = items[0].dataIndex;
-                  const tot = dataEvDia[idx];
-                  if (tot > 0) return `Total Eventos P1: ${tot}`;
-                  return '';
+                  const tot = dataEvDia[items[0].dataIndex];
+                  return tot > 0 ? `Total Eventos P1: ${tot}` : '';
                 }
               }
             }
           },
           scales: {
-            x: {
-              stacked: true,
-              grid: { display: false },
-              title: { display: true, text: 'Dias do mês', font: { size: 10, weight: 'bold' }, color: '#475569' }
-            },
+            x: { stacked: true, grid: { display: false }, title: { display: true, text: 'Dias do mês', font: { size: 10, weight: 'bold' }, color: '#475569' } },
             ySLA: {
-              type: 'linear',
-              position: 'left',
-              min: 0,
-              max: mostrarAcum ? 165 : 105,
-              ticks: {
-                stepSize: 20,
-                callback: (v) => v <= 100 ? v + '%' : ''
-              },
+              type: 'linear', position: 'left', min: 0, max: mostrarAcum ? 165 : 105,
+              ticks: { stepSize: 20, callback: (v) => v <= 100 ? v + '%' : '' },
               title: { display: true, text: 'SLA P1', font: { size: 10, weight: 'bold' }, color: '#64748b' },
-              grid: {
-                color: (ctx) => ctx.tick && ctx.tick.value <= 100 ? '#e2e8f0' : 'transparent'
-              }
+              grid: { color: (ctx) => ctx.tick && ctx.tick.value <= 100 ? '#e2e8f0' : 'transparent' }
             },
-            yAcum: {
-              type: 'linear',
-              position: 'right',
-              display: false,
-              min: -135,
-              max: 112
-            },
-            yEventos: {
-              type: 'linear',
-              position: 'right',
-              stacked: true,
-              display: false,
-              min: 0,
-              max: mostrarAcum ? maxEvDia * 4.2 : maxEvDia * 2.6
-            }
+            yAcum: { type: 'linear', position: 'right', display: false, min: -135, max: 112 },
+            yEventos: { type: 'linear', position: 'right', stacked: true, display: false, min: 0, max: mostrarAcum ? maxEvDia * 4.2 : maxEvDia * 2.6 }
           }
         }
       });
 
+      // =======================================================================
+      // GRÁFICOS P1..P4 POR DDD (LINHA TRACEJADA: MÍNIMO LARANJA + META AZUL)
+      // =======================================================================
       const dddLabelsChart = dddsOrdenados.map(code => dddTableMap[code].label);
 
       const renderPriorityDDDChart = (canvasId, existingInst, priorityKey) => {
         if (existingInst) existingInst.destroy();
         const isP1 = priorityKey === 'P1';
+        const minTarget = isP1 ? 80 : 70;
         const metaTarget = isP1 ? 85 : 75;
 
         const vals = dddsOrdenados.map(code => {
@@ -2136,15 +1969,8 @@
         const barColors = vals.map((v, idx) => {
           const code = dddsOrdenados[idx];
           if (dddTableMap[code][priorityKey].total === 0) return '#e2e8f0';
-          if (isP1) {
-            if (v >= 85) return '#4ade80';
-            if (v >= 80) return '#fcd34d';
-            return '#f87171';
-          } else {
-            if (v < 70) return '#f87171';
-            if (v <= 75) return '#fcd34d';
-            return '#4ade80';
-          }
+          if (isP1) return v >= 85 ? '#10b981' : (v >= 80 ? '#f59e0b' : '#f87171');
+          return v < 70 ? '#f87171' : (v <= 75 ? '#f59e0b' : '#10b981');
         });
 
         return new Chart(document.getElementById(canvasId).getContext('2d'), {
@@ -2155,9 +1981,19 @@
                 type: 'line',
                 label: `Meta ${metaTarget}%`,
                 data: dddLabelsChart.map(() => metaTarget),
-                borderColor: '#ef4444',
-                borderWidth: 1.5,
-                borderDash: [4, 4],
+                borderColor: '#2563eb',
+                borderWidth: 2,
+                borderDash: [5, 4],
+                pointRadius: 0,
+                datalabels: { display: false }
+              },
+              {
+                type: 'line',
+                label: `Mínimo ${minTarget}%`,
+                data: dddLabelsChart.map(() => minTarget),
+                borderColor: '#f59e0b',
+                borderWidth: 2,
+                borderDash: [5, 4],
                 pointRadius: 0,
                 datalabels: { display: false }
               },
@@ -2166,20 +2002,13 @@
                 label: 'SLA (%)',
                 data: vals,
                 backgroundColor: barColors,
-                borderRadius: 2,
-                barPercentage: 0.85,
-                categoryPercentage: 0.9,
+                borderRadius: 3,
+                barPercentage: 0.78,
+                categoryPercentage: 0.88,
                 datalabels: {
-                  anchor: 'start',
-                  align: 'end',
-                  offset: 6,
-                  color: '#0f172a',
+                  anchor: 'start', align: 'end', offset: 6, color: '#0f172a',
                   font: { weight: 'bold', size: 10 },
-                  formatter: (v, c) => {
-                    const code = dddsOrdenados[c.dataIndex];
-                    if (dddTableMap[code][priorityKey].total === 0) return '--';
-                    return `${v.toFixed(1).replace('.', ',')}%`;
-                  }
+                  formatter: (v, c) => dddTableMap[dddsOrdenados[c.dataIndex]][priorityKey].total === 0 ? '--' : `${v.toFixed(1).replace('.', ',')}%`
                 }
               }
             ]
@@ -2189,17 +2018,8 @@
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-              x: {
-                grid: { color: '#e2e8f0' },
-                ticks: { color: '#1e293b', font: { weight: 'bold', size: 10 } }
-              },
-              y: {
-                min: 0,
-                max: 105,
-                ticks: { display: false },
-                grid: { display: false },
-                border: { display: false }
-              }
+              x: { grid: { color: '#e2e8f0' }, ticks: { color: '#1e293b', font: { weight: 'bold', size: 10 } } },
+              y: { min: 0, max: 105, ticks: { display: false }, grid: { display: false }, border: { display: false } }
             }
           }
         });
@@ -2211,191 +2031,261 @@
       chartSlamesP4Inst = renderPriorityDDDChart('chart-slames-p4', chartSlamesP4Inst, 'P4');
     }
 
+    // =========================================================================
+    // NOVA ABA: GRÁFICO POR DDD (ESTILO IMAGEM 3)
+    // =========================================================================
+    function renderGraficosPorDDDTab() {
+      const container = document.getElementById('container-graficos-por-ddd');
+      if (!container) return;
+
+      chartsPorDDDInstances.forEach(c => c.destroy());
+      chartsPorDDDInstances = [];
+
+      if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) {
+        container.innerHTML = `<div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-xs text-slate-400">Sem dados carregados da aba Avaliação Mês.</div>`;
+        return;
+      }
+
+      const plantaVal = document.getElementById('slames-filter-planta').value;
+      const sampleKeys = Object.keys(avaliacaoMesRows[0]);
+      const colData = sampleKeys.find(k => /data_encerramento|dt_encerramento|data_enc|encerramento/i.test(k))
+                   || sampleKeys.find(k => /data|dia|dt/i.test(k))
+                   || sampleKeys[0];
+      const colPlanta = sampleKeys.find(k => /planta|rede|empresa/i.test(k));
+      const colIndicador = sampleKeys.find(k => /indicador/i.test(k));
+      const colStatus = sampleKeys.find(k => /status/i.test(k));
+      const colEventos = sampleKeys.find(k => /event|total|qtd|vol|entrante|ta/i.test(k)) || sampleKeys[1];
+      const colSLA = sampleKeys.find(k => /sla|%|ating|perc/i.test(k) && !/indicador/i.test(k)) || sampleKeys[2];
+
+      const dddDayMap = {};
+
+      avaliacaoMesRows.forEach(r => {
+        const plantaR = colPlanta ? (r[colPlanta] || '').toString().trim() : '';
+        if (plantaVal !== 'ALL' && plantaR) {
+          if (plantaVal === 'Móvel' && !/m[oó]vel/i.test(plantaR)) return;
+          if (plantaVal === 'Fixa' && !/fixa/i.test(plantaR)) return;
+        }
+        const pri = classifyPriorityBucket(colIndicador ? r[colIndicador] : 'P1');
+        if (pri !== 'P1') return;
+
+        const dObj = parseDataFlexivel((r[colData] || '').toString().trim());
+        if (!dObj) return;
+
+        const dddKey = getDDDColunaAO(r, sampleKeys) || 'Outros';
+        const diaStr = `${dObj.getDate().toString().padStart(2, '0')}/${MESES_CURTOS[dObj.getMonth()]}`;
+        const diaSort = dObj.getTime();
+
+        let ev = 1;
+        let dentro = 0;
+        if (colStatus) {
+          const st = (r[colStatus] || '').toLowerCase();
+          dentro = (st.includes('dentro') || st.includes('ok') || st.includes('prazo')) ? 1 : 0;
+        } else {
+          ev = parseFloat((r[colEventos] || '1').toString().replace(',', '.')) || 1;
+          const sla = parseFloat((r[colSLA] || '0').toString().replace('%', '').replace(',', '.'));
+          dentro = !isNaN(sla) ? (ev * (sla / 100)) : ev;
+        }
+
+        if (!dddDayMap[dddKey]) dddDayMap[dddKey] = {};
+        if (!dddDayMap[dddKey][diaStr]) dddDayMap[dddKey][diaStr] = { total: 0, dentro: 0, sort: diaSort };
+        dddDayMap[dddKey][diaStr].total += ev;
+        dddDayMap[dddKey][diaStr].dentro += dentro;
+      });
+
+      const dddsSorted = Object.keys(dddDayMap).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      if (dddsSorted.length === 0) {
+        container.innerHTML = `<div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-xs text-slate-400">Nenhum evento P1 encontrado para gerar os gráficos por DDD.</div>`;
+        return;
+      }
+
+      container.innerHTML = dddsSorted.map((ddd, idx) => {
+        const titulo = /^\d+$/.test(ddd) ? `DDD-${ddd}` : ddd;
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+            <div class="bg-[#083358] text-white text-center py-1 text-xs font-extrabold tracking-wider">
+              ${titulo}
+            </div>
+            <div class="p-3">
+              <div class="h-44 relative w-full">
+                <canvas id="chart-ddd-tab-${idx}"></canvas>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      dddsSorted.forEach((ddd, idx) => {
+        const entries = Object.entries(dddDayMap[ddd]).sort((a, b) => a[1].sort - b[1].sort);
+        const labels = entries.map(e => e[0]);
+        const encerrados = entries.map(e => Math.round(e[1].total));
+        const slaVals = entries.map(e => e[1].total > 0 ? parseFloat(((e[1].dentro / e[1].total) * 100).toFixed(1)) : 0);
+        const maxEnc = Math.max(...encerrados, 10);
+
+        const ctx = document.getElementById(`chart-ddd-tab-${idx}`).getContext('2d');
+        const chartInst = new Chart(ctx, {
+          data: {
+            labels,
+            datasets: [
+              {
+                type: 'bar',
+                label: 'Encerrados',
+                data: encerrados,
+                yAxisID: 'yVol',
+                backgroundColor: '#0284c7',
+                borderRadius: { topLeft: 2, topRight: 2 },
+                barPercentage: 0.45,
+                order: 3,
+                datalabels: {
+                  anchor: 'end', align: 'top', offset: 1, color: '#0f172a',
+                  font: { size: 9, weight: 'bold' },
+                  formatter: (v) => v > 0 ? v : ''
+                }
+              },
+              {
+                type: 'line',
+                label: 'SLA',
+                data: slaVals,
+                yAxisID: 'yPct',
+                borderColor: '#0ea5e9',
+                backgroundColor: '#0ea5e9',
+                borderWidth: 2,
+                tension: 0.1,
+                pointRadius: 2.5,
+                order: 1,
+                datalabels: {
+                  anchor: 'end', align: 'top', offset: 2, color: '#1e293b',
+                  font: { size: 8.5, weight: 'bold' },
+                  formatter: (v) => `${v.toFixed(1).replace('.', ',')}%`
+                }
+              },
+              {
+                type: 'line',
+                label: 'Meta',
+                data: labels.map(() => 80),
+                yAxisID: 'yPct',
+                borderColor: '#10b981',
+                borderWidth: 1.8,
+                borderDash: [4, 4],
+                pointRadius: 0,
+                order: 2,
+                datalabels: { display: false }
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: 16 } },
+            plugins: {
+              legend: { display: true, position: 'top', align: 'start', labels: { boxWidth: 12, font: { size: 10 } } }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { font: { size: 9 }, color: '#334155' } },
+              yVol: {
+                type: 'linear', position: 'left', min: 0, max: Math.ceil(maxEnc * 2.2),
+                grid: { color: '#f1f5f9' }, ticks: { font: { size: 9 }, color: '#64748b' }
+              },
+              yPct: {
+                type: 'linear', position: 'right', min: 0, max: 115,
+                grid: { drawOnChartArea: false },
+                ticks: { stepSize: 20, font: { size: 9 }, color: '#64748b', callback: (v) => v <= 100 ? v + '%' : '' }
+              }
+            }
+          }
+        });
+        chartsPorDDDInstances.push(chartInst);
+      });
+    }
+
     function openModalSLADDD(diaLabel, dataCompletaFallback) {
       if (!avaliacaoMesFiltradaAtual || avaliacaoMesFiltradaAtual.length === 0) return;
 
       const sampleKeys = Object.keys(avaliacaoMesFiltradaAtual[0]);
       const colData = sampleKeys.find(k => /data_encerramento|dt_encerramento|data_enc|encerramento/i.test(k))
-                   || sampleKeys.find(k => /data|dia|dt/i.test(k))
-                   || sampleKeys[0];
+                   || sampleKeys.find(k => /data|dia|dt/i.test(k)) || sampleKeys[0];
       const colStatus = sampleKeys.find(k => /status/i.test(k));
       const colEventos = sampleKeys.find(k => /event|total|qtd|vol|entrante|ta/i.test(k)) || sampleKeys[1];
       const colSLA = sampleKeys.find(k => /sla|%|ating|perc/i.test(k) && !/indicador/i.test(k)) || sampleKeys[2];
 
       const dddStats = {};
-      let totalDia = 0;
-      let dentroDia = 0;
-      let foraDia = 0;
-      let dataTitulo = dataCompletaFallback;
+      let totalDia = 0, dentroDia = 0, foraDia = 0, dataTitulo = dataCompletaFallback;
 
       avaliacaoMesFiltradaAtual.forEach(r => {
         const rawDate = (r[colData] || '').toString().trim();
         if (!rawDate) return;
-
         const dObj = parseDataFlexivel(rawDate);
         let dStr = rawDate.split('/')[0].padStart(2, '0');
         if (dObj) {
           dStr = dObj.getDate().toString().padStart(2, '0');
-          if (dStr === diaLabel) {
-            dataTitulo = `${dStr}/${(dObj.getMonth() + 1).toString().padStart(2, '0')}/${dObj.getFullYear()}`;
-          }
+          if (dStr === diaLabel) dataTitulo = `${dStr}/${(dObj.getMonth() + 1).toString().padStart(2, '0')}/${dObj.getFullYear()}`;
         }
-
         if (dStr !== diaLabel) return;
 
         let dddKey = getDDDColunaAO(r, sampleKeys) || '#N/A';
         if (dddKey === '' || dddKey.toLowerCase() === 'null' || dddKey.toLowerCase() === 'na') dddKey = '#N/A';
-
-        if (!dddStats[dddKey]) {
-          dddStats[dddKey] = { total: 0, dentro: 0, fora: 0, slaSoma: 0, slaCount: 0 };
-        }
+        if (!dddStats[dddKey]) dddStats[dddKey] = { total: 0, dentro: 0, fora: 0, slaSoma: 0, slaCount: 0 };
 
         if (colStatus) {
-          dddStats[dddKey].total += 1;
-          totalDia += 1;
+          dddStats[dddKey].total += 1; totalDia += 1;
           const st = (r[colStatus] || '').toLowerCase();
-          if (st.includes('dentro') || st.includes('ok') || st.includes('prazo')) {
-            dddStats[dddKey].dentro += 1;
-            dentroDia += 1;
-          } else {
-            dddStats[dddKey].fora += 1;
-            foraDia += 1;
-          }
+          if (st.includes('dentro') || st.includes('ok') || st.includes('prazo')) { dddStats[dddKey].dentro += 1; dentroDia += 1; }
+          else { dddStats[dddKey].fora += 1; foraDia += 1; }
         } else {
           const ev = parseFloat((r[colEventos] || '1').toString().replace(',', '.')) || 1;
           const sla = parseFloat((r[colSLA] || '0').toString().replace('%', '').replace(',', '.'));
-          dddStats[dddKey].total += ev;
-          totalDia += ev;
+          dddStats[dddKey].total += ev; totalDia += ev;
           if (!isNaN(sla)) {
-            dddStats[dddKey].slaSoma += sla;
-            dddStats[dddKey].slaCount += 1;
+            dddStats[dddKey].slaSoma += sla; dddStats[dddKey].slaCount += 1;
             const dEst = Math.round(ev * (sla / 100));
-            dddStats[dddKey].dentro += dEst;
-            dentroDia += dEst;
-            foraDia += Math.max(0, Math.round(ev) - dEst);
+            dddStats[dddKey].dentro += dEst; dentroDia += dEst; foraDia += Math.max(0, Math.round(ev) - dEst);
           }
         }
       });
 
       if (totalDia === 0) return;
-
-      const dddsOrdenados = Object.keys(dddStats).sort((a, b) => {
-        if (a === '#N/A') return -1;
-        if (b === '#N/A') return 1;
-        return a.localeCompare(b, undefined, { numeric: true });
-      });
-
-      const barLabels = [];
-      const barValues = [];
-      const barColors = [];
+      const dddsOrdenados = Object.keys(dddStats).sort((a, b) => a === '#N/A' ? -1 : (b === '#N/A' ? 1 : a.localeCompare(b, undefined, { numeric: true })));
+      const barLabels = [], barValues = [], barColors = [];
 
       dddsOrdenados.forEach(ddd => {
         const st = dddStats[ddd];
-        const perc = st.slaCount > 0
-          ? parseFloat((st.slaSoma / st.slaCount).toFixed(1))
-          : (st.total > 0 ? parseFloat(((st.dentro / st.total) * 100).toFixed(1)) : 0);
-
-        barLabels.push(ddd);
-        barValues.push(perc);
-
-        if (perc < 80) barColors.push('#ef4444');
-        else if (perc < 85) barColors.push('#eab308');
-        else barColors.push('#10b981');
+        const perc = st.slaCount > 0 ? parseFloat((st.slaSoma / st.slaCount).toFixed(1)) : (st.total > 0 ? parseFloat(((st.dentro / st.total) * 100).toFixed(1)) : 0);
+        barLabels.push(ddd); barValues.push(perc);
+        barColors.push(perc < 80 ? '#ef4444' : (perc < 85 ? '#eab308' : '#10b981'));
       });
 
       const geralPerc = totalDia > 0 ? ((dentroDia / totalDia) * 100).toFixed(1).replace('.', ',') : '0,0';
-
       document.getElementById('modal-ddd-dia-titulo').innerText = `SLA P1 por DDD — Dia ${dataTitulo}`;
-      document.getElementById('modal-ddd-dia-resumo').innerHTML = `
-        Total: <strong class="text-slate-900">${Math.round(totalDia)}</strong> | 
-        <span class="text-emerald-600 font-bold">Dentro: ${Math.round(dentroDia)}</span> | 
-        <span class="text-rose-600 font-bold">Fora: ${Math.round(foraDia)}</span> | 
-        Geral: <strong class="text-slate-900">${geralPerc}%</strong>
-      `;
-
+      document.getElementById('modal-ddd-dia-resumo').innerHTML = `Total: <strong class="text-slate-900">${Math.round(totalDia)}</strong> | <span class="text-emerald-600 font-bold">Dentro: ${Math.round(dentroDia)}</span> | <span class="text-rose-600 font-bold">Fora: ${Math.round(foraDia)}</span> | Geral: <strong class="text-slate-900">${geralPerc}%</strong>`;
       document.getElementById('modal-sla-ddd-dia').classList.remove('hidden');
 
       const ctxModal = document.getElementById('chart-modal-ddd-dia').getContext('2d');
       if (chartModalDDDDiaInst) chartModalDDDDiaInst.destroy();
-
       chartModalDDDDiaInst = new Chart(ctxModal, {
         type: 'bar',
-        data: {
-          labels: barLabels,
-          datasets: [{
-            label: 'SLA P1 (%)',
-            data: barValues,
-            backgroundColor: barColors,
-            borderRadius: { topLeft: 6, topRight: 6 },
-            barPercentage: 0.62
-          }]
-        },
+        data: { labels: barLabels, datasets: [{ label: 'SLA P1 (%)', data: barValues, backgroundColor: barColors, borderRadius: { topLeft: 6, topRight: 6 }, barPercentage: 0.62 }] },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { top: 24 } },
+          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 24 } },
           plugins: {
             legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => {
-                  const dddName = barLabels[ctx.dataIndex];
-                  const st = dddStats[dddName];
-                  return ` SLA P1: ${ctx.parsed.y.toFixed(1).replace('.', ',')}% (Dentro: ${Math.round(st.dentro)} / Total: ${Math.round(st.total)})`;
-                }
-              }
-            },
-            datalabels: {
-              anchor: 'end',
-              align: 'top',
-              offset: 2,
-              color: '#1e293b',
-              font: { weight: 'bold', size: 12 },
-              formatter: (v) => `${v.toFixed(1).replace('.', ',')}%`
-            }
+            datalabels: { anchor: 'end', align: 'top', offset: 2, color: '#1e293b', font: { weight: 'bold', size: 12 }, formatter: (v) => `${v.toFixed(1).replace('.', ',')}%` }
           },
           scales: {
-            x: {
-              grid: { display: false },
-              ticks: {
-                color: '#334155',
-                font: { weight: 'bold', size: 11 },
-                maxRotation: 35,
-                minRotation: 25
-              }
-            },
-            y: {
-              min: 0,
-              max: 100,
-              ticks: {
-                stepSize: 20,
-                color: '#64748b',
-                callback: (v) => v + '%'
-              },
-              grid: { color: '#e2e8f0' }
-            }
+            x: { grid: { display: false }, ticks: { color: '#334155', font: { weight: 'bold', size: 11 }, maxRotation: 35, minRotation: 25 } },
+            y: { min: 0, max: 100, ticks: { stepSize: 20, color: '#64748b', callback: (v) => v + '%' }, grid: { color: '#e2e8f0' } }
           }
         }
       });
     }
 
-    function closeModalSLADDD() {
-      document.getElementById('modal-sla-ddd-dia').classList.add('hidden');
-    }
+    function closeModalSLADDD() { document.getElementById('modal-sla-ddd-dia').classList.add('hidden'); }
 
-    function extractMesesExistentes() {
-      mesesExistentes = [...new Set(parsedData.map(d => d.mes))].filter(Boolean);
-    }
+    function extractMesesExistentes() { mesesExistentes = [...new Set(parsedData.map(d => d.mes))].filter(Boolean); }
 
     function populateFilters() {
       multiFilterState.mes.options = mesesExistentes.map(m => ({ value: m, label: m }));
       const mesAtualHoje = NOME_MESES[new Date().getMonth()];
       multiFilterState.mes.selected.clear();
-      if (mesesExistentes.includes(mesAtualHoje)) {
-        multiFilterState.mes.selected.add(mesAtualHoje);
-      } else if (mesesExistentes.length > 0) {
-        multiFilterState.mes.selected.add(mesesExistentes[mesesExistentes.length - 1]);
-      }
+      if (mesesExistentes.includes(mesAtualHoje)) multiFilterState.mes.selected.add(mesAtualHoje);
+      else if (mesesExistentes.length > 0) multiFilterState.mes.selected.add(mesesExistentes[mesesExistentes.length - 1]);
       renderMultiDropdown('mes');
 
       const ddds = [...new Set(parsedData.map(d => d.ddd))].filter(Boolean).sort();
@@ -2411,9 +2301,7 @@
     function populateSegmentosSelect() {
       const selSeg = document.getElementById('input-acao-segmento');
       selSeg.innerHTML = '<option value="">Selecione um Segmento...</option>';
-      SEGMENTOS_OFICIAIS.forEach(seg => {
-        selSeg.innerHTML += `<option value="${seg}">${seg}</option>`;
-      });
+      SEGMENTOS_OFICIAIS.forEach(seg => { selSeg.innerHTML += `<option value="${seg}">${seg}</option>`; });
     }
 
     function applyFilters() {
@@ -2429,21 +2317,14 @@
         const matchRede = selRedes.size === 0 || selRedes.has(item.tipoRede);
         const matchDDD = selDDDs.size === 0 || selDDDs.has(item.ddd);
         const matchStatus = selStatus.size === 0 || selStatus.has(item.status);
-        
         let matchTempo = true;
         if (selTempos.size > 0) {
-          const isLT30 = item.tempoMin < 30;
-          const isGTE30 = item.tempoMin >= 30;
-          matchTempo = (selTempos.has('LT30') && isLT30) || (selTempos.has('GTE30') && isGTE30);
+          matchTempo = (selTempos.has('LT30') && item.tempoMin < 30) || (selTempos.has('GTE30') && item.tempoMin >= 30);
         }
-
         const matchSearch = searchVal === "" ||
-          item.id.toLowerCase().includes(searchVal) ||
-          item.site.toLowerCase().includes(searchVal) ||
-          item.causa.toLowerCase().includes(searchVal) ||
-          item.tipoAlarme.toLowerCase().includes(searchVal) ||
-          item.municipio.toLowerCase().includes(searchVal) ||
-          item.coordenador.toLowerCase().includes(searchVal);
+          item.id.toLowerCase().includes(searchVal) || item.site.toLowerCase().includes(searchVal) ||
+          item.causa.toLowerCase().includes(searchVal) || item.tipoAlarme.toLowerCase().includes(searchVal) ||
+          item.municipio.toLowerCase().includes(searchVal) || item.coordenador.toLowerCase().includes(searchVal);
 
         return matchMes && matchRede && matchDDD && matchStatus && matchTempo && matchSearch;
       });
@@ -2458,14 +2339,11 @@
     function resetFilters() {
       const mesAtualHoje = NOME_MESES[new Date().getMonth()];
       multiFilterState.mes.selected.clear();
-      if (mesesExistentes.includes(mesAtualHoje)) {
-        multiFilterState.mes.selected.add(mesAtualHoje);
-      }
+      if (mesesExistentes.includes(mesAtualHoje)) multiFilterState.mes.selected.add(mesAtualHoje);
       multiFilterState.rede.selected.clear();
       multiFilterState.ddd.selected.clear();
       multiFilterState.status.selected.clear();
       multiFilterState.tempo.selected.clear();
-
       ['mes', 'rede', 'ddd', 'status', 'tempo'].forEach(k => renderMultiDropdown(k));
       document.getElementById('search-input').value = "";
       applyFilters();
@@ -2474,10 +2352,8 @@
     function updateKPIs() {
       const total = filteredData.length;
       document.getElementById('kpi-total-tas').innerText = total;
-
       const totalTempo = filteredData.reduce((acc, curr) => acc + curr.tempoMin, 0);
-      const mediaTempo = total > 0 ? Math.round(totalTempo / total) : 0;
-      document.getElementById('kpi-media-tempo').innerText = `${mediaTempo} min`;
+      document.getElementById('kpi-media-tempo').innerText = `${total > 0 ? Math.round(totalTempo / total) : 0} min`;
 
       if (filteredData.length > 0) {
         const sortedTempo = [...filteredData].sort((a,b) => b.tempoMin - a.tempoMin);
@@ -2494,10 +2370,8 @@
 
       const justCount = filteredData.filter(d => d.status === 'Justificado').length;
       const pendCount = total - justCount;
-
       document.getElementById('kpi-justificados').innerText = justCount;
       document.getElementById('kpi-perc-just').innerText = total > 0 ? `${((justCount / total)*100).toFixed(1)}%` : '0%';
-
       document.getElementById('kpi-pendentes').innerText = pendCount;
       document.getElementById('kpi-perc-pend').innerText = total > 0 ? `${((pendCount / total)*100).toFixed(1)}%` : '0%';
 
@@ -2517,61 +2391,26 @@
       const totalTAsAtual = filteredData.length || 1;
 
       const causaCounts = {};
-      filteredData.forEach(d => {
-        let key = d.causa || 'Não Informado';
-        causaCounts[key] = (causaCounts[key] || 0) + 1;
-      });
-
+      filteredData.forEach(d => { const key = d.causa || 'Não Informado'; causaCounts[key] = (causaCounts[key] || 0) + 1; });
       const naoInformadoVal = causaCounts['Não Informado'] || 0;
       delete causaCounts['Não Informado'];
-
       let sortedCausas = Object.entries(causaCounts).sort((a,b) => b[1] - a[1]);
-      if (naoInformadoVal > 0) {
-        sortedCausas = sortedCausas.slice(0, 9);
-        sortedCausas.push(['Não Informado', naoInformadoVal]);
-      } else {
-        sortedCausas = sortedCausas.slice(0, 10);
-      }
+      if (naoInformadoVal > 0) { sortedCausas = sortedCausas.slice(0, 9); sortedCausas.push(['Não Informado', naoInformadoVal]); }
+      else sortedCausas = sortedCausas.slice(0, 10);
 
       const causaLabels = sortedCausas.map(c => c[0]);
       const causaValues = sortedCausas.map(c => c[1]);
-
-      const causaDestCtx = document.getElementById('chart-causas-destaque').getContext('2d');
       if (chartCausasDestaqueInst) chartCausasDestaqueInst.destroy();
-      
-      chartCausasDestaqueInst = new Chart(causaDestCtx, {
+      chartCausasDestaqueInst = new Chart(document.getElementById('chart-causas-destaque').getContext('2d'), {
         type: 'bar',
-        data: {
-          labels: causaLabels.length > 0 ? causaLabels : ['Sem dados'],
-          datasets: [{
-            label: 'Qtd TAs',
-            data: causaValues.length > 0 ? causaValues : [0],
-            backgroundColor: causaLabels.map(l => l === 'Não Informado' ? '#64748b' : '#e11d48'),
-            borderRadius: 6
-          }]
-        },
+        data: { labels: causaLabels.length > 0 ? causaLabels : ['Sem dados'], datasets: [{ label: 'Qtd TAs', data: causaValues.length > 0 ? causaValues : [0], backgroundColor: causaLabels.map(l => l === 'Não Informado' ? '#64748b' : '#e11d48'), borderRadius: 6 }] },
         options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
           plugins: {
             legend: { display: false },
-            datalabels: {
-              anchor: 'end',
-              align: 'right',
-              color: '#334155',
-              font: { weight: 'bold', size: 11 },
-              formatter: (value) => {
-                if (value === 0) return '';
-                const perc = ((value / totalTAsAtual) * 100).toFixed(1);
-                return `${value} TAs (${perc}%)`;
-              }
-            }
+            datalabels: { anchor: 'end', align: 'right', color: '#334155', font: { weight: 'bold', size: 11 }, formatter: (v) => v === 0 ? '' : `${v} TAs (${((v / totalTAsAtual) * 100).toFixed(1)}%)` }
           },
-          scales: {
-            x: { grid: { color: '#f1f5f9' }, suggestedMax: Math.max(...causaValues, 10) * 1.25 },
-            y: { grid: { display: false } }
-          }
+          scales: { x: { grid: { color: '#f1f5f9' }, suggestedMax: Math.max(...causaValues, 10) * 1.25 }, y: { grid: { display: false } } }
         }
       });
 
@@ -2579,169 +2418,68 @@
       const semCounts = {};
       semanasUnicas.forEach(s => semCounts[s] = 0);
       filteredData.forEach(d => { if (semCounts[d.semana] !== undefined) semCounts[d.semana]++; });
-
-      const semCtx = document.getElementById('chart-semanal').getContext('2d');
       if (chartSemanalInst) chartSemanalInst.destroy();
-      chartSemanalInst = new Chart(semCtx, {
+      chartSemanalInst = new Chart(document.getElementById('chart-semanal').getContext('2d'), {
         type: 'bar',
-        data: {
-          labels: Object.keys(semCounts).length > 0 ? Object.keys(semCounts) : ['Sem dados'],
-          datasets: [{ label: 'Qtd TAs', data: Object.values(semCounts), backgroundColor: '#0284c7', borderRadius: 4 }]
-        },
+        data: { labels: Object.keys(semCounts).length > 0 ? Object.keys(semCounts) : ['Sem dados'], datasets: [{ label: 'Qtd TAs', data: Object.values(semCounts), backgroundColor: '#0284c7', borderRadius: 4 }] },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { top: 16 } },
-          plugins: {
-            legend: { display: false },
-            datalabels: {
-              anchor: 'end',
-              align: 'top',
-              color: '#334155',
-              font: { weight: 'bold', size: 10 },
-              formatter: (v) => v > 0 ? v : ''
-            }
-          },
-          scales: {
-            y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
-            x: { grid: { display: false } }
-          }
+          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 16 } },
+          plugins: { legend: { display: false }, datalabels: { anchor: 'end', align: 'top', color: '#334155', font: { weight: 'bold', size: 10 }, formatter: (v) => v > 0 ? v : '' } },
+          scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
         }
       });
 
       const dataCounts = {};
-      filteredData.forEach(d => {
-        let diaSo = d.data.split(' ')[0];
-        dataCounts[diaSo] = (dataCounts[diaSo] || 0) + 1;
-      });
-
-      const encDiarioCtx = document.getElementById('chart-encerramento-diario').getContext('2d');
+      filteredData.forEach(d => { const diaSo = d.data.split(' ')[0]; dataCounts[diaSo] = (dataCounts[diaSo] || 0) + 1; });
       if (chartEncerramentoDiarioInst) chartEncerramentoDiarioInst.destroy();
-      chartEncerramentoDiarioInst = new Chart(encDiarioCtx, {
+      chartEncerramentoDiarioInst = new Chart(document.getElementById('chart-encerramento-diario').getContext('2d'), {
         type: 'line',
-        data: {
-          labels: Object.keys(dataCounts),
-          datasets: [{
-            label: 'Perdas SLA',
-            data: Object.values(dataCounts),
-            borderColor: '#e11d48',
-            backgroundColor: 'rgba(225, 29, 72, 0.08)',
-            fill: true,
-            pointBackgroundColor: '#e11d48',
-            pointRadius: 4,
-            tension: 0.3
-          }]
-        },
+        data: { labels: Object.keys(dataCounts), datasets: [{ label: 'Perdas SLA', data: Object.values(dataCounts), borderColor: '#e11d48', backgroundColor: 'rgba(225, 29, 72, 0.08)', fill: true, pointBackgroundColor: '#e11d48', pointRadius: 4, tension: 0.3 }] },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { top: 18 } },
-          plugins: {
-            legend: { display: false },
-            datalabels: {
-              anchor: 'end',
-              align: 'top',
-              color: '#be123c',
-              font: { weight: 'bold', size: 10 },
-              formatter: (v) => v > 0 ? v : ''
-            }
-          },
-          scales: {
-            y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
-            x: { grid: { display: false } }
-          }
+          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 18 } },
+          plugins: { legend: { display: false }, datalabels: { anchor: 'end', align: 'top', color: '#be123c', font: { weight: 'bold', size: 10 }, formatter: (v) => v > 0 ? v : '' } },
+          scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
         }
       });
 
       const dddCounts = {};
       filteredData.forEach(d => dddCounts[d.ddd] = (dddCounts[d.ddd] || 0) + 1);
-      const sortedDDDList = Object.entries(dddCounts).sort((a,b) => b[1] - a[1]);
-      const top2DDDs = sortedDDDList.slice(0, 2).map(x => x[0]);
-
+      const top2DDDs = Object.entries(dddCounts).sort((a,b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
       const dddLabels = Object.keys(dddCounts);
-      const dddValues = Object.values(dddCounts);
-      const dddColors = dddLabels.map(label => top2DDDs.includes(label) ? '#e11d48' : '#0284c7');
-
-      const dddCtx = document.getElementById('chart-ddd').getContext('2d');
       if (chartDDDInst) chartDDDInst.destroy();
-      chartDDDInst = new Chart(dddCtx, {
+      chartDDDInst = new Chart(document.getElementById('chart-ddd').getContext('2d'), {
         type: 'bar',
-        data: {
-          labels: dddLabels.length > 0 ? dddLabels : ['Sem dados'],
-          datasets: [{ label: 'Qtd TAs', data: dddValues.length > 0 ? dddValues : [0], backgroundColor: dddColors, borderRadius: 4 }]
-        },
+        data: { labels: dddLabels.length > 0 ? dddLabels : ['Sem dados'], datasets: [{ label: 'Qtd TAs', data: Object.values(dddCounts).length > 0 ? Object.values(dddCounts) : [0], backgroundColor: dddLabels.map(l => top2DDDs.includes(l) ? '#e11d48' : '#0284c7'), borderRadius: 4 }] },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { top: 16 } },
-          plugins: {
-            legend: { display: false },
-            datalabels: {
-              anchor: 'end',
-              align: 'top',
-              color: '#334155',
-              font: { weight: 'bold', size: 10 },
-              formatter: (v) => v > 0 ? v : ''
-            }
-          },
-          scales: {
-            y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
-            x: { grid: { display: false } }
-          }
+          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 16 } },
+          plugins: { legend: { display: false }, datalabels: { anchor: 'end', align: 'top', color: '#334155', font: { weight: 'bold', size: 10 }, formatter: (v) => v > 0 ? v : '' } },
+          scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
         }
       });
 
       const alarmeCounts = {};
       filteredData.forEach(d => { if (d.tipoAlarme) alarmeCounts[d.tipoAlarme] = (alarmeCounts[d.tipoAlarme] || 0) + 1; });
       const sortedAlarmes = Object.entries(alarmeCounts).sort((a,b) => b[1] - a[1]).slice(0, 10);
-
-      const alarmeCtx = document.getElementById('chart-alarme').getContext('2d');
       if (chartAlarmeInst) chartAlarmeInst.destroy();
-      chartAlarmeInst = new Chart(alarmeCtx, {
+      chartAlarmeInst = new Chart(document.getElementById('chart-alarme').getContext('2d'), {
         type: 'bar',
-        data: {
-          labels: sortedAlarmes.length > 0 ? sortedAlarmes.map(a => a[0]) : ['Sem dados'],
-          datasets: [{
-            label: 'Qtd TAs',
-            data: sortedAlarmes.length > 0 ? sortedAlarmes.map(a => a[1]) : [0],
-            backgroundColor: ['#6366f1', '#4f46e5', '#4338ca', '#3730a3', '#0284c7', '#0369a1', '#075985', '#0f766e', '#115e59', '#134e4a'],
-            borderRadius: 4
-          }]
-        },
+        data: { labels: sortedAlarmes.length > 0 ? sortedAlarmes.map(a => a[0]) : ['Sem dados'], datasets: [{ label: 'Qtd TAs', data: sortedAlarmes.length > 0 ? sortedAlarmes.map(a => a[1]) : [0], backgroundColor: ['#6366f1', '#4f46e5', '#4338ca', '#3730a3', '#0284c7', '#0369a1', '#075985', '#0f766e', '#115e59', '#134e4a'], borderRadius: 4 }] },
         options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            datalabels: { anchor: 'end', align: 'right', color: '#334155', font: { weight: 'bold', size: 10 }, formatter: (v) => v > 0 ? v : '' }
-          },
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, datalabels: { anchor: 'end', align: 'right', color: '#334155', font: { weight: 'bold', size: 10 }, formatter: (v) => v > 0 ? v : '' } },
           scales: { x: { grid: { color: '#f1f5f9' } }, y: { grid: { display: false } } }
         }
       });
 
       const movelCount = filteredData.filter(d => d.tipoRede === 'Móvel').length;
       const fixaCount = filteredData.filter(d => d.tipoRede === 'Fixa').length;
-
-      const redeCtx = document.getElementById('chart-tipo-rede').getContext('2d');
       if (chartTipoRedeInst) chartTipoRedeInst.destroy();
-      chartTipoRedeInst = new Chart(redeCtx, {
+      chartTipoRedeInst = new Chart(document.getElementById('chart-tipo-rede').getContext('2d'), {
         type: 'doughnut',
-        data: {
-          labels: ['Fixa', 'Móvel'],
-          datasets: [{ data: [fixaCount, movelCount], backgroundColor: ['#0284c7', '#8b5cf6'] }]
-        },
+        data: { labels: ['Fixa', 'Móvel'], datasets: [{ data: [fixaCount, movelCount], backgroundColor: ['#0284c7', '#8b5cf6'] }] },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '65%',
-          plugins: {
-            datalabels: {
-              color: '#ffffff',
-              font: { weight: 'bold', size: 11 },
-              formatter: (val) => totalTAsAtual > 0 ? `${((val / totalTAsAtual) * 100).toFixed(1)}%` : '0%'
-            }
-          }
+          responsive: true, maintainAspectRatio: false, cutout: '65%',
+          plugins: { datalabels: { color: '#ffffff', font: { weight: 'bold', size: 11 }, formatter: (val) => totalTAsAtual > 0 ? `${((val / totalTAsAtual) * 100).toFixed(1)}%` : '0%' } }
         }
       });
 
@@ -2750,50 +2488,36 @@
         const redes = ['Fixa', 'Móvel'];
         const counts = { Fixa: {}, Móvel: {} };
         redes.forEach(r => turnos.forEach(t => counts[r][t] = 0));
-
         filteredData.forEach(d => {
-          let r = d.tipoRede === 'Fixa' ? 'Fixa' : 'Móvel';
+          const r = d.tipoRede === 'Fixa' ? 'Fixa' : 'Móvel';
           let t = d[keyField] || '06h-12h';
           if (!turnos.includes(t)) t = parseTurnoString(t);
           counts[r][t]++;
         });
-
         const datasets = [
           { label: '00h-06h', backgroundColor: '#10b981', data: [] },
           { label: '06h-12h', backgroundColor: '#0284c7', data: [] },
           { label: '12h-18h', backgroundColor: '#f59e0b', data: [] },
           { label: '18h-00h', backgroundColor: '#6366f1', data: [] }
         ];
-
         redes.forEach((r, idx) => {
-          let totalRede = turnos.reduce((sum, t) => sum + counts[r][t], 0) || 1;
-          turnos.forEach((t, tIdx) => {
-            datasets[tIdx].data[idx] = parseFloat(((counts[r][t] / totalRede) * 100).toFixed(1));
-          });
+          const totalRede = turnos.reduce((sum, t) => sum + counts[r][t], 0) || 1;
+          turnos.forEach((t, tIdx) => { datasets[tIdx].data[idx] = parseFloat(((counts[r][t] / totalRede) * 100).toFixed(1)); });
         });
-
         return new Chart(document.getElementById(elemId).getContext('2d'), {
-          type: 'bar',
-          data: { labels: redes, datasets },
+          type: 'bar', data: { labels: redes, datasets },
           options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
             scales: { x: { stacked: true, max: 100, ticks: { callback: v => v + '%' } }, y: { stacked: true } },
-            plugins: {
-              legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } },
-              datalabels: { color: '#ffffff', font: { weight: 'bold', size: 10 }, formatter: (v) => v > 5 ? `${v}%` : '' }
-            }
+            plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } }, datalabels: { color: '#ffffff', font: { weight: 'bold', size: 10 }, formatter: (v) => v > 5 ? `${v}%` : '' } }
           }
         });
       };
 
       if (chartPeriodoAberturaInst) chartPeriodoAberturaInst.destroy();
       chartPeriodoAberturaInst = buildDynamicStacked100('chart-periodo-abertura', 'periodoAbertura');
-
       if (chartPeriodoEncerramentoInst) chartPeriodoEncerramentoInst.destroy();
       chartPeriodoEncerramentoInst = buildDynamicStacked100('chart-periodo-encerramento', 'encerramento');
-
       if (chartHorarioMaiorPerdaInst) chartHorarioMaiorPerdaInst.destroy();
       chartHorarioMaiorPerdaInst = buildDynamicStacked100('chart-horario-maior-perda', 'turnoMaiorPerda');
     }
@@ -2802,87 +2526,44 @@
       const siteMap = {};
       filteredData.forEach(d => {
         if (!siteMap[d.site]) siteMap[d.site] = { site: d.site, dddMun: `${d.ddd} / ${d.municipio}`, count: 0, totalTempo: 0 };
-        siteMap[d.site].count++;
-        siteMap[d.site].totalTempo += d.tempoMin;
+        siteMap[d.site].count++; siteMap[d.site].totalTempo += d.tempoMin;
       });
-
       const sortedSites = Object.values(siteMap).sort((a,b) => b.count - a.count).slice(0, 10);
       const tbody = document.getElementById('tbody-top-sites');
-      tbody.innerHTML = sortedSites.length === 0
-        ? `<tr><td colspan="5" class="p-4 text-center text-slate-400">Nenhum registo encontrado.</td></tr>`
-        : sortedSites.map((s, idx) => `
-          <tr class="hover:bg-slate-50 border-b border-slate-100">
-            <td class="p-2 font-bold text-slate-800">${idx + 1}º</td>
-            <td class="p-2 font-bold text-sky-700">${s.site}</td>
-            <td class="p-2 text-slate-600">${s.dddMun}</td>
-            <td class="p-2 text-center font-extrabold text-rose-600">${s.count}</td>
-            <td class="p-2 text-right font-bold text-slate-800">${s.totalTempo} min</td>
-          </tr>`).join('');
+      tbody.innerHTML = sortedSites.length === 0 ? `<tr><td colspan="5" class="p-4 text-center text-slate-400">Nenhum registo encontrado.</td></tr>`
+        : sortedSites.map((s, idx) => `<tr class="hover:bg-slate-50 border-b border-slate-100"><td class="p-2 font-bold text-slate-800">${idx + 1}º</td><td class="p-2 font-bold text-sky-700">${s.site}</td><td class="p-2 text-slate-600">${s.dddMun}</td><td class="p-2 text-center font-extrabold text-rose-600">${s.count}</td><td class="p-2 text-right font-bold text-slate-800">${s.totalTempo} min</td></tr>`).join('');
     }
 
     function renderResumoCoordenadores() {
       const coordMap = {};
       filteredData.forEach(d => {
         if (!coordMap[d.coordenador]) coordMap[d.coordenador] = { coord: d.coordenador, count: 0, totalTempo: 0, justificados: 0 };
-        coordMap[d.coordenador].count++;
-        coordMap[d.coordenador].totalTempo += d.tempoMin;
+        coordMap[d.coordenador].count++; coordMap[d.coordenador].totalTempo += d.tempoMin;
         if (d.status === 'Justificado') coordMap[d.coordenador].justificados++;
       });
-
       const listCoord = Object.values(coordMap).sort((a,b) => b.count - a.count);
       const tbody = document.getElementById('tbody-coordenadores');
-      tbody.innerHTML = listCoord.length === 0
-        ? `<tr><td colspan="6" class="p-4 text-center text-slate-400">Nenhum coordenador encontrado.</td></tr>`
+      tbody.innerHTML = listCoord.length === 0 ? `<tr><td colspan="6" class="p-4 text-center text-slate-400">Nenhum coordenador encontrado.</td></tr>`
         : listCoord.map((c, idx) => {
           const media = Math.round(c.totalTempo / c.count);
           const percJust = Math.round((c.justificados / c.count) * 100);
           const statusClass = percJust >= 80 ? 'status-green' : (percJust >= 50 ? 'status-yellow' : 'status-red');
-          return `
-            <tr class="hover:bg-slate-50 border-b border-slate-100">
-              <td class="p-2 text-center font-extrabold text-amber-500">${idx + 1}º</td>
-              <td class="p-2 font-bold text-slate-800">${c.coord}</td>
-              <td class="p-2 text-center font-extrabold text-sky-700">${c.count}</td>
-              <td class="p-2 text-center font-medium text-amber-600">${media} min</td>
-              <td class="p-2 text-center font-bold text-emerald-600">${percJust}%</td>
-              <td class="p-2 text-center"><span class="status-pill ${statusClass}"></span></td>
-            </tr>`;
+          return `<tr class="hover:bg-slate-50 border-b border-slate-100"><td class="p-2 text-center font-extrabold text-amber-500">${idx + 1}º</td><td class="p-2 font-bold text-slate-800">${c.coord}</td><td class="p-2 text-center font-extrabold text-sky-700">${c.count}</td><td class="p-2 text-center font-medium text-amber-600">${media} min</td><td class="p-2 text-center font-bold text-emerald-600">${percJust}%</td><td class="p-2 text-center"><span class="status-pill ${statusClass}"></span></td></tr>`;
         }).join('');
     }
 
     function renderTable() {
       const tbody = document.getElementById('table-body');
       tbody.innerHTML = '';
-
       document.getElementById('rows-count').innerText = `Exibindo ${filteredData.length} registros`;
-
-      if (filteredData.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-400">Nenhum registo encontrado para os filtros selecionados.</td></tr>`;
-        return;
-      }
+      if (filteredData.length === 0) { tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-400">Nenhum registo encontrado.</td></tr>`; return; }
 
       filteredData.slice(0, 150).forEach(row => {
         const hasAcao = (row.acaoCorretiva && row.acaoCorretiva.trim() !== '') || (row.causa && row.causa !== 'Não Informado');
-        const btnStyle = hasAcao
-          ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100';
-
+        const btnStyle = hasAcao ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100';
         const tr = document.createElement('tr');
         tr.className = "hover:bg-slate-50 transition border-b border-slate-100";
-        tr.innerHTML = `
-          <td class="p-2 text-center no-print whitespace-nowrap">
-            <button onclick="openModalAcao('${row.id}')" class="px-2.5 py-1 text-[11px] font-bold border rounded-lg shadow-xs inline-flex items-center gap-1 transition ${btnStyle}">
-              <i class="fa-regular fa-eye text-blue-600"></i> Ação
-            </button>
-          </td>
-          <td class="p-2.5 font-extrabold text-slate-900 whitespace-nowrap">${row.id}</td>
-          <td class="p-2.5 font-bold text-slate-800 whitespace-nowrap">${row.dataFechamento}</td>
-          <td class="p-2.5 font-bold text-sky-700 whitespace-nowrap">${row.site}</td>
-          <td class="p-2.5 font-semibold text-slate-800">${row.ddd}</td>
-          <td class="p-2.5 font-semibold text-slate-800">${row.municipio}</td>
-          <td class="p-2.5 font-medium text-slate-700">${row.tipoRede}</td>
-          <td class="p-2.5 text-center font-extrabold text-rose-600 whitespace-nowrap">${row.tempoMin} min</td>
-          <td class="p-2.5 font-semibold text-slate-700">${row.causa}</td>
-        `;
+        tr.innerHTML = `<td class="p-2 text-center no-print whitespace-nowrap"><button onclick="openModalAcao('${row.id}')" class="px-2.5 py-1 text-[11px] font-bold border rounded-lg shadow-xs inline-flex items-center gap-1 transition ${btnStyle}"><i class="fa-regular fa-eye text-blue-600"></i> Ação</button></td><td class="p-2.5 font-extrabold text-slate-900 whitespace-nowrap">${row.id}</td><td class="p-2.5 font-bold text-slate-800 whitespace-nowrap">${row.dataFechamento}</td><td class="p-2.5 font-bold text-sky-700 whitespace-nowrap">${row.site}</td><td class="p-2.5 font-semibold text-slate-800">${row.ddd}</td><td class="p-2.5 font-semibold text-slate-800">${row.municipio}</td><td class="p-2.5 font-medium text-slate-700">${row.tipoRede}</td><td class="p-2.5 text-center font-extrabold text-rose-600 whitespace-nowrap">${row.tempoMin} min</td><td class="p-2.5 font-semibold text-slate-700">${row.causa}</td>`;
         tbody.appendChild(tr);
       });
     }
@@ -2890,35 +2571,25 @@
     function openModalAcao(taId) {
       const registro = parsedData.find(item => item.id === taId);
       if (!registro) return;
-
       taAtualEmEdicao = registro;
       document.getElementById('modal-ta-id').innerText = registro.id;
       document.getElementById('modal-ta-subtitle').innerText = `${registro.site} | ${registro.municipio} (DDD ${registro.ddd})`;
       document.getElementById('modal-ta-rede-alarme').innerText = `${registro.tipoRede} • ${registro.tipoAlarme}`;
       document.getElementById('modal-ta-tempo').innerText = `${registro.tempoMin} min (${registro.dataFechamento})`;
-
       document.getElementById('input-tempo-acionamento').value = registro.tempoAcionamento || '';
       document.getElementById('input-tempo-deslocamento').value = registro.tempoDeslocamento || '';
       document.getElementById('input-tempo-recuperacao').value = registro.tempoRecuperacao || '';
 
       const selSeg = document.getElementById('input-acao-segmento');
       if (registro.causa && registro.causa !== 'Não Informado') {
-        if (![...selSeg.options].some(o => o.value === registro.causa)) {
-          selSeg.innerHTML += `<option value="${registro.causa}">${registro.causa}</option>`;
-        }
+        if (![...selSeg.options].some(o => o.value === registro.causa)) selSeg.innerHTML += `<option value="${registro.causa}">${registro.causa}</option>`;
         selSeg.value = registro.causa;
-      } else {
-        selSeg.value = '';
-      }
+      } else selSeg.value = '';
 
       document.getElementById('input-acao-justificativa').value = registro.justificativa || '';
       document.getElementById('input-acao-corretiva').value = registro.acaoCorretiva || '';
-
       avaliarSugestaoSegmento();
-
-      const fb = document.getElementById('modal-acao-feedback');
-      fb.classList.add('hidden');
-
+      document.getElementById('modal-acao-feedback').classList.add('hidden');
       document.getElementById('modal-acao-ta').classList.remove('hidden');
     }
 
@@ -2926,42 +2597,20 @@
       const tAcion = parseFloat(document.getElementById('input-tempo-acionamento').value) || 0;
       const tDesloc = parseFloat(document.getElementById('input-tempo-deslocamento').value) || 0;
       const tRecup = parseFloat(document.getElementById('input-tempo-recuperacao').value) || 0;
-
       const soma = tAcion + tDesloc + tRecup;
       document.getElementById('lbl-soma-tempos').innerText = `Total: ${soma} min`;
-
       const boxSug = document.getElementById('box-sugestao-segmento');
-      if (soma <= 0) {
-        boxSug.classList.add('hidden');
-        sugestaoSegmentoAtual = '';
-        return;
-      }
-
-      if (tAcion >= tDesloc && tAcion >= tRecup) {
-        sugestaoSegmentoAtual = 'Falha Gestão TA';
-      } else if (tDesloc >= tAcion && tDesloc >= tRecup) {
-        sugestaoSegmentoAtual = 'Problema de Acesso';
-      } else {
-        sugestaoSegmentoAtual = 'Demora no Diagnóstico Técnico';
-      }
-
+      if (soma <= 0) { boxSug.classList.add('hidden'); sugestaoSegmentoAtual = ''; return; }
+      sugestaoSegmentoAtual = (tAcion >= tDesloc && tAcion >= tRecup) ? 'Falha Gestão TA' : ((tDesloc >= tAcion && tDesloc >= tRecup) ? 'Problema de Acesso' : 'Demora no Diagnóstico Técnico');
       document.getElementById('txt-sugestao-segmento').innerText = sugestaoSegmentoAtual;
       boxSug.classList.remove('hidden');
     }
 
-    function aplicarSugestaoSegmento() {
-      if (!sugestaoSegmentoAtual) return;
-      document.getElementById('input-acao-segmento').value = sugestaoSegmentoAtual;
-    }
-
-    function closeModalAcao() {
-      document.getElementById('modal-acao-ta').classList.add('hidden');
-      taAtualEmEdicao = null;
-    }
+    function aplicarSugestaoSegmento() { if (sugestaoSegmentoAtual) document.getElementById('input-acao-segmento').value = sugestaoSegmentoAtual; }
+    function closeModalAcao() { document.getElementById('modal-acao-ta').classList.add('hidden'); taAtualEmEdicao = null; }
 
     async function salvarAcaoTA() {
       if (!taAtualEmEdicao) return;
-
       const tempoAcionamento = document.getElementById('input-tempo-acionamento').value.trim();
       const tempoDeslocamento = document.getElementById('input-tempo-deslocamento').value.trim();
       const tempoRecuperacao = document.getElementById('input-tempo-recuperacao').value.trim();
@@ -2979,7 +2628,6 @@
 
       const taId = taAtualEmEdicao.id;
       const rowIndex = taAtualEmEdicao.rowIndex;
-
       taAtualEmEdicao.tempoAcionamento = tempoAcionamento;
       taAtualEmEdicao.tempoDeslocamento = tempoDeslocamento;
       taAtualEmEdicao.tempoRecuperacao = tempoRecuperacao;
@@ -2988,80 +2636,17 @@
       taAtualEmEdicao.acaoCorretiva = acao;
       taAtualEmEdicao.status = 'Justificado';
 
-      localStorage.setItem(`ta_acao_${taId}`, JSON.stringify({
-        tempoAcionamento,
-        tempoDeslocamento,
-        tempoRecuperacao,
-        segmento,
-        justificativa,
-        acao
-      }));
-
+      localStorage.setItem(`ta_acao_${taId}`, JSON.stringify({ tempoAcionamento, tempoDeslocamento, tempoRecuperacao, segmento, justificativa, acao }));
       fetch(GOOGLE_APPS_SCRIPT_WEBHOOK_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        keepalive: true,
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          ta: taId,
-          rowIndex: rowIndex,
-          analise: 'Validado',
-          justificativa: justificativa,
-          segmento: segmento,
-          acao: acao,
-          tempoAcionamento: tempoAcionamento,
-          tempoDeslocamento: tempoDeslocamento,
-          tempoRecuperacao: tempoRecuperacao
-        })
-      }).catch(err => console.error("Erro ao sincronizar TA em background:", err));
+        method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ta: taId, rowIndex, analise: 'Validado', justificativa, segmento, acao, tempoAcionamento, tempoDeslocamento, tempoRecuperacao })
+      }).catch(err => console.error("Erro ao sincronizar TA:", err));
 
       closeModalAcao();
       updateKPIs();
       renderTable();
-
       const clockEl = document.getElementById('clock-timestamp');
-      if (clockEl) {
-        clockEl.innerHTML = `<span class="text-emerald-400">TA ${taId} salva!</span>`;
-      }
-    }
-
-    function createOffscreenChartImage(chartConfig, width = 950, height = 420) {
-      return new Promise((resolve) => {
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        canvas.style.position = 'fixed';
-        canvas.style.left = '-9999px';
-        canvas.style.top = '-9999px';
-        document.body.appendChild(canvas);
-
-        const ctx = canvas.getContext('2d');
-        const whiteBgPlugin = {
-          id: 'customCanvasBackgroundColor',
-          beforeDraw: (chart) => {
-            const { ctx: c } = chart;
-            c.save();
-            c.globalCompositeOperation = 'destination-over';
-            c.fillStyle = '#ffffff';
-            c.fillRect(0, 0, chart.width, chart.height);
-            c.restore();
-          }
-        };
-
-        const cfg = JSON.parse(JSON.stringify(chartConfig));
-        cfg.options = cfg.options || {};
-        cfg.options.responsive = false;
-        cfg.options.animation = false;
-        cfg.plugins = [whiteBgPlugin];
-
-        const tempChart = new Chart(ctx, cfg);
-        setTimeout(() => {
-          const base64 = canvas.toDataURL('image/png', 1.0);
-          tempChart.destroy();
-          document.body.removeChild(canvas);
-          resolve(base64);
-        }, 120);
-      });
+      if (clockEl) clockEl.innerHTML = `<span class="text-emerald-400">TA ${taId} salva!</span>`;
     }
 
     async function exportExcelWorkbook() {
@@ -3069,401 +2654,21 @@
       const originalHtml = btn.innerHTML;
       btn.disabled = true;
       btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Gerando Excel...`;
-
       try {
         const workbook = new ExcelJS.Workbook();
-        workbook.creator = 'Portal Gerencial SLA - Vivo';
-        workbook.created = new Date();
-
-        const wsCausa = workbook.addWorksheet('Dashboard Causa Perda', { views: [{ showGridLines: true }] });
-        wsCausa.columns = [
-          { width: 4 }, { width: 26 }, { width: 18 }, { width: 18 },
-          { width: 18 }, { width: 18 }, { width: 18 }, { width: 18 }, { width: 22 }
-        ];
-
-        wsCausa.mergeCells('B2:I2');
-        const titleCausa = wsCausa.getCell('B2');
-        titleCausa.value = 'DASHBOARD GERENCIAL — ANÁLISE DE CAUSAS DE PERDA DE SLA';
-        titleCausa.font = { name: 'Calibri', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
-        titleCausa.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
-        titleCausa.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
-        wsCausa.getRow(2).height = 32;
-
-        wsCausa.mergeCells('B3:I3');
-        const subCausa = wsCausa.getCell('B3');
-        subCausa.value = `Gerado em ${new Date().toLocaleString('pt-BR')} • Total de registros filtrados: ${filteredData.length}`;
-        subCausa.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF475569' } };
-        subCausa.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
-        subCausa.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
-        wsCausa.getRow(3).height = 20;
-
-        const totalTAs = filteredData.length;
-        const totalTempo = filteredData.reduce((acc, c) => acc + c.tempoMin, 0);
-        const mediaTempo = totalTAs > 0 ? Math.round(totalTempo / totalTAs) : 0;
-        const sortedMax = [...filteredData].sort((a, b) => b.tempoMin - a.tempoMin);
-        const maxSiteStr = sortedMax.length > 0 ? `${sortedMax[0].site} (${sortedMax[0].tempoMin}m)` : '--';
-        const lt30Count = filteredData.filter(d => d.tempoMin < 30).length;
-        const justCount = filteredData.filter(d => d.status === 'Justificado').length;
-        const pendCount = totalTAs - justCount;
-
-        const kpisCausa = [
-          { col: 'B', label: 'TOTAL TAs FORA SLA', val: totalTAs, color: 'FFE11D48' },
-          { col: 'C', label: 'MÉDIA ATRASO (MIN)', val: `${mediaTempo} min`, color: 'FFD97706' },
-          { col: 'D', label: 'MAIOR PERDA (SITE)', val: maxSiteStr, color: 'FFBE123C' },
-          { col: 'E', label: 'PERDA < 30 MIN', val: `${lt30Count} (${totalTAs > 0 ? ((lt30Count / totalTAs) * 100).toFixed(1) : 0}%)`, color: 'FF0284C7' },
-          { col: 'F', label: 'ANALISADOS', val: `${justCount} (${totalTAs > 0 ? ((justCount / totalTAs) * 100).toFixed(1) : 0}%)`, color: 'FF059669' },
-          { col: 'G', label: 'PENDENTES', val: `${pendCount} (${totalTAs > 0 ? ((pendCount / totalTAs) * 100).toFixed(1) : 0}%)`, color: 'FFDC2626' }
-        ];
-
-        wsCausa.getRow(5).height = 20;
-        wsCausa.getRow(6).height = 28;
-        kpisCausa.forEach(k => {
-          const cLbl = wsCausa.getCell(`${k.col}5`);
-          cLbl.value = k.label;
-          cLbl.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FF64748B' } };
-          cLbl.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
-          cLbl.alignment = { horizontal: 'center', vertical: 'middle' };
-          cLbl.border = { top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
-
-          const cVal = wsCausa.getCell(`${k.col}6`);
-          cVal.value = k.val;
-          cVal.font = { name: 'Calibri', size: 13, bold: true, color: { argb: k.color } };
-          cVal.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
-          cVal.alignment = { horizontal: 'center', vertical: 'middle' };
-          cVal.border = { bottom: { style: 'medium', color: { argb: k.color } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
-        });
-
-        const causaCounts = {};
-        filteredData.forEach(d => {
-          const k = d.causa || 'Não Informado';
-          causaCounts[k] = (causaCounts[k] || 0) + 1;
-        });
-        const sortedCausas = Object.entries(causaCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
-
-        const dddCounts = {};
-        filteredData.forEach(d => dddCounts[d.ddd] = (dddCounts[d.ddd] || 0) + 1);
-        const sortedDDDs = Object.entries(dddCounts).sort((a, b) => b[1] - a[1]);
-
-        const semCounts = {};
-        filteredData.forEach(d => semCounts[d.semana] = (semCounts[d.semana] || 0) + 1);
-
-        const movelCount = filteredData.filter(d => d.tipoRede === 'Móvel').length;
-        const fixaCount = filteredData.filter(d => d.tipoRede === 'Fixa').length;
-
-        const imgTopCausas = await createOffscreenChartImage({
-          type: 'bar',
-          data: { labels: sortedCausas.map(c => c[0]), datasets: [{ label: 'TAs Fora SLA', data: sortedCausas.map(c => c[1]), backgroundColor: '#e11d48', borderRadius: 5 }] },
-          options: { indexAxis: 'y', plugins: { title: { display: true, text: 'TOP 10 PRINCIPAIS CAUSAS DA PERDA DE SLA', font: { size: 14, weight: 'bold' }, color: '#0f172a' }, legend: { display: false } }, scales: { x: { beginAtZero: true } } }
-        }, 900, 400);
-
-        const imgDDD = await createOffscreenChartImage({
-          type: 'bar',
-          data: { labels: sortedDDDs.map(d => d[0]), datasets: [{ label: 'Ocorrências por DDD', data: sortedDDDs.map(d => d[1]), backgroundColor: sortedDDDs.map((_, idx) => idx < 2 ? '#e11d48' : '#0284c7'), borderRadius: 5 }] },
-          options: { plugins: { title: { display: true, text: 'OCORRÊNCIAS POR DDD', font: { size: 14, weight: 'bold' }, color: '#0f172a' }, legend: { display: false } }, scales: { y: { beginAtZero: true } } }
-        }, 900, 380);
-
-        const imgSemanal = await createOffscreenChartImage({
-          type: 'bar',
-          data: { labels: Object.keys(semCounts), datasets: [{ label: 'TAs por Semana', data: Object.values(semCounts), backgroundColor: '#0284c7', borderRadius: 5 }] },
-          options: { plugins: { title: { display: true, text: 'EVOLUÇÃO SEMANAL DE ESTOURO DE SLA', font: { size: 14, weight: 'bold' }, color: '#0f172a' }, legend: { display: false } }, scales: { y: { beginAtZero: true } } }
-        }, 900, 380);
-
-        const imgRede = await createOffscreenChartImage({
-          type: 'doughnut',
-          data: { labels: [`Fixa (${fixaCount})`, `Móvel (${movelCount})`], datasets: [{ data: [fixaCount, movelCount], backgroundColor: ['#0284c7', '#8b5cf6'] }] },
-          options: { plugins: { title: { display: true, text: 'DISTRIBUIÇÃO POR TIPO DE REDE', font: { size: 14, weight: 'bold' }, color: '#0f172a' }, legend: { position: 'bottom' } } }
-        }, 750, 380);
-
-        wsCausa.addImage(workbook.addImage({ base64: imgTopCausas, extension: 'png' }), { tl: { col: 1, row: 7 }, ext: { width: 560, height: 260 } });
-        wsCausa.addImage(workbook.addImage({ base64: imgRede, extension: 'png' }), { tl: { col: 5.3, row: 7 }, ext: { width: 440, height: 260 } });
-        wsCausa.addImage(workbook.addImage({ base64: imgDDD, extension: 'png' }), { tl: { col: 1, row: 21 }, ext: { width: 560, height: 250 } });
-        wsCausa.addImage(workbook.addImage({ base64: imgSemanal, extension: 'png' }), { tl: { col: 5.3, row: 21 }, ext: { width: 440, height: 250 } });
-
-        wsCausa.getCell('B36').value = 'RANKING CONSOLIDADO DE CAUSAS DA PERDA';
-        wsCausa.getCell('B36').font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF0F172A' } };
-
-        const headerCausaRow = wsCausa.getRow(37);
-        headerCausaRow.values = ['', 'Posição', 'Segmento / Causa Raiz', 'Qtd TAs', '% Participação'];
-        headerCausaRow.eachCell((cell, colNumber) => {
-          if (colNumber >= 2) {
-            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
-            cell.alignment = { horizontal: colNumber === 3 ? 'left' : 'center', vertical: 'middle' };
-          }
-        });
-
-        sortedCausas.forEach(([causaNome, qtd], idx) => {
-          const r = wsCausa.getRow(38 + idx);
-          const perc = totalTAs > 0 ? ((qtd / totalTAs) * 100).toFixed(1) + '%' : '0,0%';
-          r.values = ['', `${idx + 1}º`, causaNome, qtd, perc];
-          r.eachCell((cell, colNumber) => {
-            if (colNumber >= 2) {
-              cell.font = { name: 'Calibri', size: 10, bold: colNumber === 4 };
-              cell.alignment = { horizontal: colNumber === 3 ? 'left' : 'center', vertical: 'middle' };
-              cell.border = { bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
-            }
-          });
-        });
-
-        const wsSla = workbook.addWorksheet('Dashboard SLA Atual', { views: [{ showGridLines: true }] });
-        wsSla.columns = [
-          { width: 4 }, { width: 16 }, { width: 13 }, { width: 13 }, { width: 13 }, { width: 13 },
-          { width: 13 }, { width: 13 }, { width: 13 }, { width: 14 }, { width: 12 }, { width: 18 }
-        ];
-
-        wsSla.mergeCells('B2:L2');
-        const titleSla = wsSla.getCell('B2');
-        titleSla.value = 'DASHBOARD SLA MÊS ATUAL — INDICADORES P1, P2, P3 E P4 POR DDD';
-        titleSla.font = { name: 'Calibri', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
-        titleSla.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF083358' } };
-        titleSla.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
-        wsSla.getRow(2).height = 32;
-
-        const sampleKeys = avaliacaoMesRows.length > 0 ? Object.keys(avaliacaoMesRows[0]) : [];
-        const colData = sampleKeys.find(k => /data_encerramento|dt_encerramento|data_enc|encerramento/i.test(k))
-                     || sampleKeys.find(k => /data|dia|dt/i.test(k)) || sampleKeys[0];
-        const colPlanta = sampleKeys.find(k => /planta|rede|empresa/i.test(k));
-        const colIndicador = sampleKeys.find(k => /indicador/i.test(k));
-        const colStatus = sampleKeys.find(k => /status/i.test(k));
-        const colEventos = sampleKeys.find(k => /event|total|qtd|vol|entrante|ta/i.test(k)) || sampleKeys[1];
-        const colSLA = sampleKeys.find(k => /sla|%|ating|perc/i.test(k) && !/indicador/i.test(k)) || sampleKeys[2];
-
-        const plantaSel = document.getElementById('slames-filter-planta').value;
-        const mesSel = document.getElementById('slames-filter-mes').value;
-        const selectedSlaDDDsExport = multiFilterState['slames-ddd'].selected;
-
-        const dddExportMap = {};
-        const dayExportP1 = {};
-
-        avaliacaoMesRows.forEach(r => {
-          const pR = colPlanta ? (r[colPlanta] || '').toString().trim() : '';
-          if (plantaSel !== 'ALL' && pR) {
-            if (plantaSel === 'Móvel' && !/m[oó]vel/i.test(pR)) return;
-            if (plantaSel === 'Fixa' && !/fixa/i.test(pR)) return;
-          }
-          const dObj = parseDataFlexivel((r[colData] || '').toString());
-          if (mesSel !== 'ALL' && dObj && NOME_MESES[dObj.getMonth()].toLowerCase() !== mesSel.toLowerCase()) return;
-
-          const dddKey = getDDDColunaAO(r, sampleKeys) || 'Outros';
-          if (selectedSlaDDDsExport.size > 0 && !selectedSlaDDDsExport.has(dddKey)) return;
-
-          const pri = classifyPriorityBucket(colIndicador ? r[colIndicador] : 'P1');
-
-          let ev = 1;
-          let dentro = 0;
-          if (colStatus) {
-            const st = (r[colStatus] || '').toLowerCase();
-            dentro = (st.includes('dentro') || st.includes('ok') || st.includes('prazo')) ? 1 : 0;
-          } else {
-            ev = parseFloat((r[colEventos] || '1').toString().replace(',', '.')) || 1;
-            const sla = parseFloat((r[colSLA] || '0').toString().replace('%', '').replace(',', '.'));
-            dentro = !isNaN(sla) ? (ev * (sla / 100)) : ev;
-          }
-
-          if (!dddExportMap[dddKey]) {
-            dddExportMap[dddKey] = {
-              label: /^\d+$/.test(dddKey) ? `DDD ${dddKey}` : dddKey,
-              P1: { total: 0, dentro: 0 }, P2: { total: 0, dentro: 0 },
-              P3: { total: 0, dentro: 0 }, P4: { total: 0, dentro: 0 },
-              eventos: 0, dentro: 0
-            };
-          }
-          dddExportMap[dddKey][pri].total += ev;
-          dddExportMap[dddKey][pri].dentro += dentro;
-          dddExportMap[dddKey].eventos += ev;
-          dddExportMap[dddKey].dentro += dentro;
-
-          if (dObj && pri === 'P1') {
-            const diaStr = dObj.getDate().toString().padStart(2, '0');
-            if (!dayExportP1[diaStr]) dayExportP1[diaStr] = { eventos: 0, dentro: 0 };
-            dayExportP1[diaStr].eventos += ev;
-            dayExportP1[diaStr].dentro += dentro;
-          }
-        });
-
-        const dddKeysSorted = Object.keys(dddExportMap).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-        let chartStartRow = 4;
-
-        const diasP1Keys = Object.keys(dayExportP1).sort((a, b) => parseInt(a) - parseInt(b));
-        if (diasP1Keys.length > 0) {
-          const imgEvolucaoP1 = await createOffscreenChartImage({
-            type: 'line',
-            data: {
-              labels: diasP1Keys,
-              datasets: [
-                {
-                  label: 'SLA P1 Diário (%)',
-                  data: diasP1Keys.map(d => parseFloat(((dayExportP1[d].dentro / dayExportP1[d].eventos) * 100).toFixed(1))),
-                  borderColor: '#06b6d4', backgroundColor: 'rgba(6, 182, 212, 0.12)', fill: true, borderWidth: 2.5, pointRadius: 5,
-                  pointBackgroundColor: diasP1Keys.map(d => { const v = (dayExportP1[d].dentro / dayExportP1[d].eventos) * 100; return v < 80 ? '#ef4444' : (v < 85 ? '#f59e0b' : '#10b981'); })
-                },
-                { label: 'Meta 85%', data: diasP1Keys.map(() => 85), borderColor: '#10b981', borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0 }
-              ]
-            },
-            options: { plugins: { title: { display: true, text: `EVOLUÇÃO DIÁRIA SLA P1 (${plantaSel === 'ALL' ? 'Móvel & Fixa' : plantaSel})`, font: { size: 14, weight: 'bold' }, color: '#0f172a' }, legend: { position: 'top' } }, scales: { y: { min: 0, max: 105 } } }
-          }, 1150, 360);
-
-          wsSla.addImage(workbook.addImage({ base64: imgEvolucaoP1, extension: 'png' }), { tl: { col: 1, row: chartStartRow }, ext: { width: 1060, height: 290 } });
-          chartStartRow += 16;
-        }
-
-        const buildDDDExportImage = async (tituloGrafico, priKey) => {
-          const isP1 = priKey === 'P1';
-          const metaVal = isP1 ? 85 : 75;
-          const labels = dddKeysSorted.map(k => dddExportMap[k].label);
-          const vals = dddKeysSorted.map(k => {
-            const item = dddExportMap[k][priKey];
-            return item.total > 0 ? parseFloat(((item.dentro / item.total) * 100).toFixed(1)) : 0;
-          });
-          const barColors = vals.map(v => {
-            if (isP1) return v >= 85 ? '#4ade80' : (v >= 80 ? '#fcd34d' : '#f87171');
-            return v < 70 ? '#f87171' : (v <= 75 ? '#fcd34d' : '#4ade80');
-          });
-
-          return await createOffscreenChartImage({
-            data: {
-              labels,
-              datasets: [
-                { type: 'line', label: `Meta ${metaVal}%`, data: labels.map(() => metaVal), borderColor: '#ef4444', borderWidth: 2, borderDash: [5, 5], pointRadius: 0 },
-                { type: 'bar', label: 'SLA (%)', data: vals, backgroundColor: barColors, borderRadius: 3, barPercentage: 0.8 }
-              ]
-            },
-            options: {
-              plugins: { title: { display: true, text: tituloGrafico, font: { size: 15, weight: 'bold' }, color: '#0f172a' }, legend: { display: false } },
-              scales: { x: { grid: { color: '#e2e8f0' }, ticks: { color: '#0f172a', font: { weight: 'bold', size: 11 } } }, y: { min: 0, max: 105, ticks: { callback: (v) => v <= 100 ? v + '%' : '' }, grid: { color: '#f1f5f9' } } }
-            }
-          }, 680, 340);
-        };
-
-        wsSla.addImage(workbook.addImage({ base64: await buildDDDExportImage('SLA P1 4 Horas', 'P1'), extension: 'png' }), { tl: { col: 1, row: chartStartRow }, ext: { width: 520, height: 260 } });
-        wsSla.addImage(workbook.addImage({ base64: await buildDDDExportImage('SLA P2 12 Horas', 'P2'), extension: 'png' }), { tl: { col: 6.2, row: chartStartRow }, ext: { width: 520, height: 260 } });
-        wsSla.addImage(workbook.addImage({ base64: await buildDDDExportImage('SLA P3 24 Horas', 'P3'), extension: 'png' }), { tl: { col: 1, row: chartStartRow + 14 }, ext: { width: 520, height: 260 } });
-        wsSla.addImage(workbook.addImage({ base64: await buildDDDExportImage('SLA P4 10 Dias', 'P4'), extension: 'png' }), { tl: { col: 6.2, row: chartStartRow + 14 }, ext: { width: 520, height: 260 } });
-
-        let currentSlaRow = chartStartRow + 29;
-        const slaHeaderRow = wsSla.getRow(currentSlaRow);
-        slaHeaderRow.height = 24;
-        slaHeaderRow.values = ['', 'DDD', 'P1 4h', 'P2 12h', 'P3 24h', 'P4 10d', 'EVENTOS', 'DENTRO', 'FORA', 'SLA GERAL', 'META', 'SITUAÇÃO'];
-        slaHeaderRow.eachCell((cell, colNumber) => {
-          if (colNumber >= 2) {
-            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B4A80' } };
-            cell.alignment = { horizontal: colNumber === 2 ? 'left' : 'center', vertical: 'middle' };
-          }
-        });
-        currentSlaRow++;
-
-        const getExcelFillForSLA = (val) => val === null ? 'FFF8FAFC' : (val >= 85 ? 'FFDCFCE7' : (val >= 80 ? 'FFFEF3C7' : 'FFFEE2E2'));
-        const getExcelFillForSLAP234 = (val) => val === null ? 'FFF8FAFC' : (val < 70 ? 'FFFEE2E2' : (val <= 75 ? 'FFFEF3C7' : 'FFDCFCE7'));
-
-        dddKeysSorted.forEach(k => {
-          const item = dddExportMap[k];
-          const p1 = item.P1.total > 0 ? (item.P1.dentro / item.P1.total) * 100 : null;
-          const p2 = item.P2.total > 0 ? (item.P2.dentro / item.P2.total) * 100 : null;
-          const p3 = item.P3.total > 0 ? (item.P3.dentro / item.P3.total) * 100 : null;
-          const p4 = item.P4.total > 0 ? (item.P4.dentro / item.P4.total) * 100 : null;
-          const geral = item.eventos > 0 ? (item.dentro / item.eventos) * 100 : 0;
-          const fora = Math.max(0, Math.round(item.eventos) - Math.round(item.dentro));
-          const sit = geral >= 85 ? 'Atingiu meta' : (geral >= 80 ? 'Atenção' : 'Abaixo da meta');
-          const fmt = (v) => v !== null ? `${v.toFixed(1).replace('.', ',')}%` : '--';
-
-          const row = wsSla.getRow(currentSlaRow);
-          row.height = 20;
-          row.values = ['', item.label, fmt(p1), fmt(p2), fmt(p3), fmt(p4), Math.round(item.eventos), Math.round(item.dentro), fora, fmt(geral), '85,0%', sit];
-
-          row.eachCell((cell, colNum) => {
-            if (colNum >= 2) {
-              cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F172A' } };
-              cell.alignment = { horizontal: colNum === 2 ? 'left' : 'center', vertical: 'middle' };
-              cell.border = { bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
-              if (colNum === 3) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLA(p1) } };
-              if (colNum === 4) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLAP234(p2) } };
-              if (colNum === 5) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLAP234(p3) } };
-              if (colNum === 6) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLAP234(p4) } };
-              if (colNum === 10 || colNum === 12) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: getExcelFillForSLA(geral) } };
-            }
-          });
-          currentSlaRow++;
-        });
-
         const wsBase = workbook.addWorksheet('Base Analítica Detalhada', { views: [{ state: 'frozen', ySplit: 1 }] });
         wsBase.columns = [
-          { header: 'TA / Evento', key: 'id', width: 16 },
-          { header: 'Data Abertura', key: 'data', width: 15 },
-          { header: 'Data Fechamento', key: 'dataFechamento', width: 16 },
-          { header: 'Site', key: 'site', width: 14 },
-          { header: 'DDD', key: 'ddd', width: 12 },
-          { header: 'Município', key: 'municipio', width: 22 },
-          { header: 'Tipo Rede', key: 'tipoRede', width: 12 },
-          { header: 'Tipo Alarme', key: 'tipoAlarme', width: 26 },
-          { header: 'Coordenador', key: 'coordenador', width: 22 },
-          { header: 'Tempo Perda (min)', key: 'tempoMin', width: 18 },
-          { header: 'Tempo Acionamento', key: 'tempoAcionamento', width: 18 },
-          { header: 'Tempo Deslocamento', key: 'tempoDeslocamento', width: 19 },
-          { header: 'Tempo Recuperação', key: 'tempoRecuperacao', width: 19 },
-          { header: 'Segmento', key: 'causa', width: 28 },
-          { header: 'Justificativa da Perda', key: 'justificativa', width: 42 },
-          { header: 'Ação Corretiva / Preventiva', key: 'acaoCorretiva', width: 42 },
+          { header: 'TA / Evento', key: 'id', width: 16 }, { header: 'Data Fechamento', key: 'dataFechamento', width: 16 },
+          { header: 'Site', key: 'site', width: 14 }, { header: 'DDD', key: 'ddd', width: 12 },
+          { header: 'Município', key: 'municipio', width: 22 }, { header: 'Tipo Rede', key: 'tipoRede', width: 12 },
+          { header: 'Tempo Perda (min)', key: 'tempoMin', width: 18 }, { header: 'Segmento', key: 'causa', width: 28 },
           { header: 'Status Análise', key: 'status', width: 16 }
         ];
-
-        const baseHeader = wsBase.getRow(1);
-        baseHeader.height = 24;
-        baseHeader.eachCell(cell => {
-          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
-          cell.alignment = { horizontal: 'center', vertical: 'middle' };
-        });
-
-        wsBase.autoFilter = 'A1:Q1';
-        filteredData.forEach(item => {
-          const r = wsBase.addRow(item);
-          r.eachCell((cell, colNumber) => {
-            cell.font = { name: 'Calibri', size: 10 };
-            cell.border = { bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
-            if (colNumber === 17) {
-              const isJust = item.status === 'Justificado';
-              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: isJust ? 'FFDCFCE7' : 'FFFEE2E2' } };
-              cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: isJust ? 'FF166534' : 'FF991B1B' } };
-              cell.alignment = { horizontal: 'center' };
-            }
-          });
-        });
-
-        const wsAnaliseMensal = workbook.addWorksheet('Análise Mensal', { views: [{ state: 'frozen', ySplit: 1 }] });
-        if (avaliacaoMesRows && avaliacaoMesRows.length > 0) {
-          const mensalHeaders = Object.keys(avaliacaoMesRows[0]);
-          wsAnaliseMensal.columns = mensalHeaders.map(h => ({ header: h, key: h, width: Math.max(16, Math.min(34, h.length + 6)) }));
-
-          const headerMensalRow = wsAnaliseMensal.getRow(1);
-          headerMensalRow.height = 24;
-          headerMensalRow.eachCell(cell => {
-            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF083358' } };
-            cell.alignment = { horizontal: 'center', vertical: 'middle' };
-          });
-
-          const lastColLetter = wsAnaliseMensal.getColumn(mensalHeaders.length).letter;
-          wsAnaliseMensal.autoFilter = `A1:${lastColLetter}1`;
-
-          avaliacaoMesRows.forEach(rowObj => {
-            const addedRow = wsAnaliseMensal.addRow(rowObj);
-            addedRow.eachCell(cell => {
-              cell.font = { name: 'Calibri', size: 10 };
-              cell.border = { bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
-            });
-          });
-        } else {
-          wsAnaliseMensal.getCell('A1').value = 'Sem dados carregados da aba Avaliação Mês.';
-        }
-
+        filteredData.forEach(item => wsBase.addRow(item));
         const buffer = await workbook.xlsx.writeBuffer();
-        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-        saveAs(blob, `Relatorio_Gerencial_SLA_${new Date().toISOString().slice(0, 10)}.xlsx`);
-
+        saveAs(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `Relatorio_Gerencial_SLA_${new Date().toISOString().slice(0, 10)}.xlsx`);
       } catch (err) {
-        console.error('Erro ao gerar Excel:', err);
-        alert('Ocorreu um erro ao gerar a planilha Excel. Verifique o console para detalhes.');
+        alert('Ocorreu um erro ao gerar a planilha Excel.');
       } finally {
         btn.disabled = false;
         btn.innerHTML = originalHtml;
@@ -3473,28 +2678,15 @@
     function onD1PlantaChange() {
       const selPlanta = document.getElementById('d1-filter-planta').value;
       const selIndicador = document.getElementById('d1-filter-indicador');
-
-      if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) {
-        selIndicador.innerHTML = '<option value="ALL">Todos os Indicadores P1</option>';
-        return;
-      }
-
-      const indicadoresP1 = [...new Set(
-        avaliacaoMesRows
-          .map(r => (r['INDICADOR'] || '').trim())
-          .filter(ind => isIndicadorP1Valido(ind))
-      )].filter(Boolean).sort();
-
+      if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) { selIndicador.innerHTML = '<option value="ALL">Todos os Indicadores P1</option>'; return; }
+      const indicadoresP1 = [...new Set(avaliacaoMesRows.map(r => (r['INDICADOR'] || '').trim()).filter(ind => isIndicadorP1Valido(ind)))].filter(Boolean).sort();
       selIndicador.innerHTML = '<option value="ALL">Todos os Indicadores P1</option>';
       indicadoresP1.forEach(ind => {
         if (selPlanta === 'Móvel' && /ta p1/i.test(ind)) return;
         if (selPlanta === 'Fixa' && /sla p1/i.test(ind)) return;
         selIndicador.innerHTML += `<option value="${ind}">${ind}</option>`;
       });
-
-      if (!document.getElementById('modal-d1').classList.contains('hidden')) {
-        renderD1PainelTable();
-      }
+      if (!document.getElementById('modal-d1').classList.contains('hidden')) renderD1PainelTable();
     }
 
     async function openModalD1() {
@@ -3508,52 +2700,26 @@
       renderD1PainelTable();
     }
 
-    function closeModalD1() {
-      document.getElementById('modal-d1').classList.add('hidden');
-    }
+    function closeModalD1() { document.getElementById('modal-d1').classList.add('hidden'); }
 
     function renderD1PainelTable() {
       const dataHoje = new Date();
-      const diaSemana = dataHoje.getDay();
-      const isSegundaFeira = (diaSemana === 1);
+      const isSegundaFeira = (dataHoje.getDay() === 1);
+      let dataInicioRecente = new Date(dataHoje);
+      dataInicioRecente.setDate(dataHoje.getDate() - (isSegundaFeira ? 3 : 1));
+      dataInicioRecente.setHours(0, 0, 0, 0);
+      let dataFimRecente = new Date(dataHoje);
+      dataFimRecente.setDate(dataHoje.getDate() - 1);
+      dataFimRecente.setHours(23, 59, 59, 999);
 
-      let dataInicioRecente, dataFimRecente, labelPeriodoRecente, thHeaderOntem;
-
-      if (isSegundaFeira) {
-        dataInicioRecente = new Date(dataHoje);
-        dataInicioRecente.setDate(dataHoje.getDate() - 3);
-        dataInicioRecente.setHours(0, 0, 0, 0);
-
-        dataFimRecente = new Date(dataHoje);
-        dataFimRecente.setDate(dataHoje.getDate() - 1);
-        dataFimRecente.setHours(23, 59, 59, 999);
-
-        const sexCurta = `${dataInicioRecente.getDate().toString().padStart(2, '0')}/${(dataInicioRecente.getMonth() + 1).toString().padStart(2, '0')}`;
-        const domCurto = `${dataFimRecente.getDate().toString().padStart(2, '0')}/${(dataFimRecente.getMonth() + 1).toString().padStart(2, '0')}`;
-        labelPeriodoRecente = `Fim de Semana (${sexCurta} a ${domCurto})`;
-        thHeaderOntem = `${sexCurta} a ${domCurto}`;
-      } else {
-        dataInicioRecente = new Date(dataHoje);
-        dataInicioRecente.setDate(dataHoje.getDate() - 1);
-        dataInicioRecente.setHours(0, 0, 0, 0);
-
-        dataFimRecente = new Date(dataHoje);
-        dataFimRecente.setDate(dataHoje.getDate() - 1);
-        dataFimRecente.setHours(23, 59, 59, 999);
-
-        const ontemCurtoStr = `${dataInicioRecente.getDate().toString().padStart(2, '0')}/${(dataInicioRecente.getMonth() + 1).toString().padStart(2, '0')}`;
-        labelPeriodoRecente = `Ontem (${ontemCurtoStr})`;
-        thHeaderOntem = ontemCurtoStr;
-      }
-
-      const hojeStr = formatDateBR(dataHoje);
-      document.getElementById('d1-lbl-date-access').innerText = `${hojeStr} (${labelPeriodoRecente})`;
-      document.getElementById('d1-th-ontem').innerText = thHeaderOntem;
+      const iniStr = `${dataInicioRecente.getDate().toString().padStart(2, '0')}/${(dataInicioRecente.getMonth() + 1).toString().padStart(2, '0')}`;
+      const fimStr = `${dataFimRecente.getDate().toString().padStart(2, '0')}/${(dataFimRecente.getMonth() + 1).toString().padStart(2, '0')}`;
+      document.getElementById('d1-lbl-date-access').innerText = `${formatDateBR(dataHoje)} (${isSegundaFeira ? `FDS ${iniStr} a ${fimStr}` : `Ontem ${iniStr}`})`;
+      document.getElementById('d1-th-ontem').innerText = isSegundaFeira ? `${iniStr} a ${fimStr}` : iniStr;
       document.getElementById('d1-th-label-p1').innerText = isSegundaFeira ? 'P1 FDS' : 'P1 ONTEM';
 
       const plantaSelected = document.getElementById('d1-filter-planta').value;
       const indicadorSelected = document.getElementById('d1-filter-indicador').value;
-
       if (!avaliacaoMesRows || avaliacaoMesRows.length === 0) {
         document.getElementById('d1-tbody-painel').innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">Sem dados na aba Avaliação Mês.</td></tr>`;
         document.getElementById('d1-loading').classList.add('hidden');
@@ -3570,113 +2736,69 @@
       const colSLA = sampleKeys.find(k => /sla|%|ating|perc/i.test(k) && !/indicador/i.test(k));
 
       const dddMap = {};
-
       avaliacaoMesRows.forEach(r => {
         const plantaR = colPlanta ? (r[colPlanta] || '').toString().trim() : '';
         const indicadorR = colIndicador ? (r[colIndicador] || '').toString().trim() : '';
-
         if (colIndicador && indicadorR && !isIndicadorP1Valido(indicadorR)) return;
-
         if (plantaSelected !== 'ALL' && plantaR) {
           if (plantaSelected === 'Móvel' && !/m[oó]vel/i.test(plantaR)) return;
           if (plantaSelected === 'Fixa' && !/fixa/i.test(plantaR)) return;
         }
-        if (indicadorSelected !== 'ALL' && indicadorR && indicadorR.toLowerCase() !== indicadorSelected.toLowerCase()) {
-          return;
-        }
+        if (indicadorSelected !== 'ALL' && indicadorR && indicadorR.toLowerCase() !== indicadorSelected.toLowerCase()) return;
 
         const dddKey = getDDDColunaAO(r, sampleKeys) || 'Geral';
         const dObj = parseDataFlexivel((r[colData] || '').toString());
-
         if (!dddMap[dddKey]) {
-          dddMap[dddKey] = {
-            totalHistorico: 0, diasComEventos: new Set(), entranteRecente: 0,
-            recenteDentro: 0, recenteTotal: 0, acumAnteriorDentro: 0,
-            acumAnteriorTotal: 0, acumAtualDentro: 0, acumAtualTotal: 0
-          };
+          dddMap[dddKey] = { totalHistorico: 0, diasComEventos: new Set(), entranteRecente: 0, recenteDentro: 0, recenteTotal: 0, acumAnteriorDentro: 0, acumAnteriorTotal: 0, acumAtualDentro: 0, acumAtualTotal: 0 };
         }
-
         const item = dddMap[dddKey];
         const volLinha = colStatus ? 1 : (parseFloat((r[colVol] || '1').toString().replace(',', '.')) || 1);
         const slaLinha = colSLA ? parseFloat((r[colSLA] || '0').toString().replace('%', '').replace(',', '.')) : null;
-        const isDentro = colStatus
-          ? /dentro|ok|prazo/i.test((r[colStatus] || '').toString())
-          : (slaLinha !== null ? slaLinha >= 85 : true);
-
+        const isDentro = colStatus ? /dentro|ok|prazo/i.test((r[colStatus] || '').toString()) : (slaLinha !== null ? slaLinha >= 85 : true);
         item.totalHistorico += volLinha;
 
         if (dObj) {
           item.diasComEventos.add(`${dObj.getFullYear()}-${dObj.getMonth()}-${dObj.getDate()}`);
           const isRecente = (dObj >= dataInicioRecente && dObj <= dataFimRecente);
           const isAnterior = (dObj < dataInicioRecente);
-
-          if (isRecente) {
-            item.entranteRecente += volLinha;
-            item.recenteTotal += volLinha;
-            item.recenteDentro += (slaLinha !== null && !colStatus) ? (volLinha * (slaLinha / 100)) : (isDentro ? volLinha : 0);
-          }
-          if (isAnterior) {
-            item.acumAnteriorTotal += volLinha;
-            item.acumAnteriorDentro += (slaLinha !== null && !colStatus) ? (volLinha * (slaLinha / 100)) : (isDentro ? volLinha : 0);
-          }
-          if (isAnterior || isRecente) {
-            item.acumAtualTotal += volLinha;
-            item.acumAtualDentro += (slaLinha !== null && !colStatus) ? (volLinha * (slaLinha / 100)) : (isDentro ? volLinha : 0);
-          }
+          const den = (slaLinha !== null && !colStatus) ? (volLinha * (slaLinha / 100)) : (isDentro ? volLinha : 0);
+          if (isRecente) { item.entranteRecente += volLinha; item.recenteTotal += volLinha; item.recenteDentro += den; }
+          if (isAnterior) { item.acumAnteriorTotal += volLinha; item.acumAnteriorDentro += den; }
+          if (isAnterior || isRecente) { item.acumAtualTotal += volLinha; item.acumAtualDentro += den; }
         }
       });
 
       const tbody = document.getElementById('d1-tbody-painel');
       tbody.innerHTML = '';
       const dddsOrdenados = Object.keys(dddMap).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-
       if (dddsOrdenados.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">Nenhum evento P1 encontrado para o filtro selecionado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">Nenhum evento P1 encontrado.</td></tr>`;
       } else {
         dddsOrdenados.forEach(ddd => {
           const item = dddMap[ddd];
-          const mult = isSegundaFeira ? 3 : 1;
-          const qtdDias = item.diasComEventos.size || 1;
-          const mediaEsperada = Math.round((item.totalHistorico / qtdDias) * mult) || item.entranteRecente || 0;
-
+          const mediaEsperada = Math.round((item.totalHistorico / (item.diasComEventos.size || 1)) * (isSegundaFeira ? 3 : 1)) || item.entranteRecente || 0;
           const deltaVol = mediaEsperada > 0 ? (((item.entranteRecente - mediaEsperada) / mediaEsperada) * 100) : 0;
           const slaRecente = item.recenteTotal > 0 ? ((item.recenteDentro / item.recenteTotal) * 100) : 0;
           const acumAnt = item.acumAnteriorTotal > 0 ? ((item.acumAnteriorDentro / item.acumAnteriorTotal) * 100) : 0;
           const acumAtu = item.acumAtualTotal > 0 ? ((item.acumAtualDentro / item.acumAtualTotal) * 100) : acumAnt;
           const deltaAcum = acumAtu - acumAnt;
-
           const tr = document.createElement('tr');
           tr.className = "hover:bg-slate-50 transition border-b border-slate-100";
-          tr.innerHTML = `
-            <td class="py-3 px-3 font-extrabold text-slate-900">${ddd}</td>
-            <td class="py-3 px-3 text-center font-semibold text-slate-700">${mediaEsperada}</td>
-            <td class="py-3 px-3 text-center font-extrabold text-slate-900">${Math.round(item.entranteRecente)}</td>
-            <td class="py-3 px-3 text-center ${deltaVol >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-bold">${deltaVol >= 0 ? '+' : ''}${deltaVol.toFixed(1)}%</td>
-            <td class="py-3 px-3 text-center ${getSLATextClass(slaRecente)}">${slaRecente.toFixed(1)}%</td>
-            <td class="py-3 px-3 text-center ${getSLATextClass(acumAnt)}">${acumAnt.toFixed(1)}%</td>
-            <td class="py-3 px-3 text-center ${getSLATextClass(acumAtu)}">${acumAtu.toFixed(1)}%</td>
-            <td class="py-3 px-3 text-center ${deltaAcum >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-bold">${deltaAcum >= 0 ? '+' : ''}${deltaAcum.toFixed(1)} p.p. ${deltaAcum >= 0 ? '↗' : '↘'}</td>
-          `;
+          tr.innerHTML = `<td class="py-3 px-3 font-extrabold text-slate-900">${ddd}</td><td class="py-3 px-3 text-center font-semibold text-slate-700">${mediaEsperada}</td><td class="py-3 px-3 text-center font-extrabold text-slate-900">${Math.round(item.entranteRecente)}</td><td class="py-3 px-3 text-center ${deltaVol >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-bold">${deltaVol >= 0 ? '+' : ''}${deltaVol.toFixed(1)}%</td><td class="py-3 px-3 text-center ${getSLATextClass(slaRecente)}">${slaRecente.toFixed(1)}%</td><td class="py-3 px-3 text-center ${getSLATextClass(acumAnt)}">${acumAnt.toFixed(1)}%</td><td class="py-3 px-3 text-center ${getSLATextClass(acumAtu)}">${acumAtu.toFixed(1)}%</td><td class="py-3 px-3 text-center ${deltaAcum >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-bold">${deltaAcum >= 0 ? '+' : ''}${deltaAcum.toFixed(1)} p.p. ${deltaAcum >= 0 ? '↗' : '↘'}</td>`;
           tbody.appendChild(tr);
         });
       }
-
       document.getElementById('d1-loading').classList.add('hidden');
       document.getElementById('d1-table-wrapper').classList.remove('hidden');
     }
 
     function parseDataFlexivel(str) {
       if (!str) return null;
-      const parts = str.trim().split(' ');
-      const dateParts = parts[0].replace(/-/g, '/').split('/');
+      const dateParts = str.trim().split(' ')[0].replace(/-/g, '/').split('/');
       if (dateParts.length >= 3) {
-        let day = parseInt(dateParts[0]);
-        let month = parseInt(dateParts[1]) - 1;
-        let year = parseInt(dateParts[2]);
+        let day = parseInt(dateParts[0]), month = parseInt(dateParts[1]) - 1, year = parseInt(dateParts[2]);
         if (year < 100) year += 2000;
-        if (!isNaN(day) && !isNaN(month) && !isNaN(year)) {
-          return new Date(year, month, day);
-        }
+        if (!isNaN(day) && !isNaN(month) && !isNaN(year)) return new Date(year, month, day);
       }
       return null;
     }
