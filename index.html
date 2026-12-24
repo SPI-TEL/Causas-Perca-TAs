@@ -185,7 +185,7 @@
       <div class="browser-content-panel">
 
         <!-- =================================================================== -->
-        <!-- ABA 1 (PADRÃO): SLA MÊS ATUAL - LAYOUT IGUAL AO PRINT DE E-MAIL     -->
+        <!-- ABA 1 (PADRÃO): SLA MÊS ATUAL                                       -->
         <!-- =================================================================== -->
         <div id="view-tab-sla-mes" class="flex flex-col gap-2.5">
 
@@ -334,58 +334,48 @@
               </div>
             </section>
 
-            <!-- 2. 4 GRÁFICOS LADO A LADO EM 1 ÚNICA LINHA (IGUAL AO PRINT) -->
+            <!-- 2. 4 GRÁFICOS LADO A LADO EM 1 ÚNICA LINHA -->
             <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5">
               <div class="bg-white p-2.5 rounded-xl border border-slate-300 shadow-2xs">
-                <h4 class="text-center text-[11px] font-extrabold text-slate-800 mb-1.5">SLA P1 4 Horas (Mínimo 80% | Meta 85%)</h4>
+                <h4 class="text-center text-[11px] font-extrabold text-slate-800 mb-1.5">SLA P1 4 Horas</h4>
                 <div class="h-44 relative">
                   <canvas id="chart-slames-p1"></canvas>
                 </div>
               </div>
 
               <div class="bg-white p-2.5 rounded-xl border border-slate-300 shadow-2xs">
-                <h4 class="text-center text-[11px] font-extrabold text-slate-800 mb-1.5">SLA P2 12 Horas (Mínimo 70% | Meta 75%)</h4>
+                <h4 class="text-center text-[11px] font-extrabold text-slate-800 mb-1.5">SLA P2 12 Horas</h4>
                 <div class="h-44 relative">
                   <canvas id="chart-slames-p2"></canvas>
                 </div>
               </div>
 
               <div class="bg-white p-2.5 rounded-xl border border-slate-300 shadow-2xs">
-                <h4 class="text-center text-[11px] font-extrabold text-slate-800 mb-1.5">SLA P3 24 Horas (Mínimo 70% | Meta 75%)</h4>
+                <h4 class="text-center text-[11px] font-extrabold text-slate-800 mb-1.5">SLA P3 24 Horas</h4>
                 <div class="h-44 relative">
                   <canvas id="chart-slames-p3"></canvas>
                 </div>
               </div>
 
               <div class="bg-white p-2.5 rounded-xl border border-slate-300 shadow-2xs">
-                <h4 class="text-center text-[11px] font-extrabold text-slate-800 mb-1.5">SLA P4 10 Dias (Mínimo 70% | Meta 75%)</h4>
+                <h4 class="text-center text-[11px] font-extrabold text-slate-800 mb-1.5">SLA P4 10 Dias</h4>
                 <div class="h-44 relative">
                   <canvas id="chart-slames-p4"></canvas>
                 </div>
               </div>
             </section>
 
-            <!-- 3. GRÁFICO EVOLUÇÃO SLA DIÁRIO DO MÊS -->
+            <!-- 3. GRÁFICO EVOLUÇÃO SLA DIÁRIO DO MÊS (SEM TÍTULO) -->
             <section class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                <div class="flex items-center gap-2">
-                  <div class="bg-blue-600 text-white p-1.5 rounded-lg shadow-xs">
-                    <i class="fa-solid fa-arrow-trend-up text-xs"></i>
-                  </div>
-                  <div>
-                    <h3 class="text-xs font-extrabold text-slate-800 leading-tight" id="slames-titulo-evolucao">Evolução SLA P1 (Mês Atual)</h3>
-                    <p class="text-[10px] text-slate-400 leading-tight">Volume diário (Dentro vs. Fora do prazo) vs. % SLA P1 atingido</p>
-                  </div>
-                </div>
+              <div id="slames-titulo-evolucao" class="hidden"></div>
 
-                <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-600">
-                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> Dentro P1</span>
-                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span> Fora P1</span>
-                  <span id="legend-slames-dia" class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-500 inline-block"></span> SLA Dia</span>
-                  <span id="legend-slames-acum" class="hidden flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-teal-600 inline-block"></span> SLA Acumulativo</span>
-                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> Meta 85%</span>
-                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Mínimo 80%</span>
-                </div>
+              <div class="flex flex-wrap items-center justify-end gap-3 text-[11px] font-semibold text-slate-600 mb-1.5">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> Dentro P1</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span> Fora P1</span>
+                <span id="legend-slames-dia" class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-500 inline-block"></span> SLA Dia</span>
+                <span id="legend-slames-acum" class="hidden flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-teal-600 inline-block"></span> SLA Acumulativo</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> Meta 85%</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Mínimo 80%</span>
               </div>
 
               <div id="wrapper-chart-slames-evolucao" class="h-60 relative w-full cursor-pointer transition-all duration-300">
@@ -1634,7 +1624,7 @@
         }
         const fora = Math.max(0, ev - dentro);
 
-        // Sempre popula Móvel e Fixa para as tabelas do rodapé (igual ao print)
+        // Sempre popula Móvel e Fixa para as tabelas do rodapé
         if (selectedSlaDDDs.size === 0 || selectedSlaDDDs.has(dddValAO)) {
           if (isFixa) calcBucket(fixaMap, dddCurto, pri, ev, dentro);
           else calcBucket(movelMap, dddCurto, pri, ev, dentro);
@@ -1803,14 +1793,13 @@
               </tr>`;
           }).join('');
 
-      // 4 GRÁFICOS LADO A LADO (P1..P4 POR DDD)
+      // 4 GRÁFICOS LADO A LADO (P1..P4 POR DDD) - COLUNAS PRÓXIMAS, LARANJA CLARO, LINHA MÍNIMA VERMELHA
       const dddLabelsChart = dddsOrdenados.map(code => dddTableMap[code].label);
 
       const renderPriorityDDDChart = (canvasId, existingInst, priorityKey) => {
         if (existingInst) existingInst.destroy();
         const isP1 = priorityKey === 'P1';
         const minTarget = isP1 ? 80 : 70;
-        const metaTarget = isP1 ? 85 : 75;
 
         const vals = dddsOrdenados.map(code => {
           const item = dddTableMap[code][priorityKey];
@@ -1820,8 +1809,8 @@
         const barColors = vals.map((v, idx) => {
           const code = dddsOrdenados[idx];
           if (dddTableMap[code][priorityKey].total === 0) return '#e2e8f0';
-          if (isP1) return v >= 85 ? '#10b981' : (v >= 80 ? '#f59e0b' : '#f87171');
-          return v < 70 ? '#f87171' : (v <= 75 ? '#f59e0b' : '#10b981');
+          if (isP1) return v >= 85 ? '#4ade80' : (v >= 80 ? '#fcd34d' : '#f87171');
+          return v < 70 ? '#f87171' : (v <= 75 ? '#fcd34d' : '#4ade80');
         });
 
         return new Chart(document.getElementById(canvasId).getContext('2d'), {
@@ -1829,18 +1818,28 @@
             labels: dddLabelsChart,
             datasets: [
               {
-                type: 'line', label: `Meta ${metaTarget}%`, data: dddLabelsChart.map(() => metaTarget),
-                borderColor: '#2563eb', borderWidth: 1.8, borderDash: [5, 4], pointRadius: 0, datalabels: { display: false }
+                type: 'line',
+                label: `Mínimo ${minTarget}%`,
+                data: dddLabelsChart.map(() => minTarget),
+                borderColor: '#ef4444',
+                borderWidth: 1.8,
+                borderDash: [4, 4],
+                pointRadius: 0,
+                datalabels: { display: false }
               },
               {
-                type: 'line', label: `Mínimo ${minTarget}%`, data: dddLabelsChart.map(() => minTarget),
-                borderColor: '#f59e0b', borderWidth: 1.8, borderDash: [5, 4], pointRadius: 0, datalabels: { display: false }
-              },
-              {
-                type: 'bar', label: 'SLA (%)', data: vals, backgroundColor: barColors, borderRadius: 2,
-                barPercentage: 0.78, categoryPercentage: 0.88,
+                type: 'bar',
+                label: 'SLA (%)',
+                data: vals,
+                backgroundColor: barColors,
+                borderRadius: 2,
+                barPercentage: 0.94,
+                categoryPercentage: 0.96,
                 datalabels: {
-                  anchor: 'start', align: 'end', offset: 4, color: '#0f172a',
+                  anchor: 'start',
+                  align: 'end',
+                  offset: 4,
+                  color: '#0f172a',
                   font: { weight: 'bold', size: 8.5 },
                   formatter: (v, c) => dddTableMap[dddsOrdenados[c.dataIndex]][priorityKey].total === 0 ? '--' : `${v.toFixed(1).replace('.', ',')}%`
                 }
@@ -1898,7 +1897,8 @@
       if (diasOrdenados.length > 0) atualizarLegendaDiaSlaMes(diasOrdenados[diasOrdenados.length - 1], refMesNum);
       else document.getElementById('slames-hover-dia-resumo').classList.add('hidden');
 
-      document.getElementById('slames-titulo-evolucao').innerText = `Evolução SLA P1 (${refMesAno || 'Mês Atual'})`;
+      const elTituloEvo = document.getElementById('slames-titulo-evolucao');
+      if (elTituloEvo) elTituloEvo.innerText = `Evolução SLA P1 (${refMesAno || 'Mês Atual'})`;
 
       const mostrarDiario = document.getElementById('chk-visualizar-sla-diario').checked;
       const mostrarAcum = document.getElementById('chk-visualizar-acumulativo').checked;
@@ -2045,10 +2045,8 @@
       }
 
       try {
-        // Garante que a aba SLA Mês Atual está visível para a captura fiel
         const viewSla = document.getElementById('view-tab-sla-mes');
-        const estavaOculta = viewSla.classList.contains('hidden');
-        if (estavaOculta) switchPortalTab('sla-mes');
+        if (viewSla.classList.contains('hidden')) switchPortalTab('sla-mes');
 
         const area = document.getElementById('print-layout-area');
         await new Promise(r => setTimeout(r, 150));
